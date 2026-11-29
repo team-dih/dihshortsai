@@ -8,9 +8,16 @@ test("page breaks follow measured bubble heights and narration frames", () => {
     { id: "a", text: "A\n".repeat(12), senderId: "outgoing", audio: { assetId: "a", durationSeconds: 1.01 } },
     { id: "b", text: "second", senderId: "incomming", audio: { assetId: "b", durationSeconds: 0.5 } },
     { id: "c", text: "C\n".repeat(20), senderId: "outgoing" },
-  ], text => text.length * 20);
+  ], text => text.length * 20, 100, 200, 41, {}, 0, 0);
   expect(timeline.bubbles.slice(0, 2).map(({ from, page }) => [from, page])).toEqual([[6, 0], [37, 1]]);
   expect(timeline.narration[1]).toMatchObject({ from: 37, frames: 15 });
+  const delayed = buildReelTimeline([
+    { id: "one", text: "One", senderId: "outgoing", audio: { assetId: "one", durationSeconds: 1 } },
+    { id: "blank", text: "", senderId: "incomming" },
+    { id: "two", text: "Two", senderId: "incomming" },
+  ], () => 100, 100, 0, 41, {}, 500, 0);
+  expect(delayed.bubbles.map(bubble => bubble.from)).toEqual([0, 45]);
+  expect(delayed.durationInFrames).toBe(87);
   expect(timeline.bubbles.slice(2).flatMap(b => b.lines)).toHaveLength(20);
   const messages = [{ id: "a", text: "Hello", senderId: "outgoing" }];
   expect(buildReelTimeline(messages, () => 100, 100, 0).bubbles[0].from).toBe(0);
@@ -21,6 +28,7 @@ test("plays synchronized bubbles over gameplay and downloads a voiced MP4", asyn
   test.setTimeout(120_000);
   const project = templates["fake-text"].createProject();
   project.background = { source: "library", url: "/backgrounds/bg1.mp4", name: "bg1", crop: { zoom: 1, horizontal: 50, vertical: 50 } };
+  project.appearence.textSize = 41;
   project.messages = [["First bubble", ...Array(12).fill("Line")].join("\n"), "Second bubble"].map((text, i) => ({
     id: String(i), senderId: project.participants[i].role, text, audio: { assetId: "voice", durationSeconds: 0.5 },
   }));
@@ -58,9 +66,11 @@ test("plays synchronized bubbles over gameplay and downloads a voiced MP4", asyn
     expect(bounds!.width / bounds!.height).toBeCloseTo(9 / 16, 2);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width);
     if (viewport.width === 1440) {
-      const card = await page.locator('[aria-labelledby="preview-heading"]').boundingBox();
-      expect(card!.width - bounds!.width).toBeCloseTo(32, 0);
-      expect(bounds!.height).toBeCloseTo(900 - 112 * 16 / 9, 0);
+      const editor = await page.locator('[aria-labelledby="editor-section"]').boundingBox();
+      const previewSection = await page.locator('[aria-labelledby="preview-heading"]').boundingBox();
+      expect(previewSection!.y).toBeCloseTo(editor!.y, 0);
+      expect(previewSection!.x - (editor!.x + editor!.width)).toBeGreaterThanOrEqual(32);
+      expect(bounds!.y + bounds!.height).toBeLessThan(viewport.height);
       expect((await page.locator("main").boundingBox())!.width).toBeLessThanOrEqual(1152);
     }
   }
@@ -83,12 +93,14 @@ test("plays synchronized bubbles over gameplay and downloads a voiced MP4", asyn
   const contactHeader = preview.getByText(project.participants[0].displayName, { exact: true });
   await expect(contactHeader).toBeVisible();
   await expect(preview.locator('[data-slot="card"]')).toHaveCSS("width", "636px");
+  await page.getByRole("button", { name: "Timing", exact: true }).click();
   await page.getByRole("slider", { name: "Message transition duration" }).press("End");
   await expect(page.getByText("1000 ms", { exact: true })).toBeVisible();
   await preview.getByRole("button", { name: "Play video" }).click();
   await expect(page.getByText("First bubble", { exact: true }).last()).toBeVisible();
   await expect(page.getByText("Second bubble", { exact: true }).last()).toBeVisible();
   await expect(contactHeader).toHaveCount(0);
+  await page.getByRole("button", { name: "Appearance", exact: true }).click();
   const everyGroup = page.getByRole("button", { name: "Every group" });
   await everyGroup.click();
   await expect(everyGroup).toHaveAttribute("aria-pressed", "true");

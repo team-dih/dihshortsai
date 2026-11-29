@@ -55,7 +55,7 @@ export function DeliverySettings({ voiceId, settings, onChange }: {
   </Popover>;
 }
 
-export function SpeechifyControls({ settings, onChange }: { settings: SpeechSettings; onChange: (settings: SpeechSettings) => void }) {
+function SpeechifyControls({ settings, onChange }: { settings: SpeechSettings; onChange: (settings: SpeechSettings) => void }) {
   return <>{(Object.keys(labels) as (keyof typeof labels)[]).map(key => {
         const options = speechPresets[key];
         return <div key={key} className="grid gap-2">

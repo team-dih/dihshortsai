@@ -17,6 +17,7 @@ interface Message {
   vineBoom?: boolean;
   audio?: MessageAudioRef;
   audioOutdated?: boolean;
+  trimVoiceEndMs?: number;
 }
 
 export type MessageAudioRef = { assetId: string; durationSeconds: number };
@@ -34,10 +35,13 @@ type BackgroundSettings = { source?: "none" | "minecraft" } | (BackgroundVideo &
 interface AppearenceSettings {
     borderRadius?: number;
     textSize?: number;
+    textWeight?: number;
     chatWidth?: number;
     chatPosition?: "top" | "center" | "bottom";
     contactHeader?: "first" | "always";
     messageTransitionMs?: number;
+    messageDelayMs?: number;
+    trimVoiceEndMs?: number;
     messageEasing?: import("../lib/reel-timeline").MessageEasing;
 };
 

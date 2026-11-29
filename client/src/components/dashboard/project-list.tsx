@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useProjectsReady, useProjectStore } from "@/lib/project-store";
 import { editorHref, templates } from "@/lib/templates";
 
@@ -28,7 +29,24 @@ export function ProjectList({ limit }: { limit?: number }) {
   const renameInput = useRef<HTMLInputElement>(null);
   const selected = projects.find(({ project }) => project.id === action?.projectId)?.project;
 
-  if (!ready) return <p role="status" className="text-sm text-muted-foreground">Loading projects…</p>;
+  if (!ready) return (
+    <Card className="gap-0 bg-sidebar py-0" aria-busy="true" aria-label="Saved projects">
+      <ul className="divide-y divide-border">
+        {Array.from({ length: Math.min(limit ?? 3, 3) }, (_, row) => (
+          <li key={row} className="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg border bg-muted/35">
+              <FolderOpen className="size-4 text-muted-foreground" aria-hidden="true" />
+            </span>
+            <div className="grid min-w-0 flex-1 gap-1">
+              <Skeleton className="h-4 w-36 max-w-full" />
+              <Skeleton className="h-3.5 w-20 max-w-full" />
+            </div>
+            <Button variant="ghost" size="icon" disabled aria-label="Project actions"><Ellipsis aria-hidden="true" /></Button>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
 
   if (!projects.length) {
     return (

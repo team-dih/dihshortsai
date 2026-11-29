@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { centeredBackgroundCrop, CropVideo, useBackgroundUrl } from "@/components/editor/background-preview";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -170,9 +171,10 @@ function BackgroundCropDialog({ draft, onCancel, onSave }: {
   );
 }
 
-export function BackgroundPanel({ background, clips, uploadInput, onChange }: {
+export function BackgroundPanel({ background, clips, libraryUnavailable, uploadInput, onChange }: {
   background: Background;
-  clips: BackgroundClip[];
+  clips?: BackgroundClip[];
+  libraryUnavailable?: boolean;
   uploadInput: RefObject<HTMLInputElement | null>;
   onChange: (background: Background) => void;
 }) {
@@ -215,7 +217,7 @@ export function BackgroundPanel({ background, clips, uploadInput, onChange }: {
         event.currentTarget.value = "";
         if (file) upload(file);
       }} />
-      <section aria-label="Background library" className={dragging ? "@container rounded-lg outline-2 outline-offset-4 outline-ring" : "@container"}
+      <section aria-label="Background library" aria-busy={!clips} className={dragging ? "@container rounded-lg outline-2 outline-offset-4 outline-ring" : "@container"}
         onDragEnter={event => {
           if (!event.dataTransfer.types.includes("Files")) return;
           event.preventDefault();
@@ -240,7 +242,13 @@ export function BackgroundPanel({ background, clips, uploadInput, onChange }: {
           if (file) upload(file);
         }}>
         <div className="grid grid-cols-3 gap-2 @min-[420px]:grid-cols-4">
-          {clips.map(clip => (
+          {!clips && [0, 1].map(slot => (
+            <div key={slot} aria-hidden="true" className="grid gap-1.5 rounded-lg border p-1">
+              <Skeleton className="aspect-[3/4] w-full" />
+              <Skeleton className="mx-auto h-3 w-2/3" />
+            </div>
+          ))}
+          {clips?.map(clip => (
             <BackgroundLibraryCard key={clip.url} clip={clip}
               selected={current?.source === "library" && current.url === clip.url}
               previewing={preview === clip.url}
@@ -260,6 +268,7 @@ export function BackgroundPanel({ background, clips, uploadInput, onChange }: {
           </Button>
         </div>
       </section>
+      {libraryUnavailable && <p role="alert" className="text-sm text-destructive">Background library unavailable.</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {draft && (
         <BackgroundCropDialog draft={draft} onCancel={() => setDraft(null)} onSave={selection => {

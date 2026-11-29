@@ -1,3 +1,38 @@
+const mediaCache = new Map<string, { value: unknown; bytes: number }>();
+const pendingReads = new Map<string, Promise<unknown>>();
+const mediaCacheLimit = 32 * 1024 * 1024;
+let cachedBytes = 0;
+
+// Audio and image IDs identify immutable assets. Callers still own their object URLs.
+export async function readCachedMedia<T extends Blob | { blob: Blob }>(
+  storeName: "speech" | "images", id: string,
+): Promise<T | undefined> {
+  const key = `${storeName}:${id}`;
+  const cached = mediaCache.get(key);
+  if (cached) {
+    mediaCache.delete(key);
+    mediaCache.set(key, cached);
+    return cached.value as T;
+  }
+  const pending = pendingReads.get(key);
+  if (pending) return pending as Promise<T | undefined>;
+  const read = runMediaTransaction<T | undefined>(storeName, "readonly", store => store.get(id)).then(value => {
+    if (!value) return undefined;
+    const bytes = value instanceof Blob ? value.size : value.blob.size;
+    if (bytes > mediaCacheLimit) return value;
+    while (cachedBytes + bytes > mediaCacheLimit || mediaCache.size >= 128) {
+      const oldest = mediaCache.keys().next().value!;
+      cachedBytes -= mediaCache.get(oldest)!.bytes;
+      mediaCache.delete(oldest);
+    }
+    mediaCache.set(key, { value, bytes });
+    cachedBytes += bytes;
+    return value;
+  }).finally(() => pendingReads.delete(key));
+  pendingReads.set(key, read);
+  return read;
+}
+
 export async function runMediaTransaction<T>(
   storeName: "backgrounds" | "speech" | "images",
   mode: IDBTransactionMode,

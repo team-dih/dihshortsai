@@ -5,7 +5,7 @@ import { boomFrames, buildReelTimeline } from "../src/lib/reel-timeline";
 
 test("boom follows only the selected message and fits at the end", () => {
   const message = { id: "1", senderId: "outgoing", text: "Hello", audio: { assetId: "a", durationSeconds: 0.5 } };
-  const timeline = buildReelTimeline([message, { ...message, id: "2", vineBoom: true }], () => 100);
+  const timeline = buildReelTimeline([message, { ...message, id: "2", vineBoom: true }], () => 100, 100, 200, 41, {}, 0, 0);
   expect(timeline.booms).toEqual([timeline.revealFrames + 30]);
   expect(timeline.durationInFrames).toBe(timeline.booms[0] + boomFrames);
 });
@@ -20,9 +20,11 @@ test("connects ElevenLabs, generates speech, and exports an image reel with effe
   })), project);
   let creditsUsed = 2000;
   let subscriptionAllowed = true;
+  const elevenLabsActions: string[] = [];
   await page.route("**/api/elevenlabs", async route => {
     const request = route.request();
     const { action, key, text } = request.postDataJSON();
+    elevenLabsActions.push(action);
     if (action === "subscription") return subscriptionAllowed
       ? route.fulfill({ json: { tier: "starter", character_limit: 10000, character_count: creditsUsed, next_character_count_reset_unix: 1800000000 } })
       : route.fulfill({ status: 403 });
@@ -42,6 +44,8 @@ test("connects ElevenLabs, generates speech, and exports an image reel with effe
   });
   await page.goto(`/editor/${project.id}`);
   const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await expect(button("Add message")).toBeVisible();
+  expect(elevenLabsActions).toEqual([]);
   await button("Audio").click();
   await button("Connect").click();
   await button("Connect ElevenLabs").click();
@@ -91,12 +95,15 @@ test("connects ElevenLabs, generates speech, and exports an image reel with effe
   await expect(key).toHaveValue("");
   await button("Cancel").click();
   await page.reload();
-  await button("Audio").click();
-  await expect(button("ElevenLabs options")).toBeVisible();
+  const subscriptionCalls = elevenLabsActions.filter(action => action === "subscription").length;
   await button("Participants").click();
+  await expect(button("Choose voice").first()).toBeVisible();
   await button("Choose voice").first().click();
-  await page.getByRole("tab", { name: "ElevenLabs" }).click();
+  await page.getByRole("tab", { name: "Other", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "ElevenLabs" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Carly", exact: true })).toHaveCount(0);
   await button("Test voice").click();
+  expect(elevenLabsActions.filter(action => action === "subscription")).toHaveLength(subscriptionCalls);
   await button("Voice settings").click();
   await page.getByRole("slider", { name: "Speaking speed" }).press("ArrowRight");
   await page.getByRole("switch", { name: "Speaker boost" }).click();
@@ -105,7 +112,6 @@ test("connects ElevenLabs, generates speech, and exports an image reel with effe
   await button("Conversation").click();
   await page.getByRole("button", { name: "Generate audio", exact: true }).first().click();
   await expect(button("Play audio")).toBeVisible();
-  await page.getByLabel("Message 1", { exact: true }).fill("");
   const photo = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d")!;
@@ -115,14 +121,18 @@ test("connects ElevenLabs, generates speech, and exports an image reel with effe
   await page.getByLabel("Message image").setInputFiles({ name: "photo.png", mimeType: "image/png",
     buffer: Buffer.from(photo, "base64") });
   await expect(button("Remove photo.png")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Message 1", exact: true })).toHaveCount(0);
+  await expect(button("Play audio")).toHaveCount(0);
   await button("Vine Boom after message").click();
   await expect(button("Vine Boom after message")).toHaveAttribute("aria-pressed", "true");
-  await button("Duplicate message 1").click();
-  await expect(button("Remove photo.png")).toHaveCount(2);
-  await expect(button("Vine Boom after message").nth(1)).toHaveAttribute("aria-pressed", "true");
+  await button("Message 1 settings").click();
+  await page.getByRole("slider", { name: "Voice end trim" }).press("End");
+  await expect(page.getByRole("slider", { name: "Voice end trim" })).toHaveAttribute("aria-valuetext", "500 milliseconds");
+  await button("Use project default").click();
+  await expect(page.getByRole("slider", { name: "Voice end trim" })).toHaveAttribute("aria-valuetext", "350 milliseconds");
+  await page.keyboard.press("Escape");
   await button("Add message").click();
-  await expect(button("Sender for message 3: Participant 2")).toBeVisible();
-  await button("Remove message 3").click();
+  await expect(button("Sender for message 2: Participant 2")).toBeVisible();
   await button("Remove message 2").click();
   await button("Appearance").click();
   await page.getByLabel("Container border radius").press("Home");

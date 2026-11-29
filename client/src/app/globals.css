@@ -174,12 +174,24 @@
 }
 
 @layer base {
+  :where(button, a[href], summary, select, input[type="checkbox"], input[type="radio"], input[type="range"], [role="button"], [role="switch"], [role="slider"], [role="tab"], [role="option"], [role^="menuitem"]):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: pointer;
+  }
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
     letter-spacing: var(--tracking-normal);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 32%, transparent) transparent;
+  }
+  @media (forced-colors: active) {
+    * {
+      scrollbar-color: auto;
+    }
   }
 }
 [data-slot="sidebar-container"]:has(.studio-brand) {

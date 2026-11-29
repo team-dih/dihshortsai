@@ -3,6 +3,10 @@
 import { AudioLines, LoaderCircle, Pause, Play, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MessageAction } from "./message-action";
+import { showSpeechifyNotice } from "./speechify-notice";
+import { validVoice } from "@/lib/speech-config";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useElevenLabs } from "@/lib/elevenlabs";
 import { generateMessageAudio, messageAudioHint, readMessageAudio } from "@/lib/message-audio";
 import type { SpeechSettings } from "@/lib/speech-config";
 import type { MessageAudioRef } from "@/types/fake_text";
@@ -17,6 +21,7 @@ export function MessageAudioControl({ text, voiceId, settings, audio, outdated, 
   onSave: (reference: MessageAudioRef) => void;
 }) {
   const player = useRef<HTMLAudioElement>(null);
+  const elevenConnected = useElevenLabs(state => state.connected);
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState("");
@@ -26,7 +31,7 @@ export function MessageAudioControl({ text, voiceId, settings, audio, outdated, 
   const url = clip?.url;
   const generating = busy || batchBusy;
   const loading = Boolean(assetId && !clip);
-  const hint = !text.trim() ? "Write a message to generate audio." : messageAudioHint(text, voiceId);
+  const hint = !text.trim() ? "Write a message to generate audio." : messageAudioHint(text, voiceId, elevenConnected);
 
   useEffect(() => {
     if (!assetId) return;
@@ -45,6 +50,7 @@ export function MessageAudioControl({ text, voiceId, settings, audio, outdated, 
 
   async function generate() {
     if (generating || loading || hint) return;
+    if (validVoice(voiceId)) showSpeechifyNotice();
     player.current?.pause();
     setBusy(true);
     setError("");
@@ -77,6 +83,7 @@ export function MessageAudioControl({ text, voiceId, settings, audio, outdated, 
   const status = error || (clip && !url ? "Saved audio is unavailable. Generate it again." : "");
   return (
     <>
+      {(generating || loading) && !url && <Skeleton aria-hidden="true" className="mx-0.5 h-3.5 w-9" />}
       {url && audio && (
         <>
           <audio key={url} ref={player} preload="none" aria-label="Generated message audio" src={url}

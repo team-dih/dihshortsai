@@ -3,13 +3,13 @@ import { ChevronLeft, ChevronRight, Video as VideoIcon } from "lucide-react";
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { VideoProject } from "@/types/fake_text";
-import { bubbleFont, bubbleGap, bubblePaddingY, boomFrames, imageHeight, messageFont, messageEasings, type MessageEasing, type buildReelTimeline } from "@/lib/reel-timeline";
+import { bubbleGap, bubblePaddingY, boomFrames, chatPaddingX, defaultMessageFontWeight, messageFontFamily, messageEasings, type MessageEasing, type buildReelTimeline } from "@/lib/reel-timeline";
 
 export type ReelProps = {
   borderRadius: number;
   boomVolume: number;
   images: Record<string, string>;
-  timeline: ReturnType<typeof buildReelTimeline>;
+  timeline: ReturnType<typeof buildReelTimeline> & { textWeight?: number };
   voices: Record<string, string>;
   background: { src: string; width: number; height: number; left: number; top: number } | null;
   contact: VideoProject["participants"][number];
@@ -61,30 +61,32 @@ export function ReelComposition({ timeline, images, borderRadius, boomVolume, vo
             }}>
               {contact.avater ? <Img src={contact.avater} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : initials}
             </div>
-            <div style={{ display: "flex", maxWidth: "100%", alignItems: "center", font: bubbleFont, lineHeight: "49px" }}>
+            <div style={{ display: "flex", maxWidth: "100%", alignItems: "center", fontFamily: messageFontFamily, fontSize: 41, fontWeight: 500, lineHeight: "49px" }}>
               <span style={{ overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{name}</span>
               <ChevronRight aria-hidden size={31} color="#a2a2a7" strokeWidth={2.5} style={{ flexShrink: 0 }} />
             </div>
           </CardHeader>}
           {visible.length > 0 && <div style={{ height: restingHeight + progress * addedHeight, overflow: "hidden" }}>
-            <CardContent style={{ padding: `${paddingTop}px 54px ${paddingBottom}px`, display: "flex", flexDirection: "column", gap: bubbleGap }}>
+            <CardContent style={{ padding: `${paddingTop}px ${chatPaddingX}px ${paddingBottom}px`, display: "flex", flexDirection: "column", gap: bubbleGap }}>
             {visible.map((bubble, index, visibleBubbles) => {
               const showTail = visibleBubbles[index + 1]?.outgoing !== bubble.outgoing;
               const fill = bubble.outgoing ? "#0c83fd" : "#26262a";
               return (
                 <div key={bubble.from} style={{
                   position: "relative", alignSelf: bubble.outgoing ? "flex-end" : "flex-start",
-                  boxSizing: "content-box", width: bubble.wrapped ? timeline.maxTextWidth : "auto",
-                  padding: `${bubblePaddingY}px 30px`, backgroundColor: fill, borderRadius: 46,
-                  font: messageFont(timeline.textSize), lineHeight: `${timeline.rowHeight}px`,
+                  boxSizing: "content-box", width: bubble.imageId ? timeline.imageWidth : bubble.wrapped ? timeline.maxTextWidth : "auto",
+                  padding: bubble.imageId ? 0 : `${bubblePaddingY}px 30px`, backgroundColor: fill, borderRadius: 46,
+                  overflow: bubble.imageId ? "hidden" : undefined,
+                  fontFamily: messageFontFamily, fontSize: timeline.textSize,
+                  fontWeight: timeline.textWeight ?? defaultMessageFontWeight, lineHeight: `${timeline.rowHeight}px`,
                 }}>
-                  {showTail && <svg aria-hidden width="50" height="49" viewBox="0 0 20 20" style={{
+                  {showTail && !bubble.imageId && <svg aria-hidden width="50" height="49" viewBox="0 0 20 20" style={{
                     position: "absolute", bottom: 0, ...(bubble.outgoing ? { right: -19 } : { left: -19 }),
                   }}>
                     <path fill={fill} transform={bubble.outgoing ? "translate(20 0) scale(-1 1)" : undefined}
                       d="M8 0H20V14C15 18 8 20 0 20C6 16 8 11 8 0Z" />
                   </svg>}
-                  {bubble.imageId && <Img src={images[bubble.imageId]} style={{ display: "block", width: Math.min(440, timeline.maxTextWidth), height: imageHeight, objectFit: "contain" }} />}
+                  {bubble.imageId && <Img src={images[bubble.imageId]} style={{ display: "block", width: "100%", height: "auto" }} />}
                   {bubble.lines.map((line, index) => <div key={index} style={{ position: "relative", whiteSpace: "pre", height: timeline.rowHeight }}>{line || " "}</div>)}
                 </div>
               );
@@ -98,7 +100,7 @@ export function ReelComposition({ timeline, images, borderRadius, boomVolume, vo
       </Sequence>)}
       {timeline.narration.map(cue => voices[cue.assetId] && (
         <Sequence key={cue.from} from={cue.from} durationInFrames={cue.frames} layout="none">
-          <Audio src={voices[cue.assetId]} />
+          <Audio src={voices[cue.assetId]} trimAfter={cue.trimAfter} />
         </Sequence>
       ))}
     </AbsoluteFill>

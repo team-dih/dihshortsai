@@ -5,6 +5,7 @@ import { type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { isElevenVoice, useElevenLabs } from "@/lib/elevenlabs";
 import { voices } from "@/lib/speech-config";
@@ -15,8 +16,10 @@ export function VoiceSelector({ value, onChange, settings }: {
   settings?: ReactNode;
 }) {
   const elevenVoices = useElevenLabs(state => state.voices);
+  const restoring = useElevenLabs(state => state.restoring);
+  const connected = useElevenLabs(state => state.connected);
   const catalog = [
-    ...voices.map(voice => ({
+    ...(connected ? [] : voices).map(voice => ({
       id: voice.id, name: voice.name, gender: voice.gender, description: `Speechify · ${voice.gender}`,
       preview: `https://vms.cdn.speechify.com/previews/${voice.preview}.mp3`,
     })),
@@ -27,6 +30,7 @@ export function VoiceSelector({ value, onChange, settings }: {
     })),
   ].sort((a, b) => a.name.localeCompare(b.name));
   const selected = catalog.find(voice => voice.id === value);
+  const loadingSelectedVoice = restoring && isElevenVoice(value) && !selected;
   const [open, setOpen] = useState(false);
   const [group, setGroup] = useState("Female");
   const [query, setQuery] = useState("");
@@ -77,13 +81,21 @@ export function VoiceSelector({ value, onChange, settings }: {
   }
 
   const listClass = "min-h-0 space-y-1 overflow-y-auto p-1";
+  const searchResults = catalog.filter(voice => `${voice.name} ${voice.description}`.toLowerCase().includes(search));
+  const tabs = connected
+    ? ["Male", "Female", ...(catalog.some(voice => voice.gender !== "male" && voice.gender !== "female") ? ["Other"] : [])]
+    : ["Male", "Female", "ElevenLabs"];
+  const activeGroup = tabs.includes(group) ? group : tabs[0];
   return (
     <div className="grid min-w-0 grid-cols-1 gap-2 border-t pt-4">
       <span className="text-xs font-medium text-muted-foreground">Voice</span>
       <Dialog open={open} onOpenChange={nextOpen => {
         stopPreview();
         if (nextOpen) {
-          setGroup(isElevenVoice(value) ? "ElevenLabs" : selected?.gender ?? "Female");
+          const gender = selected?.gender?.toLowerCase();
+          setGroup(connected
+            ? gender === "male" ? "Male" : gender === "female" || !selected ? "Female" : "Other"
+            : isElevenVoice(value) ? "ElevenLabs" : selected?.gender ?? "Female");
           setQuery("");
         }
         setOpen(nextOpen);
@@ -91,7 +103,9 @@ export function VoiceSelector({ value, onChange, settings }: {
         <DialogTrigger render={<Button variant="outline" className="h-auto min-h-14 w-full justify-start gap-3 rounded-xl px-3 py-2 text-left" />}>
           <AudioLines aria-hidden="true" className="shrink-0 text-muted-foreground" />
           <span className="grid min-w-0 flex-1 gap-0.5">
-            <span className="truncate">{selected?.name ?? (isElevenVoice(value) ? "ElevenLabs voice" : "Choose voice")}</span>
+            {loadingSelectedVoice ? <span aria-label="Loading ElevenLabs voice" className="block">
+              <Skeleton as="span" aria-hidden="true" className="block h-4 w-24 max-w-full" />
+            </span> : <span className="truncate">{selected?.name ?? (isElevenVoice(value) ? "ElevenLabs voice" : "Choose voice")}</span>}
             {selected && <span className="truncate text-xs font-normal text-muted-foreground">{selected.description}</span>}
           </span>
           <ChevronsUpDown aria-hidden="true" className="size-3 shrink-0 text-muted-foreground" />
@@ -102,16 +116,33 @@ export function VoiceSelector({ value, onChange, settings }: {
             onChange={event => { stopPreview(); setQuery(event.target.value); }} />
           {search ? (
             <div className={listClass}>
-              {renderVoices(catalog.filter(voice => `${voice.name} ${voice.description}`.toLowerCase().includes(search)), "No matching voices.")}
+              {renderVoices(searchResults, search ? "No matching voices." : "No ElevenLabs voices available.")}
             </div>
           ) : (
-            <Tabs value={group} onValueChange={nextGroup => { stopPreview(); setGroup(nextGroup); }} className="min-h-0">
+            <Tabs value={activeGroup} onValueChange={nextGroup => { stopPreview(); setGroup(nextGroup); }} className="min-h-0">
               <TabsList aria-label="Voice group" className="w-full shrink-0">
-                {["Male", "Female", "ElevenLabs"].map(tab => <TabsTrigger key={tab} value={tab}>{tab}</TabsTrigger>)}
+                {tabs.map(tab => <TabsTrigger key={tab} value={tab}>{tab}</TabsTrigger>)}
               </TabsList>
-              {["Male", "Female", "ElevenLabs"].map(tab => (
+              {tabs.map(tab => (
                 <TabsContent key={tab} value={tab} className={listClass}>
-                  {renderVoices(catalog.filter(voice => tab === "ElevenLabs" ? isElevenVoice(voice.id) : voice.gender?.toLowerCase() === tab.toLowerCase()),
+                  {tab === "ElevenLabs" && restoring && !elevenVoices.length ? (
+                    <div role="status" aria-label="Loading ElevenLabs voices" className="grid gap-2 p-1">
+                      {[0, 1, 2].map(row => (
+                        <div key={row} className="flex items-center justify-between gap-2 px-2 py-2">
+                          <div aria-hidden="true" className="grid gap-1.5">
+                            <Skeleton className="h-3.5 w-28" />
+                            <Skeleton className="h-3 w-20" />
+                          </div>
+                          <Button variant="ghost" size="icon-sm" disabled aria-label="Preview voice"><Play aria-hidden="true" /></Button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : renderVoices(catalog.filter(voice => {
+                    const gender = voice.gender?.toLowerCase();
+                    if (tab === "ElevenLabs") return isElevenVoice(voice.id);
+                    if (tab === "Other") return gender !== "male" && gender !== "female";
+                    return gender === tab.toLowerCase();
+                  }),
                     tab === "ElevenLabs" ? "Connect ElevenLabs in Audio settings to browse your voices." : "No voices available.")}
                 </TabsContent>
               ))}

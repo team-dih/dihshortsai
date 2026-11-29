@@ -30,7 +30,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <AppSidebar
-      title="Shorts Studio"
+      title="Cliploom"
       icon={Clapperboard}
       sections={sections}
       activeItem={pathname}

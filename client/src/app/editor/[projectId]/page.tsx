@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { EditorRoute, EditorLoading } from "@/components/editor/editor-route";
 
-async function EditorWithBackgrounds() {
+async function listBackgrounds() {
   const files = await readdir(path.join(process.cwd(), "public", "backgrounds"), { withFileTypes: true })
     .catch((error: NodeJS.ErrnoException) => {
       if (error.code === "ENOENT") return [];
@@ -16,13 +16,13 @@ async function EditorWithBackgrounds() {
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     .map((name) => ({ name, url: `/backgrounds/${encodeURIComponent(name)}` }));
 
-  return <EditorRoute backgrounds={backgrounds} />;
+  return backgrounds;
 }
 
 export default function EditorPage() {
   return (
     <Suspense fallback={<EditorLoading />}>
-      <EditorWithBackgrounds />
+      <EditorRoute backgroundList={listBackgrounds()} />
     </Suspense>
   );
 }

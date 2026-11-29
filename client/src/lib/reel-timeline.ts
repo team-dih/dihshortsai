@@ -3,6 +3,9 @@ import type { VideoProject } from "../types/fake_text";
 export const reelFps = 30;
 export const defaultMessageTransitionMs = 200;
 export const maxMessageTransitionMs = 1000;
+export const maxMessageDelayMs = 5000;
+export const maxVoiceEndTrimMs = 500;
+export const defaultVoiceEndTrimMs = 350;
 export const messageEasings = {
   linear: { label: "Linear", points: [0, 0, 1, 1] },
   "ease-in": { label: "Ease in", points: [1 / 3, 0, 2 / 3, 0] },
@@ -11,18 +14,22 @@ export const messageEasings = {
 } as const;
 export type MessageEasing = keyof typeof messageEasings;
 export const defaultMessageEasing: MessageEasing = "ease-out";
-export const messageFont = (size = 41) => `${size}px "Helvetica Neue", Arial, sans-serif`;
-export const bubbleFont = messageFont();
+export const defaultMessageFontWeight = 400;
+export const defaultChatWidth = 90;
+export const defaultChatBorderRadius = 14;
+export const defaultMessageTextSize = 32;
+export const messageFontFamily = '"Helvetica Neue", Arial, sans-serif';
+export const messageFont = (size = defaultMessageTextSize, weight = defaultMessageFontWeight) => `${weight} ${size}px ${messageFontFamily}`;
 export const lineHeight = 56;
 export const bubblePaddingY = 15;
 export const bubbleGap = 17;
-export const imageHeight = 320;
+export const chatPaddingX = 54;
 // The bundled 0.862-second effect occupies 26 frames at 30 fps.
 export const boomFrames = 26;
 const maxPageHeight = 13 * lineHeight + 2 * bubblePaddingY;
 
 type Bubble = { imageId?: string; height: number; lines: string[]; wrapped: boolean; from: number; page: number; outgoing: boolean };
-type Narration = { from: number; frames: number; assetId: string };
+type Narration = { from: number; frames: number; assetId: string; trimAfter?: number };
 
 function wrapText(text: string, width: (value: string) => number, maxTextWidth: number) {
   const lines: string[] = [];
@@ -54,13 +61,18 @@ function wrapText(text: string, width: (value: string) => number, maxTextWidth: 
 export function buildReelTimeline(
   messages: VideoProject["messages"],
   width: (value: string) => number,
-  chatWidth = 100,
+  chatWidth = defaultChatWidth,
   messageTransitionMs = defaultMessageTransitionMs,
-  textSize = 41,
+  textSize = defaultMessageTextSize,
+  imageRatios: Record<string, number> = {},
+  messageDelayMs = 0,
+  trimVoiceEndMs = defaultVoiceEndTrimMs,
 ) {
+  const delayFrames = Math.round(Math.max(0, Math.min(maxMessageDelayMs, messageDelayMs)) * reelFps / 1000);
   const revealFrames = Math.round(Math.max(0, Math.min(maxMessageTransitionMs, messageTransitionMs)) * reelFps / 1000);
   const widthPercent = Math.max(60, Math.min(100, chatWidth));
   const maxTextWidth = Math.floor(806 * widthPercent / 100) - 60;
+  const imageWidth = Math.round((1080 * widthPercent / 100 - 2 * chatPaddingX) * 0.6);
   const bubbles: Bubble[] = [];
   const rowHeight = Math.round(lineHeight * textSize / 41);
   const booms: number[] = [];
@@ -69,17 +81,23 @@ export function buildReelTimeline(
   let usedHeight = 0;
   let cursor = revealFrames;
   for (const message of messages) {
-    const text = message.text.trim();
+    const text = message.image ? "" : message.text.trim();
     if (!text && !message.image) continue;
-    const linesPerPage = Math.max(1, Math.floor((maxPageHeight - 2 * bubblePaddingY - (message.image ? imageHeight : 0)) / rowHeight));
+    if (bubbles.length) cursor += delayFrames;
+    const imageHeight = message.image ? imageWidth * (imageRatios[message.image.id] ?? 0) : 0;
+    const linesPerPage = Math.max(1, Math.floor((maxPageHeight - 2 * bubblePaddingY) / rowHeight));
     const { lines, wrapped } = wrapText(text, width, maxTextWidth);
-    const seconds = message.audio?.durationSeconds ?? Math.max(1.4, text.length / 15);
-    const frames = Math.max(Math.ceil(lines.length / linesPerPage), Math.ceil(seconds * reelFps));
-    if (message.audio) narration.push({ from: cursor, frames, assetId: message.audio.assetId });
+    const audio = message.image ? undefined : message.audio;
+    const seconds = audio?.durationSeconds ?? Math.max(1.4, text.length / 15);
+    const sourceFrames = Math.ceil(seconds * reelFps);
+    const trimMs = Math.max(0, Math.min(maxVoiceEndTrimMs, message.trimVoiceEndMs ?? trimVoiceEndMs));
+    const endTrim = audio ? Math.min(Math.round(trimMs * reelFps / 1000), Math.max(0, sourceFrames - 1)) : 0;
+    const frames = Math.max(Math.ceil(lines.length / linesPerPage), sourceFrames - endTrim);
+    if (audio) narration.push({ from: cursor, frames, assetId: audio.assetId, trimAfter: endTrim ? sourceFrames - endTrim : undefined });
     for (let i = 0; i < lines.length; i += linesPerPage) {
       const chunk = !text ? [] : lines.slice(i, i + linesPerPage);
       const imageId = i === 0 ? message.image?.id : undefined;
-      const height = (imageId ? imageHeight : 0) + chunk.length * rowHeight + 2 * bubblePaddingY;
+      const height = imageId ? imageHeight : chunk.length * rowHeight + 2 * bubblePaddingY;
       if (usedHeight && usedHeight + bubbleGap + height > maxPageHeight) {
         page++;
         usedHeight = 0;
@@ -93,6 +111,6 @@ export function buildReelTimeline(
       cursor += boomFrames;
     }
   }
-  return { bubbles, narration, booms, rowHeight, textSize, maxTextWidth, widthPercent, revealFrames, durationInFrames: Math.max(reelFps, cursor) };
+  return { bubbles, narration, booms, rowHeight, textSize, maxTextWidth, imageWidth, widthPercent, revealFrames, durationInFrames: Math.max(reelFps, cursor) };
 }
 

@@ -1,11 +1,30 @@
 "use client";
 
-import { Clapperboard } from "lucide-react";
+import { Clapperboard, Play } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AppSidebar, type SidebarSection } from "@/components/app-sidebar";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+
+export function PreviewSkeleton() {
+  return (
+    <div role="status" aria-label="Loading video preview" className="absolute inset-0">
+      <div aria-hidden="true" className="mx-auto mt-[14%] grid w-[86%] gap-2 rounded-xl bg-background/60 px-3 py-3">
+        <Skeleton className="mx-auto size-7 rounded-full" />
+        <Skeleton className="mx-auto h-2.5 w-20" />
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="ml-auto h-5 w-1/2" />
+      </div>
+      <div className="absolute inset-x-2 bottom-2 flex items-center gap-2">
+        <Button variant="ghost" size="icon-sm" disabled aria-label="Play video"><Play aria-hidden="true" /></Button>
+        <Skeleton aria-hidden="true" className="h-1.5 flex-1" />
+      </div>
+    </div>
+  );
+}
 
 type EditorLayoutProps = {
   name: string;
@@ -19,56 +38,55 @@ type EditorLayoutProps = {
   preview: ReactNode;
   action: ReactNode;
   status: string;
+  projectPending?: boolean;
   children: ReactNode;
 };
 
 export function EditorLayout({
-  name, onRename, sections, activeItem, onSelect, heading, description, sectionAction, preview, action, status, children,
+  name, onRename, sections, activeItem, onSelect, heading, description, sectionAction, preview, action, status, projectPending, children,
 }: EditorLayoutProps) {
   return (
-    <AppSidebar dashboardHref="/projects" title="Shorts Studio" icon={Clapperboard} sections={sections} activeItem={activeItem} onSelect={onSelect}>
-      <header className="sticky top-0 z-10 flex min-h-16 items-center gap-3 border-b bg-background px-4 sm:px-6">
-        <Input
-          aria-label="Project name"
-          placeholder="Untitled project"
-          className="h-9 max-w-72"
-          value={name}
-          onChange={(event) => onRename(event.target.value)}
-          onBlur={() => {
-            const cleanName = name.trim();
-            if (cleanName !== name) onRename(cleanName);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") event.currentTarget.blur();
-          }}
-        />
-        {action}
+    <AppSidebar dashboardHref="/projects" title="Cliploom" icon={Clapperboard} sections={sections} activeItem={activeItem} onSelect={onSelect}>
+      <header className="sticky top-0 z-10 mx-auto w-full max-w-6xl bg-background px-4 sm:px-8 xl:px-12">
+        <div className="flex min-h-16 items-center gap-3 border-b border-border/60">
+          {projectPending ? <Skeleton role="status" aria-label="Loading project name" className="ml-2 h-5 w-36" /> : <Input
+            aria-label="Project name"
+            placeholder="Untitled project"
+            className="h-9 min-w-0 max-w-72 border-transparent bg-transparent px-2 font-medium hover:border-input focus-visible:bg-card dark:bg-transparent"
+            value={name}
+            onChange={(event) => onRename(event.target.value)}
+            onBlur={() => {
+              const cleanName = name.trim();
+              if (cleanName !== name) onRename(cleanName);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+          />}
+          {action}
+        </div>
       </header>
-      <main className="mx-auto grid w-full max-w-6xl flex-1 content-start items-start gap-5 p-3 sm:p-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_auto]">
-        <Card aria-labelledby="editor-section" className="min-w-0 bg-sidebar">
-          <CardHeader className="border-b [--card-spacing:--spacing(5)]">
-            <div className="flex min-w-0 items-center justify-between gap-2">
+      <main className="mx-auto grid w-full max-w-6xl items-start gap-10 px-4 pt-7 pb-12 sm:px-8 sm:pt-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,min(34%,38dvh))] xl:gap-12 xl:px-12">
+        <section aria-labelledby="editor-section" className="grid min-w-0 gap-5">
+          <header className="grid gap-1">
+            <div className="flex min-h-7 items-center justify-between gap-3">
               <h1 id="editor-section" className="text-xl font-semibold tracking-tight">{heading}</h1>
               {sectionAction}
             </div>
-            {description && <p className="text-sm text-muted-foreground">{description}</p>}
-          </CardHeader>
-          <CardContent className="[--card-spacing:--spacing(5)]">{children}</CardContent>
-        </Card>
-        <Card aria-labelledby="preview-heading" className="min-w-0 bg-sidebar lg:sticky lg:top-[5.25rem] lg:w-full lg:max-w-[clamp(17rem,calc(56.25dvh_-_5rem),42rem)] xl:w-[calc((100vw_-_18.75rem)/2.15)]">
-          <CardHeader className="border-b">
-            <div className="flex items-center justify-between gap-4">
-              <h2 id="preview-heading" className="text-base font-medium">Preview</h2>
-              <span className="text-xs text-muted-foreground">1080 × 1920</span>
-            </div>
-          </CardHeader>
-          <CardContent className="grid min-w-0 place-items-center px-3 sm:px-4">
-            <div className="relative flex aspect-[9/16] w-full max-w-[50dvh] flex-col items-center justify-center overflow-hidden rounded-xl bg-background/70 text-center ring-1 ring-border lg:max-w-none">
-              {preview}
-            </div>
-            {status && <p role="status" className="mt-3 text-sm text-muted-foreground">{status}</p>}
-          </CardContent>
-        </Card>
+            {description && <p className="text-sm leading-5 text-muted-foreground">{description}</p>}
+          </header>
+          {children}
+        </section>
+        <section aria-labelledby="preview-heading" className="mx-auto grid w-full min-w-0 max-w-sm gap-5 lg:sticky lg:top-24">
+          <header className="grid gap-1">
+            <h2 id="preview-heading" className="text-lg leading-7 font-medium tracking-tight">Preview</h2>
+            <span className="text-xs leading-5 text-muted-foreground">1080 × 1920</span>
+          </header>
+          <div className="relative flex aspect-[9/16] w-full flex-col items-center justify-center overflow-hidden rounded-xl bg-card text-center ring-1 ring-border">
+            {preview}
+          </div>
+          {status && <p role="status" className="text-sm text-muted-foreground">{status}</p>}
+        </section>
       </main>
     </AppSidebar>
   );

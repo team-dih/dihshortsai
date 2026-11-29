@@ -7,9 +7,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function ElevenLabsSettings() {
-  const { connected, keySuffix, voices, subscription, refreshingSubscription } = useElevenLabs();
+  const { connected, keySuffix, voices, subscription, refreshingSubscription, restoring } = useElevenLabs();
+  const loadingSubscription = refreshingSubscription && !subscription;
   const credits = subscription?.credits;
   const resetDate = subscription?.resetAt ? new Date(subscription.resetAt) : undefined;
   const [open, setOpen] = useState(false);
@@ -20,6 +22,9 @@ export function ElevenLabsSettings() {
   const keyInput = useRef<HTMLInputElement>(null);
   const pending = useRef<AbortController>(null);
   useEffect(() => () => pending.current?.abort(), []);
+  useEffect(() => {
+    if (connected) void refreshElevenLabsSubscription(false);
+  }, [connected, voices]);
 
   function setDialogOpen(next: boolean) {
     if (!next) {
@@ -94,6 +99,7 @@ export function ElevenLabsSettings() {
               </DropdownMenu>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              {loadingSubscription && <Skeleton aria-hidden="true" className="h-4 w-20" />}
               {subscription?.plan && <span className="inline-flex items-center gap-1 capitalize">
                 <Wallet aria-hidden="true" className="size-3" /> {subscription.plan} plan
               </span>}
@@ -101,7 +107,13 @@ export function ElevenLabsSettings() {
                 <Mic aria-hidden="true" className="size-3" /> {voices.length} {voices.length === 1 ? "voice" : "voices"} available
               </span>
             </div>
-            {(credits || resetDate) && (
+            {loadingSubscription && (
+              <div role="status" aria-label="Loading ElevenLabs subscription" className="grid gap-2 border-t pt-2">
+                <Skeleton aria-hidden="true" className="h-1.5 w-full" />
+                <Skeleton aria-hidden="true" className="h-4 w-40" />
+              </div>
+            )}
+            {!loadingSubscription && (credits || resetDate) && (
               <div className="grid gap-1.5 border-t pt-2 text-sm">
                 {credits && (
                   <>
@@ -136,7 +148,8 @@ export function ElevenLabsSettings() {
       ) : (
         <div className="flex min-w-0 items-center justify-between gap-2">
           <p className="text-sm font-medium">ElevenLabs</p>
-          <Button size="sm" variant="outline" onClick={() => setDialogOpen(true)}>Connect</Button>
+          {restoring && <Skeleton role="status" aria-label="Loading ElevenLabs connection" className="mr-auto h-3.5 w-16" />}
+          <Button size="sm" variant="outline" disabled={restoring} onClick={() => setDialogOpen(true)}>Connect</Button>
         </div>
       )}
       {disconnectError && <p role="alert" className="text-sm text-destructive">{disconnectError}</p>}

@@ -13,11 +13,15 @@ type Connection = {
   voices: Voice[];
   subscription?: Subscription;
   refreshingSubscription?: boolean;
+  restoring?: boolean;
 };
 
 let restoreRequest: AbortController | undefined;
-let sessionVersion = 0;
+let restorePending: Promise<void> | undefined;
 let subscriptionRequest: AbortController | undefined;
+const reuseForMs = 30_000;
+let subscriptionCheckedAt = 0;
+let disconnectedCheckedAt = 0;
 export const useElevenLabs = create<Connection>(() => ({ connected: false, keySuffix: "", voices: [] }));
 export const isElevenVoice = (id: string) => id.startsWith("eleven:");
 
@@ -53,13 +57,15 @@ async function readSubscription(signal: AbortSignal): Promise<Subscription | und
   }
 }
 
-export async function refreshElevenLabsSubscription() {
+export async function refreshElevenLabsSubscription(force = true) {
   if (!useElevenLabs.getState().connected) return;
+  if (!force && (subscriptionRequest || Date.now() - subscriptionCheckedAt < reuseForMs)) return;
   subscriptionRequest?.abort();
   const controller = new AbortController();
   subscriptionRequest = controller;
   useElevenLabs.setState({ refreshingSubscription: true });
   const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]);
+  subscriptionCheckedAt = Date.now();
   const subscription = await readSubscription(signal);
   if (subscriptionRequest !== controller) return;
   subscriptionRequest = undefined;
@@ -67,24 +73,38 @@ export async function refreshElevenLabsSubscription() {
 }
 
 function setConnection(connection: Pick<Connection, "keySuffix" | "voices">) {
-  sessionVersion++;
-  useElevenLabs.setState({ ...connection, subscription: undefined, connected: true });
-  void refreshElevenLabsSubscription();
+  subscriptionRequest?.abort();
+  subscriptionRequest = undefined;
+  subscriptionCheckedAt = 0;
+  disconnectedCheckedAt = 0;
+  useElevenLabs.setState({ ...connection, subscription: undefined, refreshingSubscription: false, connected: true });
 }
 
-export async function restoreElevenLabs() {
-  if (useElevenLabs.getState().connected || restoreRequest) return;
+export function restoreElevenLabs() {
+  if (useElevenLabs.getState().connected || Date.now() - disconnectedCheckedAt < reuseForMs) return;
+  if (restorePending) return restorePending;
   const controller = new AbortController();
   restoreRequest = controller;
+  restorePending = restoreConnection(controller);
+  return restorePending;
+}
+
+async function restoreConnection(controller: AbortController) {
+  useElevenLabs.setState({ restoring: true });
   try {
-    const response = await request("restore", {}, controller.signal);
+    const response = await request("restore", {}, AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]));
+    if (response.status === 401) disconnectedCheckedAt = Date.now();
     if (!response.ok) return;
     const connection = await response.json();
     if (!controller.signal.aborted) setConnection(connection);
   } catch {
     // A new connection can still be made from Audio settings.
   } finally {
-    if (restoreRequest === controller) restoreRequest = undefined;
+    if (restoreRequest === controller) {
+      restoreRequest = undefined;
+      restorePending = undefined;
+      useElevenLabs.setState({ restoring: false });
+    }
   }
 }
 
@@ -102,22 +122,20 @@ export async function disconnectElevenLabs() {
   restoreRequest?.abort();
   const response = await request("disconnect");
   if (!response.ok) throw new Error("Could not disconnect ElevenLabs. Try again.");
-  sessionVersion++;
   subscriptionRequest?.abort();
   subscriptionRequest = undefined;
+  subscriptionCheckedAt = 0;
+  disconnectedCheckedAt = Date.now();
   useElevenLabs.setState({ keySuffix: "", voices: [], subscription: undefined, refreshingSubscription: false, connected: false });
 }
 
 export async function synthesizeElevenVoice(text: string, voiceId: string, settings?: ElevenSettings) {
-  const version = sessionVersion;
   const response = await request("speech", { text, voiceId: voiceId.slice(7), settings }).catch(() => {
     throw new Error("Could not reach the ElevenLabs integration. Try again.");
   });
+  if (response.ok || response.status === 402) subscriptionCheckedAt = 0;
   if (response.status === 401 && !useElevenLabs.getState().connected) {
     throw new Error("Connect your ElevenLabs key in Audio settings.");
-  }
-  if ((response.ok || response.status === 402) && version === sessionVersion && useElevenLabs.getState().subscription?.credits) {
-    void refreshElevenLabsSubscription();
   }
   return response;
 }

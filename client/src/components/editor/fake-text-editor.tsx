@@ -1,19 +1,22 @@
-"use client";
+﻿"use client";
 
-import { AudioLines, Image as ImageIcon, MessageSquare, MessagesSquare, Palette, Pencil, Plus, Upload, UsersRound } from "lucide-react";
+import { AudioLines, Timer, ImagePlus, Image as ImageIcon, MessageSquare, MessagesSquare, Palette, Pencil, Plus, RotateCcw, Upload, UsersRound } from "lucide-react";
 import NextImage from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { showSpeechifyNotice } from "./speechify-notice";
 
 import type { SidebarSection } from "@/components/app-sidebar";
 import { AvatarCropDialog } from "@/components/editor/avatar-crop-dialog";
 import { BackgroundPanel } from "@/components/editor/background-panel";
 import { centeredBackgroundCrop } from "@/components/editor/background-preview";
 import { useReel } from "@/components/editor/use-reel";
-import { defaultMessageEasing, defaultMessageTransitionMs, maxMessageTransitionMs, messageEasings, type MessageEasing } from "@/lib/reel-timeline";
+import { defaultMessageEasing, defaultMessageTransitionMs, defaultVoiceEndTrimMs, maxMessageDelayMs, maxMessageTransitionMs, maxVoiceEndTrimMs, messageEasings, type MessageEasing } from "@/lib/reel-timeline";
 import { EditorLayout } from "@/components/editor/editor-layout";
-import { restoreElevenLabs } from "@/lib/elevenlabs";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { defaultChatBorderRadius, defaultChatWidth, defaultMessageFontWeight, defaultMessageTextSize } from "@/lib/reel-timeline";
+import { isElevenVoice, restoreElevenLabs, useElevenLabs } from "@/lib/elevenlabs";
 import { DeliverySettings } from "./delivery-settings";
-import { defaultSpeechSettings } from "@/lib/speech-config";
+import { defaultSpeechSettings, validVoice } from "@/lib/speech-config";
 import { AudioPanel } from "./audio-panel";
 import { VoiceSelector } from "@/components/editor/voice-selector";
 import { MessageComposer } from "./message-composer";
@@ -25,7 +28,7 @@ import { Slider } from "@/components/ui/slider";
 import { Sortable, SortableItem } from "@/components/ui/sortable";
 import type { BackgroundClip, VideoProject } from "@/types/fake_text";
 
-const sections = [
+export const editorSections = [
   {
     id: "script",
     label: "Script",
@@ -40,6 +43,7 @@ const sections = [
     items: [
       { id: "background", label: "Background", icon: ImageIcon },
       { id: "appearance", label: "Appearance", icon: Palette },
+      { id: "timing", label: "Timing", icon: Timer },
     ],
   },
   {
@@ -49,7 +53,7 @@ const sections = [
   },
 ] as const satisfies readonly SidebarSection[];
 
-const sidebarItems = sections.flatMap((section) => [...section.items]);
+const sidebarItems = editorSections.flatMap((section) => [...section.items]);
 type EditorSection = (typeof sidebarItems)[number]["id"];
 
 const descriptions: Record<EditorSection, string> = {
@@ -57,6 +61,7 @@ const descriptions: Record<EditorSection, string> = {
   conversation: "Write messages and drag the handles to change their order.",
   background: "Choose the backdrop for this project.",
   appearance: "Set where the chat sits within the video frame.",
+  timing: "Control when messages appear and when their voices begin.",
   audio: "Set voiceover preferences for this project.",
 };
 
@@ -78,6 +83,7 @@ function initials(name: string) {
 }
 
 function ParticipantsPanel({ project, update }: EditorProps) {
+  const elevenConnected = useElevenLabs(state => state.connected);
   const avatarInputs = useRef<(HTMLInputElement | null)[]>([]);
   const uploadRequest = useRef(0);
   const [crop, setCrop] = useState<{ index: number; image: HTMLImageElement } | null>(null);
@@ -151,12 +157,12 @@ function ParticipantsPanel({ project, update }: EditorProps) {
                       <Pencil aria-hidden="true" className="mr-1 size-3 shrink-0 text-muted-foreground group-focus-within:hidden" />
                     </label>
                     <Button type="button" variant="ghost" size="xs" className="px-1 font-normal text-muted-foreground hover:text-foreground"
-                      onClick={() => avatarInputs.current[index]?.click()}>{participant.avater ? "Change photo" : "Add photo"}</Button>
+                      onClick={() => avatarInputs.current[index]?.click()}>{!participant.avater && <ImagePlus aria-hidden="true" />} {participant.avater ? "Change photo" : "Add photo"}</Button>
                   </div>
                 </div>
                 {uploadError === index && <p role="alert" className="text-sm text-destructive">This image could not be opened. Choose another picture.</p>}
                 <VoiceSelector value={participant.voiceId} onChange={voiceId => updateParticipant(index, { voiceId })}
-                  settings={participant.voiceId ? <DeliverySettings voiceId={participant.voiceId}
+                  settings={participant.voiceId && (!elevenConnected || isElevenVoice(participant.voiceId)) ? <DeliverySettings voiceId={participant.voiceId}
                     settings={participant.speech ?? project.audio.speech ?? defaultSpeechSettings}
                     onChange={speech => updateParticipant(index, { speech })} /> : undefined} />
               </CardContent>
@@ -179,19 +185,21 @@ function ParticipantsPanel({ project, update }: EditorProps) {
 }
 
 function ConversationPanel({ project, update }: EditorProps) {
+  const elevenConnected = useElevenLabs(state => state.connected);
   const [progress, setProgress] = useState("");
   const [batchError, setBatchError] = useState("");
   const [generatingId, setGeneratingId] = useState<string>();
   const pending = project.messages.flatMap((message, index) => {
-    if (message.audio || !message.text.trim()) return [];
+    if (message.image || message.audio || !message.text.trim()) return [];
     const participant = project.participants.find(person => person.role === message.senderId);
     const voiceId = participant?.voiceId ?? "";
     const settings = participant?.speech ?? project.audio.speech;
-    return messageAudioHint(message.text, voiceId) ? [] : [{ message, voiceId, index, settings }];
+    return messageAudioHint(message.text, voiceId, elevenConnected) ? [] : [{ message, voiceId, index, settings }];
   });
 
   async function generateAudio() {
     if (progress || !pending.length) return;
+    if (pending.some(({ voiceId }) => validVoice(voiceId))) showSpeechifyNotice();
     setBatchError("");
     const failures: string[] = [];
     for (const [i, { message, voiceId, index, settings }] of pending.entries()) {
@@ -225,17 +233,6 @@ function ConversationPanel({ project, update }: EditorProps) {
     });
   }
 
-  function duplicateMessage(messageId: string) {
-    const id = crypto.randomUUID();
-    update(current => {
-      const index = current.messages.findIndex(message => message.id === messageId);
-      if (index === -1) return current;
-      const messages = current.messages.slice();
-      messages.splice(index + 1, 0, { ...messages[index], id });
-      return { ...current, messages };
-    });
-  }
-
   return (
     <div className="grid gap-4">
       <div role="region" aria-label="Conversation messages" className="max-h-[min(56dvh,36rem)] min-w-0 overflow-y-auto overscroll-contain p-1">
@@ -260,8 +257,8 @@ function ConversationPanel({ project, update }: EditorProps) {
               <SortableItem key={message.id} value={message.id}>
                 <MessageComposer message={message} index={index} participants={project.participants} settings={settings}
                   batchBusy={generatingId === message.id}
+                  defaultTrimMs={project.appearence.trimVoiceEndMs ?? defaultVoiceEndTrimMs}
                   onEdit={change => editMessage(message.id, change)}
-                  onDuplicate={() => duplicateMessage(message.id)}
                   onRemove={() => update(current => ({ ...current, messages: current.messages.filter(({ id }) => id !== message.id) }))}
                   onSaveAudio={reference => update(current => attachMessageAudio(current, message.id, message.text, voiceId, reference, settings))}
                 />
@@ -315,10 +312,8 @@ function MessageTransitionPreview({ durationMs, easing }: { durationMs: number; 
 
 function AppearancePanel({ project, update }: EditorProps) {
   const selected = project.appearence.chatPosition ?? "top";
-  const width = project.appearence.chatWidth ?? 100;
+  const width = project.appearence.chatWidth ?? defaultChatWidth;
   const header = project.appearence.contactHeader ?? "first";
-  const transitionMs = project.appearence.messageTransitionMs ?? defaultMessageTransitionMs;
-  const easing = project.appearence.messageEasing ?? defaultMessageEasing;
   return (
     <div className="grid max-w-md gap-6">
       <fieldset className="min-w-0">
@@ -381,7 +376,7 @@ function AppearancePanel({ project, update }: EditorProps) {
             update(current => ({ ...current, appearence: { ...current.appearence, chatWidth } }));
           }} />
       </div>
-      {([["borderRadius", "Container border radius", 0, 120, 44], ["textSize", "Message text size", 24, 72, 41]] as const).map(([field, label, min, max, initial]) => {
+      {([["borderRadius", "Container border radius", 0, 120, defaultChatBorderRadius], ["textSize", "Message text size", 24, 72, defaultMessageTextSize]] as const).map(([field, label, min, max, initial]) => {
         const value = project.appearence[field] ?? initial;
         return <div key={field} className="grid gap-2">
           <span className="text-sm font-medium">{label} ({value}px)</span>
@@ -389,10 +384,34 @@ function AppearancePanel({ project, update }: EditorProps) {
             update(current => ({ ...current, appearence: { ...current.appearence, [field]: typeof selection === "number" ? selection : selection[0] } }))} />
         </div>;
       })}
+      <div className="grid gap-2">
+        <label htmlFor="message-font-weight" className="text-sm font-medium">Message font weight</label>
+        <NativeSelect id="message-font-weight" value={project.appearence.textWeight ?? defaultMessageFontWeight}
+          onChange={event => {
+            const textWeight = Number(event.target.value);
+            update(current => ({ ...current, appearence: { ...current.appearence, textWeight } }));
+          }}>
+          <NativeSelectOption value={400}>Regular</NativeSelectOption>
+          <NativeSelectOption value={500}>Medium</NativeSelectOption>
+          <NativeSelectOption value={600}>Semibold</NativeSelectOption>
+          <NativeSelectOption value={700}>Bold</NativeSelectOption>
+        </NativeSelect>
+      </div>
+    </div>
+  );
+}
+
+function TimingPanel({ project, update }: EditorProps) {
+  const trimEndMs = Math.min(maxVoiceEndTrimMs, project.appearence.trimVoiceEndMs ?? defaultVoiceEndTrimMs);
+  const delayMs = project.appearence.messageDelayMs ?? 0;
+  const transitionMs = project.appearence.messageTransitionMs ?? defaultMessageTransitionMs;
+  const easing = project.appearence.messageEasing ?? defaultMessageEasing;
+  return (
+    <div className="grid max-w-md gap-4">
       <Card size="sm" className="bg-background/40">
         <CardContent className="grid gap-3">
           <div className="flex items-center justify-between gap-2 text-sm font-medium">
-            <span>Message transition</span>
+            <span>Message animation</span>
             <span className="tabular-nums text-muted-foreground">{transitionMs} ms</span>
           </div>
           <Slider min={0} max={maxMessageTransitionMs} step={100} value={[transitionMs]}
@@ -402,8 +421,19 @@ function AppearancePanel({ project, update }: EditorProps) {
               const messageTransitionMs = typeof selection === "number" ? selection : selection[0];
               update(current => ({ ...current, appearence: { ...current.appearence, messageTransitionMs } }));
             }} />
+          <div className="flex items-center justify-between gap-2 text-sm font-medium">
+            <span>Delay between messages</span>
+            <span className="tabular-nums text-muted-foreground">{delayMs / 1000} s</span>
+          </div>
+          <Slider min={0} max={maxMessageDelayMs} step={100} value={[delayMs]}
+            getAriaLabel={() => "Delay between messages"} getAriaValueText={(_, value) => `${value / 1000} seconds`}
+            className="[&>div]:min-h-7"
+            onValueChange={selection => {
+              const messageDelayMs = Array.isArray(selection) ? selection[0] : selection;
+              update(current => ({ ...current, appearence: { ...current.appearence, messageDelayMs } }));
+            }} />
           <fieldset className="min-w-0">
-            <legend className="mb-2 text-sm font-medium">Easing curve</legend>
+            <legend className="mb-2 text-sm font-medium">Animation curve</legend>
             <div className="grid grid-cols-2 gap-2">
               {(Object.keys(messageEasings) as MessageEasing[]).map(value => {
                 const { label, points: [x1, y1, x2, y2] } = messageEasings[value];
@@ -427,6 +457,23 @@ function AppearancePanel({ project, update }: EditorProps) {
           </div>
         </CardContent>
       </Card>
+      <Card size="sm" className="bg-background/40">
+        <CardContent className="grid gap-4">
+          <div className="grid gap-2">
+            <div className="flex items-center justify-between gap-2 text-sm font-medium">
+              <span>Default voice end trim</span>
+              <span className="tabular-nums text-muted-foreground">{trimEndMs ? `${trimEndMs} ms` : "Off"}</span>
+            </div>
+            <Slider min={0} max={maxVoiceEndTrimMs} step={50} value={[trimEndMs]}
+              getAriaLabel={() => "Default voice end trim"}
+              getAriaValueText={(_, value) => value ? `${value} milliseconds` : "Off"}
+              onValueChange={value => update(current => ({
+                ...current, appearence: { ...current.appearence, trimVoiceEndMs: Array.isArray(value) ? value[0] : value },
+              }))} />
+            <p className="text-xs leading-5 text-muted-foreground">Applied to every message unless it has its own trim setting.</p>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -435,25 +482,46 @@ const panels = {
   participants: ParticipantsPanel,
   conversation: ConversationPanel,
   appearance: AppearancePanel,
+  timing: TimingPanel,
   audio: AudioPanel,
 };
 
-export function FakeTextEditor({ project, update, backgrounds }: EditorProps & { backgrounds: BackgroundClip[] }) {
+export function FakeTextEditor({ project, update, backgrounds, backgroundListFailed }: EditorProps & {
+  backgrounds?: BackgroundClip[];
+  backgroundListFailed?: boolean;
+}) {
   const [activeItem, setActiveItem] = useState<EditorSection>("conversation");
-  useEffect(() => { void restoreElevenLabs(); }, []);
+  const elevenConnected = useElevenLabs(state => state.connected);
+  const usesSpeechify = project.participants.some(participant => validVoice(participant.voiceId));
+  const warnedAboutSpeechify = useRef(false);
+  useEffect(() => {
+    if (!usesSpeechify || warnedAboutSpeechify.current) return;
+    warnedAboutSpeechify.current = true;
+    showSpeechifyNotice(elevenConnected
+        ? { label: "Choose voices", onClick: () => setActiveItem("participants") }
+        : { label: "Audio settings", onClick: () => setActiveItem("audio") });
+  }, [usesSpeechify, elevenConnected]);
+  useEffect(() => {
+    if (activeItem === "participants" || activeItem === "audio") void restoreElevenLabs();
+  }, [activeItem]);
   const Panel = activeItem === "background" ? null : panels[activeItem];
   const backgroundUpload = useRef<HTMLInputElement>(null);
-  const legacyClip = project.background.source === "minecraft" && backgrounds.find((clip) => clip.name === "bg1.mp4");
+  const legacyClip = project.background.source === "minecraft" && backgrounds?.find((clip) => clip.name === "bg1.mp4");
   const background = legacyClip
     ? { ...legacyClip, source: "library" as const, crop: centeredBackgroundCrop }
     : project.background;
-  const reel = useReel(project, "crop" in background ? background : null);
+  const reel = useReel(project, "crop" in background ? background : null, project.background.source === "minecraft" && !backgrounds);
+  const resetSettings = activeItem === "timing"
+    ? { messageTransitionMs: undefined, messageDelayMs: undefined, messageEasing: undefined, trimVoiceEndMs: undefined }
+    : activeItem === "appearance"
+      ? { chatPosition: undefined, contactHeader: undefined, chatWidth: undefined, borderRadius: undefined, textSize: undefined, textWeight: undefined }
+      : null;
 
   return (
     <EditorLayout
       name={project.name}
       onRename={(name) => update((current) => ({ ...current, name }))}
-      sections={sections}
+      sections={editorSections}
       activeItem={activeItem}
       onSelect={(id) => {
         const item = sidebarItems.find((item) => item.id === id);
@@ -461,7 +529,13 @@ export function FakeTextEditor({ project, update, backgrounds }: EditorProps & {
       }}
       heading={sidebarItems.find((item) => item.id === activeItem)!.label}
       description={Panel ? descriptions[activeItem] : undefined}
-      sectionAction={!Panel && (
+      sectionAction={resetSettings ? (
+        <Button size="sm" variant="ghost" onClick={() => update(current => ({
+          ...current, appearence: { ...current.appearence, ...resetSettings },
+        }))}>
+          <RotateCcw aria-hidden="true" /> Reset to defaults
+        </Button>
+      ) : !Panel && (
         <Button size="sm" variant="outline" onClick={() => backgroundUpload.current?.click()}>
           <Upload aria-hidden="true" /> Upload
         </Button>
@@ -472,6 +546,7 @@ export function FakeTextEditor({ project, update, backgrounds }: EditorProps & {
         <BackgroundPanel
           background={background}
           clips={backgrounds}
+          libraryUnavailable={backgroundListFailed}
           uploadInput={backgroundUpload}
           onChange={(background) => update((current) => ({ ...current, background }))}
         />

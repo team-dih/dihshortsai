@@ -33,6 +33,7 @@ test("batch generation reuses unchanged clips and retries only missing audio", a
     return route.fulfill({ contentType: "audio/wav", body: oneSecondWav() });
   });
   await page.goto(`/editor/${project.id}`);
+  await expect(page.getByText("Speechify is deprecated", { exact: true })).toBeVisible();
   const generate = page.getByRole("button", { name: "Generate Audio", exact: true });
   await generate.click();
   await expect(page.getByRole("alert").filter({ hasText: "Try again later." })).toBeVisible();
@@ -42,7 +43,8 @@ test("batch generation reuses unchanged clips and retries only missing audio", a
   await generate.click();
   await expect(generate).toBeDisabled();
   expect(requests).toEqual(["First", "Second", "First", "Edited"]);
-  await page.getByRole("button", { name: "Audio", exact: true }).click();
+  await page.getByRole("button", { name: "Participants", exact: true }).click();
+  await page.getByRole("button", { name: "Voice settings", exact: true }).click();
   const speed = page.getByRole("slider", { name: "Speaking speed" });
   const pitch = page.getByRole("slider", { name: "Pitch", exact: true });
   const volume = page.getByRole("slider", { name: "Volume", exact: true });
@@ -53,6 +55,9 @@ test("batch generation reuses unchanged clips and retries only missing audio", a
   await expect(speed).toHaveAttribute("aria-valuetext", "Fast");
   await pitch.press("ArrowLeft");
   await volume.press("ArrowLeft");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Audio", exact: true }).click();
+  await expect(speed).toHaveCount(0);
   await expect(page.getByText(/2 clips need new audio/)).toBeVisible();
   await page.reload();
   const request = page.waitForRequest(req => req.url().endsWith("/api/speech"));

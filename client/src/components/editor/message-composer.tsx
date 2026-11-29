@@ -1,4 +1,4 @@
-import { ChevronDown, Copy, GripVertical, ImagePlus, Trash2, X, Zap } from "lucide-react";
+import { ChevronDown, GripVertical, ImagePlus, Settings2, Trash2, X, Zap } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { MessageAction } from "./message-action";
@@ -7,9 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { Slider } from "@/components/ui/slider";
 import { SortableItemHandle } from "@/components/ui/sortable";
 import { Textarea } from "@/components/ui/textarea";
-import { runMediaTransaction } from "@/lib/media-store";
+import { readCachedMedia, runMediaTransaction } from "@/lib/media-store";
+import { maxVoiceEndTrimMs } from "@/lib/reel-timeline";
 import type { MessageAudioRef, VideoProject } from "@/types/fake_text";
 
 type Message = VideoProject["messages"][number];
@@ -29,7 +32,7 @@ function SenderIdentity({ sender }: { sender: Participant }) {
   </>;
 }
 
-export function MessageComposer({ message, index, participants, settings, batchBusy, onEdit, onSaveAudio, onDuplicate, onRemove }: {
+export function MessageComposer({ message, index, participants, settings, batchBusy, defaultTrimMs, onEdit, onSaveAudio, onRemove }: {
   message: Message;
   index: number;
   participants: VideoProject["participants"];
@@ -37,7 +40,7 @@ export function MessageComposer({ message, index, participants, settings, batchB
   batchBusy: boolean;
   onEdit: (change: Partial<Message>) => void;
   onSaveAudio: (reference: MessageAudioRef) => void;
-  onDuplicate: () => void;
+  defaultTrimMs: number;
   onRemove: () => void;
 }) {
   const sender = participants.find(person => person.role === message.senderId) ?? participants[0];
@@ -51,7 +54,7 @@ export function MessageComposer({ message, index, participants, settings, batchB
     if (!imageId) return;
     let active = true;
     let url: string | undefined;
-    runMediaTransaction<Blob | undefined>("images", "readonly", store => store.get(imageId)).then(file => {
+    readCachedMedia<Blob>("images", imageId).then(file => {
       if (!active || !file) return;
       url = URL.createObjectURL(file);
       setThumbnail({ id: imageId, url });
@@ -70,7 +73,7 @@ export function MessageComposer({ message, index, participants, settings, batchB
       bitmap.close();
       const id = crypto.randomUUID();
       await runMediaTransaction("images", "readwrite", store => store.put(file, id));
-      onEdit({ image: { id, name: file.name } });
+      onEdit({ image: { id, name: file.name }, text: "", audioOutdated: undefined });
     } catch {
       setUploadError("Could not open or save this image. Try PNG, JPEG, or WebP.");
     } finally {
@@ -79,6 +82,7 @@ export function MessageComposer({ message, index, participants, settings, batchB
   }
 
   const number = index + 1;
+  const trimMs = Math.min(maxVoiceEndTrimMs, message.trimVoiceEndMs ?? defaultTrimMs);
   return (
     <Card size="sm" className="gap-0 bg-background/40 py-0">
       <CardContent className="px-0">
@@ -99,25 +103,43 @@ export function MessageComposer({ message, index, participants, settings, batchB
             </DropdownMenuContent>
           </DropdownMenu>
           <div className="ml-auto flex shrink-0">
-            <MessageAction label={`Duplicate message ${number}`} onClick={onDuplicate}><Copy aria-hidden="true" /></MessageAction>
+            <Popover>
+              <PopoverTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Message ${number} settings`} />}>
+                <Settings2 aria-hidden="true" />
+              </PopoverTrigger>
+              <PopoverContent align="end" className="max-w-[calc(100vw-2rem)] gap-3 p-3">
+                <PopoverTitle>Message settings</PopoverTitle>
+                <div className="flex justify-between gap-2 text-sm">
+                  <span>Voice end trim</span>
+                  <span className="tabular-nums text-muted-foreground">{trimMs} ms</span>
+                </div>
+                <Slider min={0} max={maxVoiceEndTrimMs} step={50}
+                  value={[trimMs]}
+                  getAriaLabel={() => "Voice end trim"} getAriaValueText={(_, value) => `${value} milliseconds`}
+                  onValueChange={value => onEdit({ trimVoiceEndMs: Array.isArray(value) ? value[0] : value })} />
+                <Button variant="ghost" size="sm" className="self-start"
+                  disabled={message.trimVoiceEndMs === undefined}
+                  onClick={() => onEdit({ trimVoiceEndMs: undefined })}>Use project default</Button>
+              </PopoverContent>
+            </Popover>
             <MessageAction label={`Remove message ${number}`} onClick={onRemove}><Trash2 aria-hidden="true" /></MessageAction>
           </div>
         </div>
-        <Textarea rows={1} aria-label={`Message ${number}`} placeholder="Write a message..." value={message.text}
+        {!message.image && <Textarea rows={1} aria-label={`Message ${number}`} placeholder="Write a message..." value={message.text}
           onChange={event => onEdit({ text: event.target.value })}
-          className="min-h-10 max-h-52 resize-none rounded-none border-0 px-3 py-2 focus-visible:ring-0 dark:bg-transparent" />
+          className="min-h-10 max-h-52 resize-none rounded-none border-0 px-3 py-2 focus-visible:ring-0 dark:bg-transparent" />}
         {message.image && (
           <div className="mx-3 mb-2 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-md border bg-muted/40 p-1">
             {thumbnail && thumbnail.id === imageId && (
               <Image src={thumbnail.url} width={48} height={40} alt="" unoptimized className="h-10 w-12 shrink-0 rounded-sm object-cover" />
             )}
             <span className="min-w-0 truncate text-xs text-muted-foreground">{message.image.name}</span>
-            <MessageAction label={`Remove ${message.image.name}`} disabled={uploading} onClick={() => { setUploadError(""); onEdit({ image: undefined }); }}>
+            <MessageAction label={`Remove ${message.image.name}`} disabled={uploading} onClick={() => { setUploadError(""); onEdit({ image: undefined, text: "", audioOutdated: undefined }); }}>
               <X aria-hidden="true" />
             </MessageAction>
           </div>
         )}
-        <div role="group" aria-label={`Message ${number} actions`} className="flex min-w-0 flex-wrap items-center gap-0.5 border-t px-2 py-1">
+        <div role="group" aria-label={`Message ${number} actions`} className="flex min-w-0 flex-wrap items-center gap-0.5 rounded-b-[inherit] border-t bg-muted/40 px-2 py-1">
           <Input ref={input} type="file" aria-label="Message image" className="hidden" accept="image/png,image/jpeg,image/webp" onChange={event => {
             const file = event.target.files?.[0];
             event.target.value = "";
@@ -131,8 +153,8 @@ export function MessageComposer({ message, index, participants, settings, batchB
             tooltip={message.vineBoom ? "Disable Vine Boom after this message" : "Play Vine Boom after this message"} onClick={() => onEdit({ vineBoom: !message.vineBoom })}>
             <Zap aria-hidden="true" />
           </MessageAction>
-          <MessageAudioControl key={JSON.stringify([message.text, message.senderId, sender.voiceId, settings])}
-            settings={settings} text={message.text} voiceId={sender.voiceId} audio={message.audio} outdated={message.audioOutdated} batchBusy={batchBusy} onSave={onSaveAudio} />
+          {!message.image && <MessageAudioControl key={JSON.stringify([message.text, message.senderId, sender.voiceId, settings])}
+            settings={settings} text={message.text} voiceId={sender.voiceId} audio={message.audio} outdated={message.audioOutdated} batchBusy={batchBusy} onSave={onSaveAudio} />}
         </div>
         {uploadError && <p role="alert" className="px-3 pb-2 text-xs text-destructive">{uploadError}</p>}
       </CardContent>

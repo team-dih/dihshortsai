@@ -1,18 +1,21 @@
-import { isElevenVoice, synthesizeElevenVoice } from "./elevenlabs";
+import { isElevenVoice, restoreElevenLabs, synthesizeElevenVoice, useElevenLabs } from "./elevenlabs";
 import { defaultSpeechSettings, maxSpeechCharacters, sameSpeechSettings, speechModel, validVoice, type SpeechSettings } from "./speech-config";
 import type { MessageAudioRef, VideoProject } from "../types/fake_text";
-import { runMediaTransaction } from "./media-store";
+import { readCachedMedia, runMediaTransaction } from "./media-store";
 
 type AudioAsset = MessageAudioRef & { blob: Blob };
 
-export function messageAudioHint(text: string, voiceId: string) {
+const chooseElevenVoice = "Choose an ElevenLabs voice in Participants.";
+
+export function messageAudioHint(text: string, voiceId: string, elevenConnected = false) {
   if (!isElevenVoice(voiceId) && !validVoice(voiceId)) return "Choose a voice in Participants.";
+  if (elevenConnected && !isElevenVoice(voiceId)) return chooseElevenVoice;
   if (Array.from(text).length > maxSpeechCharacters) return "Shorten this message to 2,000 characters.";
   return "";
 }
 
 export function readMessageAudio(assetId: string): Promise<AudioAsset | undefined> {
-  return runMediaTransaction("speech", "readonly", store => store.get(assetId));
+  return readCachedMedia<AudioAsset>("speech", assetId);
 }
 
 export function attachMessageAudio(project: VideoProject, id: string, text: string, voiceId: string, audio: MessageAudioRef, settings = defaultSpeechSettings) {
@@ -20,7 +23,7 @@ export function attachMessageAudio(project: VideoProject, id: string, text: stri
   const participant = project.participants.find(person => person.role === message?.senderId);
   const current = participant?.speech ?? project.audio.speech ?? defaultSpeechSettings;
   const changed = isElevenVoice(voiceId) ? JSON.stringify(settings.eleven) !== JSON.stringify(current.eleven) : !sameSpeechSettings(settings, current);
-  if (!message || message.text !== text || participant?.voiceId !== voiceId || changed) return project;
+  if (!message || message.image || message.text !== text || participant?.voiceId !== voiceId || changed) return project;
   return { ...project, messages: project.messages.map(item => item === message ? { ...item, audio, audioOutdated: undefined } : item) };
 }
 
@@ -51,6 +54,10 @@ async function generate(assetId: string, text: string, voiceId: string, settings
 const pending = new Map<string, Promise<AudioAsset>>();
 
 export async function generateMessageAudio(text: string, voiceId: string, settings = defaultSpeechSettings, regenerate = false) {
+  if (!isElevenVoice(voiceId)) {
+    await restoreElevenLabs();
+    if (useElevenLabs.getState().connected) throw new Error(chooseElevenVoice);
+  }
   const parts = isElevenVoice(voiceId) ? ["eleven_multilingual_v2", voiceId, text] : ["speechify-wav-v1", speechModel, voiceId, text];
   if (!isElevenVoice(voiceId) && !sameSpeechSettings(settings)) parts.push(settings.rate, settings.pitch, settings.volume);
   if (isElevenVoice(voiceId) && settings.eleven) parts.push(JSON.stringify(settings.eleven));

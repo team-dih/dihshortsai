@@ -1,30 +1,35 @@
-"use client";
+﻿"use client";
 
 import { Player } from "@remotion/player";
 import { Film } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PreviewSkeleton } from "./editor-layout";
 import { loadReelMedia, type ReelMediaRequest } from "@/lib/reel-media";
-import { buildReelTimeline, messageFont, defaultMessageEasing, reelFps } from "@/lib/reel-timeline";
+import { buildReelTimeline, messageFont, defaultChatBorderRadius, defaultMessageEasing, defaultVoiceEndTrimMs, reelFps } from "@/lib/reel-timeline";
 import type { VideoProject } from "@/types/fake_text";
 import { ReelComposition, type ReelProps } from "./reel-composition";
 
 type Media = Awaited<ReturnType<typeof loadReelMedia>>;
 
-export function useReel(project: VideoProject, background: ReelMediaRequest["background"]) {
+export function useReel(project: VideoProject, background: ReelMediaRequest["background"], waitingForBackground = false) {
+  const [loaded, setLoaded] = useState<{ key: string; media?: Media; error?: string }>();
+  const imageRatios = loaded?.media?.imageRatios;
+  const trimVoiceEndMs = project.appearence.trimVoiceEndMs ?? defaultVoiceEndTrimMs;
+  const textWeight = project.appearence.textWeight;
   const timeline = useMemo(() => {
     const canvas = document.createElement("canvas").getContext("2d")!;
-    canvas.font = messageFont(project.appearence.textSize);
-    return buildReelTimeline(project.messages, text => canvas.measureText(text).width,
-      project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize);
-  }, [project.messages, project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize]);
+    canvas.font = messageFont(project.appearence.textSize, textWeight);
+    const timeline = buildReelTimeline(project.messages, text => canvas.measureText(text).width,
+      project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize, imageRatios, project.appearence.messageDelayMs, trimVoiceEndMs);
+    return { ...timeline, textWeight };
+  }, [project.messages, project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize, imageRatios, project.appearence.messageDelayMs, trimVoiceEndMs, textWeight]);
   const request: ReelMediaRequest = {
     background,
     imageIds: [...new Set(project.messages.flatMap(message => message.image ? [message.image.id] : []))].sort(),
     audioIds: project.audio.voiceover === false ? [] : [...new Set(timeline.narration.map(cue => cue.assetId))].sort(),
   };
   const key = JSON.stringify(request);
-  const [loaded, setLoaded] = useState<{ key: string; media?: Media; error?: string }>();
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
   const activeExport = useRef<AbortController | null>(null);
@@ -40,10 +45,11 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
     return () => { active = false; media?.dispose(); };
   }, [key]);
 
-  const media = loaded?.key === key ? loaded.media : undefined;
+  const media = !waitingForBackground && loaded?.key === key ? loaded.media : undefined;
+  const mediaError = loaded?.key === key ? loaded.error : undefined;
   const props = (assets: Media): ReelProps => ({
     background: assets.background, voices: assets.voices, timeline,
-    images: assets.images, borderRadius: project.appearence.borderRadius ?? 44, boomVolume: (project.audio.boomVolume ?? 100) / 100,
+    images: assets.images, borderRadius: project.appearence.borderRadius ?? defaultChatBorderRadius, boomVolume: (project.audio.boomVolume ?? 100) / 100,
     contact: project.participants.find(person => person.role === "incomming") ?? project.participants[0],
     position: project.appearence.chatPosition ?? "top",
     messageEasing: project.appearence.messageEasing ?? defaultMessageEasing,
@@ -98,9 +104,9 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
       compositionWidth={1080} compositionHeight={1920} durationInFrames={timeline.durationInFrames}
       controls style={{ width: "100%", height: "100%" }}
       errorFallback={({ error }) => <p role="alert">Preview unavailable: {error.message}</p>}
-    /> : <p role="status">{loaded?.key === key && loaded.error || "Loading preview…"}</p>,
+    /> : mediaError ? <p role="alert" className="px-3 text-sm text-destructive">{mediaError}</p>
+      : <PreviewSkeleton />,
     status: error || (project.audio.voiceover !== false && project.messages.some(message => message.text.trim() && !message.audio)
       ? "Messages without generated audio use silent reading time." : ""),
   };
 }
-

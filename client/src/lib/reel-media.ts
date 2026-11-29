@@ -1,4 +1,4 @@
-import { runMediaTransaction } from "./media-store";
+import { readCachedMedia } from "./media-store";
 import { readBackgroundFile } from "./background-files";
 import { readMessageAudio } from "./message-audio";
 import type { BackgroundCrop, BackgroundVideo } from "../types/fake_text";
@@ -38,16 +38,21 @@ export async function loadReelMedia({ background, audioIds, imageIds }: ReelMedi
   try {
     const voices: Record<string, string> = {};
     const assets = await Promise.all(audioIds.map(readMessageAudio));
-    assets.forEach((asset, index) => {
+    for (const [index, asset] of assets.entries()) {
       if (!asset) throw new Error("A saved voice clip is missing. Generate it again in Conversation.");
       voices[audioIds[index]] = urlFor(asset.blob);
-    });
+    }
     const images: Record<string, string> = {};
-    const imageFiles = await Promise.all(imageIds.map(id => runMediaTransaction<Blob | undefined>("images", "readonly", store => store.get(id))));
-    imageFiles.forEach((file, index) => {
+    const imageRatios: Record<string, number> = {};
+    const imageFiles = await Promise.all(imageIds.map(id => readCachedMedia<Blob>("images", id)));
+    for (const [index, file] of imageFiles.entries()) {
       if (!file) throw new Error("A message image is missing. Attach it again in Conversation.");
-      images[imageIds[index]] = urlFor(file);
-    });
+      const id = imageIds[index];
+      const image = new Image();
+      image.src = images[id] = urlFor(file);
+      await image.decode();
+      imageRatios[id] = image.naturalHeight / image.naturalWidth;
+    }
     let layer = null;
     if (background) {
       let src: string;
@@ -64,10 +69,9 @@ export async function loadReelMedia({ background, audioIds, imageIds }: ReelMedi
       const height = natural.height * scale;
       layer = { src, width, height, left: (1080 - width) * background.crop.horizontal / 100, top: (1920 - height) * background.crop.vertical / 100 };
     }
-    return { voices, images, background: layer, dispose };
+    return { voices, images, imageRatios, background: layer, dispose };
   } catch (error) {
     dispose();
     throw error;
   }
 }
-

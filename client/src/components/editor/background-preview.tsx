@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { readBackgroundFile } from "@/lib/background-files";
 import type { BackgroundCrop, BackgroundVideo } from "@/types/fake_text";
@@ -60,6 +61,6 @@ export function BackgroundPreview({ video }: { video: BackgroundVideo & { crop: 
   if (url === null || (url && url === failedUrl)) {
     return <p role="status" className="px-3 text-sm text-muted-foreground">Background video unavailable</p>;
   }
-  if (!url) return <p role="status" className="text-sm text-muted-foreground">Loading video…</p>;
+  if (!url) return <Skeleton role="status" aria-label="Loading background video" className="absolute inset-0 rounded-none" />;
   return <CropVideo key={url} src={url} crop={video.crop} autoPlay loop aria-label="Background preview" onError={() => setFailedUrl(url)} />;
 }
