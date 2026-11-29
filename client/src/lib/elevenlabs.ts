@@ -1,7 +1,7 @@
 import type { ElevenSettings } from "./speech-config";
 import { create } from "zustand";
 
-type Voice = { voice_id: string; name: string; preview_url?: string; gender?: string };
+type Voice = { voice_id: string; name: string; description?: string; preview_url?: string; gender?: string };
 type Subscription = {
   plan?: string;
   credits?: { total: number; used: number };

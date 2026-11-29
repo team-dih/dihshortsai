@@ -1,11 +1,9 @@
 "use client";
 
-import { ArrowLeft, Clapperboard } from "lucide-react";
-import Link from "next/link";
+import { Clapperboard } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AppSidebar, type SidebarSection } from "@/components/app-sidebar";
-import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
@@ -28,15 +26,8 @@ export function EditorLayout({
   name, onRename, sections, activeItem, onSelect, heading, description, sectionAction, preview, action, status, children,
 }: EditorLayoutProps) {
   return (
-    <AppSidebar title="Shorts Studio" icon={Clapperboard} sections={sections} activeItem={activeItem} onSelect={onSelect}>
+    <AppSidebar dashboardHref="/projects" title="Shorts Studio" icon={Clapperboard} sections={sections} activeItem={activeItem} onSelect={onSelect}>
       <header className="sticky top-0 z-10 flex min-h-16 items-center gap-3 border-b bg-background px-4 sm:px-6">
-        <Link
-          href="/projects"
-          className={buttonVariants({ variant: "ghost", size: "icon-lg" })}
-          aria-label="Back to My Projects"
-        >
-          <ArrowLeft aria-hidden="true" />
-        </Link>
         <Input
           aria-label="Project name"
           placeholder="Untitled project"

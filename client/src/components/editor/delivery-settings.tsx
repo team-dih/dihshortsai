@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { isElevenVoice } from "@/lib/elevenlabs";
@@ -21,15 +21,17 @@ function presetName(value: string) {
 export function DeliverySettings({ voiceId, settings, onChange }: {
   voiceId: string; settings: SpeechSettings; onChange: (settings: SpeechSettings) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const eleven = isElevenVoice(voiceId);
   const values = settings.eleven ?? elevenDefaults;
-  return <section className="grid gap-3 border-t pt-3">
-    <Button variant="ghost" size="sm" aria-expanded={open} className="justify-between" onClick={() => setOpen(!open)}>
-      Voice settings <ChevronDown className={open ? "rotate-180" : ""} />
-    </Button>
-    {open && <div className="grid gap-5 px-2 pb-2">
-      <p className="text-xs text-muted-foreground">Applies to this participant’s generated audio. Regenerate existing clips to hear changes.</p>
+  return <Popover>
+    <PopoverTrigger render={<Button variant="ghost" size="xs" className="ml-auto" aria-label="Voice settings" />}>
+      <SlidersHorizontal aria-hidden="true" /> Settings
+    </PopoverTrigger>
+    <PopoverContent align="start" className="max-h-(--available-height) max-w-[calc(100vw-2rem)] gap-4 overflow-y-auto p-4">
+      <PopoverHeader>
+        <PopoverTitle>Voice settings</PopoverTitle>
+        <PopoverDescription className="text-xs">Regenerate existing clips to hear changes.</PopoverDescription>
+      </PopoverHeader>
       {eleven ? <>
         {elevenControls.map(({ key, label, hint, min, max }) => {
           const format = (n: number) => key === "speed" ? n.toFixed(2) + "×" : Math.round(n * 100) + "%";
@@ -49,8 +51,8 @@ export function DeliverySettings({ voiceId, settings, onChange }: {
         onClick={() => onChange(eleven ? { ...settings, eleven: undefined } : { ...settings, ...newProjectSpeechSettings })}>
         Reset voice settings
       </Button>
-    </div>}
-  </section>;
+    </PopoverContent>
+  </Popover>;
 }
 
 export function SpeechifyControls({ settings, onChange }: { settings: SpeechSettings; onChange: (settings: SpeechSettings) => void }) {

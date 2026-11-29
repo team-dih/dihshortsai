@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioLines, Image as ImageIcon, MessageSquare, MessagesSquare, Palette, Plus, Upload, UsersRound } from "lucide-react";
+import { AudioLines, Image as ImageIcon, MessageSquare, MessagesSquare, Palette, Pencil, Plus, Upload, UsersRound } from "lucide-react";
 import NextImage from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -19,9 +19,8 @@ import { VoiceSelector } from "@/components/editor/voice-selector";
 import { MessageComposer } from "./message-composer";
 import { attachMessageAudio, generateMessageAudio, messageAudioHint } from "@/lib/message-audio";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Sortable, SortableItem } from "@/components/ui/sortable";
 import type { BackgroundClip, VideoProject } from "@/types/fake_text";
@@ -112,60 +111,59 @@ function ParticipantsPanel({ project, update }: EditorProps) {
   }
 
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
-      {project.participants.map((participant, index) => (
-        <Card key={participant.role} className="bg-background/40">
-          <CardHeader><CardTitle>{participantLabel(participant)}</CardTitle></CardHeader>
-          <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor={`participant-${index}-name`}>Display name</Label>
-              <Input
-                id={`participant-${index}-name`}
-                value={participant.displayName}
-                onChange={(event) => updateParticipant(index, { displayName: event.target.value })}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor={`participant-${index}-avatar`}>Profile picture</Label>
-              <input
-                id={`participant-${index}-avatar`}
-                ref={(input) => { avatarInputs.current[index] = input; }}
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) void openCrop(index, file);
-                }}
-              />
-              <div className="flex items-center gap-3">
-                <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-sm font-semibold text-secondary-foreground" aria-label={participant.avater ? `Preview of ${participant.displayName}'s profile picture` : `Default profile icon for ${participant.displayName}`}>
-                  {participant.avater
-                    ? <NextImage src={participant.avater} alt="" width={48} height={48} unoptimized className="size-full object-cover" />
-                    : <span aria-hidden="true">{initials(participant.displayName)}</span>}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button type="button" variant="outline" size="sm" onClick={() => avatarInputs.current[index]?.click()}>
-                    <Upload aria-hidden="true" /> {participant.avater ? "Change picture" : "Upload picture"}
-                  </Button>
+    <div className="@container">
+      <div className="grid gap-3 @md:grid-cols-2">
+        {project.participants.map((participant, index) => {
+          const role = participantLabel(participant);
+          const avatarAction = participant.avater ? "Change picture" : "Upload picture";
+          return (
+            <Card key={participant.role} size="sm" className="min-w-0 rounded-2xl bg-card ring-1 ring-border">
+              <CardContent className="grid min-w-0 gap-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 text-xs font-semibold">
+                    <span aria-hidden="true" className={`size-1.5 rounded-full ${role === "Incoming" ? "bg-muted-foreground" : "bg-blue-400"}`} />
+                    {role}
+                  </h2>
                   {participant.avater && (
-                    <Button type="button" variant="ghost" size="sm" onClick={() => {
-                      updateParticipant(index, { avater: null });
-                      if (avatarInputs.current[index]) avatarInputs.current[index]!.value = "";
-                    }}>Remove</Button>
+                    <Button type="button" variant="ghost" size="xs" aria-label={`Remove ${role.toLowerCase()} picture`}
+                      onClick={() => updateParticipant(index, { avater: null })}>Remove picture</Button>
                   )}
                 </div>
-              </div>
-              {uploadError === index && <p role="alert" className="text-sm text-destructive">This image could not be opened. Choose another picture.</p>}
-            </div>
-            <VoiceSelector value={participant.voiceId} onChange={voiceId => updateParticipant(index, { voiceId })} />
-            {participant.voiceId && <DeliverySettings voiceId={participant.voiceId}
-              settings={participant.speech ?? project.audio.speech ?? defaultSpeechSettings}
-              onChange={speech => updateParticipant(index, { speech })} />}
-          </CardContent>
-        </Card>
-      ))}
+                <input ref={input => { avatarInputs.current[index] = input; }} type="file" accept="image/*" hidden
+                  onChange={event => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) void openCrop(index, file);
+                  }} />
+                <div className="flex items-center gap-2">
+                  <Button type="button" variant="secondary" aria-label={avatarAction} title={avatarAction}
+                    className="size-10 shrink-0 overflow-hidden rounded-full p-0 hover:ring-2 hover:ring-ring/50"
+                    onClick={() => avatarInputs.current[index]?.click()}>
+                    {participant.avater
+                      ? <NextImage src={participant.avater} alt="" width={40} height={40} unoptimized className="size-full object-cover" />
+                      : <span aria-hidden="true">{initials(participant.displayName)}</span>}
+                  </Button>
+                  <div className="grid min-w-0 flex-1 justify-items-start">
+                    <label className="group flex max-w-full cursor-text items-center gap-1 rounded-md hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
+                      <Input aria-label={`${role} display name`} placeholder="Display name" value={participant.displayName}
+                        className="h-7 w-auto max-w-full min-w-0 [field-sizing:content] border-0 px-1 font-semibold focus-visible:ring-0 dark:bg-transparent"
+                        onChange={event => updateParticipant(index, { displayName: event.target.value })} />
+                      <Pencil aria-hidden="true" className="mr-1 size-3 shrink-0 text-muted-foreground group-focus-within:hidden" />
+                    </label>
+                    <Button type="button" variant="ghost" size="xs" className="px-1 font-normal text-muted-foreground hover:text-foreground"
+                      onClick={() => avatarInputs.current[index]?.click()}>{participant.avater ? "Change photo" : "Add photo"}</Button>
+                  </div>
+                </div>
+                {uploadError === index && <p role="alert" className="text-sm text-destructive">This image could not be opened. Choose another picture.</p>}
+                <VoiceSelector value={participant.voiceId} onChange={voiceId => updateParticipant(index, { voiceId })}
+                  settings={participant.voiceId ? <DeliverySettings voiceId={participant.voiceId}
+                    settings={participant.speech ?? project.audio.speech ?? defaultSpeechSettings}
+                    onChange={speech => updateParticipant(index, { speech })} /> : undefined} />
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
       {crop && (
         <AvatarCropDialog
           image={crop.image}

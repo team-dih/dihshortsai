@@ -65,7 +65,7 @@ function upstream(path: string, key: string, signal: AbortSignal, body?: string)
 }
 
 async function voiceConnection(key: string, signal: AbortSignal) {
-  const voices: { voice_id: string; name: string; preview_url?: string; gender?: string }[] = [];
+  const voices: { voice_id: string; name: string; description?: string; preview_url?: string; gender?: string }[] = [];
   const subscription = await upstream("/v1/user/subscription", key, signal);
   const tier = subscription.ok ? (await subscription.json())?.tier : undefined;
   // Keys without subscription read access use the free-plan selection.
@@ -92,6 +92,7 @@ async function voiceConnection(key: string, signal: AbortSignal) {
         if (seen.has(voice.voice_id)) continue;
         seen.add(voice.voice_id);
         voices.push({ voice_id: voice.voice_id, name: voice.name,
+          description: typeof voice.description === "string" ? voice.description.trim() : undefined,
           gender: typeof voice.labels?.gender === "string" ? voice.labels.gender.trim().toLowerCase() : undefined,
           preview_url: typeof voice.preview_url === "string" ? voice.preview_url : undefined });
       }
