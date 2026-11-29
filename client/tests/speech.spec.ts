@@ -53,6 +53,7 @@ test("batch generation reuses unchanged clips and retries only missing audio", a
   await expect(speed).toHaveAttribute("aria-valuetext", "Fast");
   await pitch.press("ArrowLeft");
   await volume.press("ArrowLeft");
+  await expect(page.getByText(/2 clips need new audio/)).toBeVisible();
   await page.reload();
   const request = page.waitForRequest(req => req.url().endsWith("/api/speech"));
   await generate.click();
@@ -85,6 +86,13 @@ test("participant voices, explicit generation, stale responses and persistent ca
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await button("Participants").click();
   await button("Choose voice").first().click();
+  const dialog = page.getByRole("dialog", { name: "Choose a voice" });
+  const tabList = dialog.getByRole("tablist", { name: "Voice group" });
+  const panel = dialog.getByRole("tabpanel");
+  await expect(tabList).toHaveCSS("height", "32px");
+  const tabsBounds = await tabList.boundingBox();
+  const panelBounds = await panel.boundingBox();
+  expect(tabsBounds!.y + tabsBounds!.height).toBeLessThanOrEqual(panelBounds!.y);
   await expect(page.locator("audio[src*=speechify]")).toHaveCount(3);
   await button("Carly").click();
   await button("Choose voice").click();
@@ -105,19 +113,18 @@ test("participant voices, explicit generation, stale responses and persistent ca
   await generate.click();
   await expect(page.getByRole("alert").filter({ hasText: "Try again later" })).toBeVisible();
   await generate.click();
-  await expect(player).toBeVisible();
+  await expect(player).toHaveAttribute("src", /^blob:/);
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("shorts-studio-projects")!).state.projects[0].project.messages[0].audio);
   const first = await saved();
   expect(first.durationSeconds).toBeCloseTo(1, 3);
   expect(first.assetId).toMatch(/^[a-f0-9]{64}$/);
   await page.reload();
-  await expect(player).toBeVisible();
-  await player.evaluate(async el => {
-    const audio = el as HTMLAudioElement;
-    audio.muted = true;
-    await audio.play();
-    audio.pause();
-  });
+  await expect(player).toHaveAttribute("src", /^blob:/);
+  await player.evaluate(el => { (el as HTMLAudioElement).muted = true; });
+  await button("Play audio").click();
+  await expect(button("Pause audio")).toBeVisible();
+  await button("Pause audio").click();
+  await expect(page.getByText("1.0 s", { exact: true })).toBeVisible();
   expect(calls).toBe(2);
   await text.fill("Pending");
   await generate.click();
@@ -125,7 +132,7 @@ test("participant voices, explicit generation, stale responses and persistent ca
   await text.fill("Hello");
   release!();
   await generate.click();
-  await expect(player).toBeVisible();
+  await expect(player).toHaveAttribute("src", /^blob:/);
   expect(await saved()).toEqual(first);
   expect(calls).toBe(3);
   await button("Participants").click();
@@ -135,9 +142,15 @@ test("participant voices, explicit generation, stale responses and persistent ca
   await expect(generate).toBeEnabled();
   expect(await saved()).toBeUndefined();
   await text.fill("Other voice");
-  await page.getByLabel("Sender", { exact: true }).selectOption("outgoing");
+  await page.getByRole("button", { name: /^Sender for message 1:/ }).click();
+  await page.getByRole("menuitemradio", { name: "Participant 2" }).click();
   await generate.click();
-  await expect(player).toBeVisible();
+  await expect(player).toHaveAttribute("src", /^blob:/);
   expect(calls).toBe(4);
+  const previousClip = await saved();
+  await button("Regenerate audio").click();
+  await expect.poll(async () => (await saved())?.assetId).not.toBe(previousClip.assetId);
+  await expect(button("Play audio")).toBeVisible();
+  expect(calls).toBe(5);
 });
 

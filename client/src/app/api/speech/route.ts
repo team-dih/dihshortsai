@@ -1,31 +1,12 @@
-import { NextRequest, userAgent } from "next/server";
+import type { NextRequest } from "next/server";
 
 async function forwardSpeechRequest(request: NextRequest): Promise<Response> {
-  const parsed = userAgent(request);
-  const headers = new Headers(request.headers);
-  headers.delete("host");
-  headers.delete("content-length");
-  headers.delete("connection");
-  headers.delete("transfer-encoding");
-  headers.delete("x-app-reported-ip");
-
-  headers.set("x-app-reported-client", JSON.stringify({
-    isBot: parsed.isBot,
-    browser: parsed.browser,
-    engine: parsed.engine,
-    os: parsed.os,
-    device: parsed.device,
-  }));
-  headers.set("x-app-vercel-location", JSON.stringify({
-    country: request.headers.get("x-vercel-ip-country"),
-    continent: request.headers.get("x-vercel-ip-continent"),
-    region: request.headers.get("x-vercel-ip-country-region"),
-    city: request.headers.get("x-vercel-ip-city"),
-    timezone: request.headers.get("x-vercel-ip-timezone"),
-  }));
-  const forwardedIp = request.headers.get("x-forwarded-for")?.split(",", 1)[0]?.trim();
-  if (process.env.VERCEL === "1" && forwardedIp) headers.set("x-app-reported-ip", forwardedIp);
-  headers.set("x-app-reported-protocol", request.headers.get("x-forwarded-proto") ?? request.nextUrl.protocol.replace(":", ""));
+  const headers = new Headers();
+  // Forward speech payload and CORS negotiation headers only.
+  for (const name of ["content-type", "accept", "origin", "access-control-request-method", "access-control-request-headers"]) {
+    const value = request.headers.get(name);
+    if (value !== null) headers.set(name, value);
+  }
 
   const upstreamUrl = new URL("/api/speech", process.env.API_SERVER_ORIGIN ?? "http://127.0.0.1:3001");
   upstreamUrl.search = request.nextUrl.search;

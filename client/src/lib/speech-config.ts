@@ -7,7 +7,16 @@ export const speechPresets = {
   volume: ["x-soft", "soft", "medium", "loud", "x-loud"],
 };
 
-export type SpeechSettings = Record<keyof typeof speechPresets, string>;
+export const elevenDefaults = { speed: 1, stability: 0.5, similarity_boost: 0.75, style: 0, use_speaker_boost: true };
+export type ElevenSettings = typeof elevenDefaults;
+export function validElevenSettings(value: unknown): value is ElevenSettings {
+  if (!value || typeof value !== "object") return false;
+  const s = value as ElevenSettings;
+  return typeof s.use_speaker_boost === "boolean" && Number.isFinite(s.speed) && s.speed >= 0.7 && s.speed <= 1.2
+    && [s.stability, s.similarity_boost, s.style].every(n => Number.isFinite(n) && n >= 0 && n <= 1);
+}
+export type SpeechSettings = Record<keyof typeof speechPresets, string> & { eleven?: ElevenSettings };
+export const newProjectSpeechSettings: SpeechSettings = { rate: "x-fast", pitch: "high", volume: "medium" };
 export const defaultSpeechSettings: SpeechSettings = { rate: "medium", pitch: "medium", volume: "medium" };
 
 export function validSpeechSettings(value: unknown): value is SpeechSettings {

@@ -5,6 +5,7 @@ interface Participant {
     avater: string | null,
     role: "incomming" | "outgoing",
     voiceId: string,
+    speech?: SpeechSettings,
     voiceSpeed: number
 };
 
@@ -12,7 +13,10 @@ interface Message {
   id: string;
   senderId: string;
   text: string;
+  image?: { id: string; name: string };
+  vineBoom?: boolean;
   audio?: MessageAudioRef;
+  audioOutdated?: boolean;
 }
 
 export type MessageAudioRef = { assetId: string; durationSeconds: number };
@@ -28,6 +32,8 @@ export type BackgroundVideo =
 type BackgroundSettings = { source?: "none" | "minecraft" } | (BackgroundVideo & { crop: BackgroundCrop });
 
 interface AppearenceSettings {
+    borderRadius?: number;
+    textSize?: number;
     chatWidth?: number;
     chatPosition?: "top" | "center" | "bottom";
     contactHeader?: "first" | "always";
@@ -36,6 +42,7 @@ interface AppearenceSettings {
 };
 
 interface AudioSettings {
+    boomVolume?: number;
     speech?: SpeechSettings;
     voiceover?: boolean;
 };

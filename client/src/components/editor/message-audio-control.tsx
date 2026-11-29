@@ -1,51 +1,56 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-import { Button } from "@/components/ui/button";
+import { AudioLines, LoaderCircle, Pause, Play, RotateCw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { MessageAction } from "./message-action";
 import { generateMessageAudio, messageAudioHint, readMessageAudio } from "@/lib/message-audio";
+import type { SpeechSettings } from "@/lib/speech-config";
 import type { MessageAudioRef } from "@/types/fake_text";
 
-import type { SpeechSettings } from "@/lib/speech-config";
-
-export function MessageAudioControl({ text, voiceId, settings, audio, onSave }: {
+export function MessageAudioControl({ text, voiceId, settings, audio, outdated, batchBusy, onSave }: {
   settings?: SpeechSettings;
   text: string;
   voiceId: string;
   audio?: MessageAudioRef;
+  outdated?: boolean;
+  batchBusy: boolean;
   onSave: (reference: MessageAudioRef) => void;
 }) {
+  const player = useRef<HTMLAudioElement>(null);
   const [busy, setBusy] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [error, setError] = useState("");
-  const [url, setUrl] = useState("");
-  const [reload, setReload] = useState(0);
+  const [loaded, setLoaded] = useState<{ id: string; url?: string }>();
   const assetId = audio?.assetId;
+  const clip = loaded?.id === assetId ? loaded : undefined;
+  const url = clip?.url;
+  const generating = busy || batchBusy;
+  const loading = Boolean(assetId && !clip);
+  const hint = !text.trim() ? "Write a message to generate audio." : messageAudioHint(text, voiceId);
+
   useEffect(() => {
     if (!assetId) return;
     let active = true;
-    let objectUrl = "";
+    let objectUrl: string | undefined;
     readMessageAudio(assetId).then(asset => {
       if (!active) return;
-      if (!asset) {
-        setError("Saved audio is missing from this browser. Generate it again.");
-        return;
-      }
-      objectUrl = URL.createObjectURL(asset.blob);
-      setUrl(objectUrl);
-    }).catch(() => { if (active) setError("Could not open the saved audio."); });
+      if (asset) objectUrl = URL.createObjectURL(asset.blob);
+      setLoaded({ id: assetId, url: objectUrl });
+    }).catch(() => { if (active) setLoaded({ id: assetId }); });
     return () => {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [assetId, reload]);
+  }, [assetId]);
 
   async function generate() {
+    if (generating || loading || hint) return;
+    player.current?.pause();
     setBusy(true);
     setError("");
     try {
-      const { assetId, durationSeconds } = await generateMessageAudio(text, voiceId, settings);
+      const { assetId, durationSeconds } = await generateMessageAudio(text, voiceId, settings, Boolean(audio));
       onSave({ assetId, durationSeconds });
-      setReload(count => count + 1);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Audio generation failed. Try again.");
     } finally {
@@ -53,19 +58,41 @@ export function MessageAudioControl({ text, voiceId, settings, audio, onSave }: 
     }
   }
 
-  const hint = messageAudioHint(text, voiceId);
+  async function togglePlayback() {
+    const element = player.current;
+    if (!element) return;
+    if (!element.paused) {
+      element.pause();
+      return;
+    }
+    setError("");
+    try {
+      await element.play();
+    } catch {
+      setError("Could not play this clip.");
+    }
+  }
+
+  const label = generating ? "Generating audio" : loading ? "Loading audio" : url ? "Regenerate audio" : "Generate audio";
+  const status = error || (clip && !url ? "Saved audio is unavailable. Generate it again." : "");
   return (
-    <div className="grid gap-2">
-      {assetId && url ? (
-        <audio controls preload="metadata" className="h-9 w-full" aria-label="Generated message audio" src={url} />
-      ) : (
-        <Button type="button" variant="outline" size="sm" className="justify-self-start"
-          disabled={busy || !text.trim() || Boolean(hint) || Boolean(assetId && !error)}
-          onClick={() => void generate()}>{busy ? "Generating…" : "Generate audio"}</Button>
+    <>
+      {url && audio && (
+        <>
+          <audio key={url} ref={player} preload="none" aria-label="Generated message audio" src={url}
+            onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
+          <MessageAction label={playing ? "Pause audio" : "Play audio"} onClick={() => void togglePlayback()}>
+            {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+          </MessageAction>
+          <span className="px-0.5 text-xs tabular-nums text-muted-foreground">{audio.durationSeconds.toFixed(1)} s</span>
+        </>
       )}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    </div>
+      <MessageAction label={label} tooltip={hint || label} disabled={generating || loading || Boolean(hint)} onClick={() => void generate()}>
+        {generating || loading ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : url ? <RotateCw aria-hidden="true" /> : <AudioLines aria-hidden="true" />}
+      </MessageAction>
+      {outdated && !generating && <span className="px-1 text-xs text-muted-foreground">Audio outdated</span>}
+      {generating && <span role="status" className="sr-only">Generating message audio</span>}
+      {status && <p role="alert" className="basis-full px-1 text-xs text-destructive">{status}</p>}
+    </>
   );
 }
-

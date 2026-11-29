@@ -70,6 +70,14 @@ test("plays synchronized bubbles over gameplay and downloads a voiced MP4", asyn
   await centre.click();
   await expect(centre).toHaveAttribute("aria-pressed", "true");
   const width = page.getByRole("slider", { name: "Chat width" });
+  const track = page.locator('[data-slot="slider"]').filter({ has: width }).locator('[data-slot="slider-track"]');
+  await width.press("ArrowLeft");
+  await expect(track).toHaveCSS("height", "6px");
+  const fill = track.locator('[data-slot="slider-range"]');
+  await expect(fill).toHaveCSS("height", "6px");
+  expect((await fill.boundingBox())!.width).toBeGreaterThan(0);
+  const trackColor = await track.evaluate(element => getComputedStyle(element).backgroundColor);
+  await expect(fill).not.toHaveCSS("background-color", trackColor);
   await width.press("Home");
   await expect(width).toHaveAttribute("aria-valuetext", "60%");
   const contactHeader = preview.getByText(project.participants[0].displayName, { exact: true });

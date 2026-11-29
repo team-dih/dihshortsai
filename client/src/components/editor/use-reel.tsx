@@ -5,7 +5,7 @@ import { Film } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { loadReelMedia, type ReelMediaRequest } from "@/lib/reel-media";
-import { buildReelTimeline, bubbleFont, defaultMessageEasing, reelFps } from "@/lib/reel-timeline";
+import { buildReelTimeline, messageFont, defaultMessageEasing, reelFps } from "@/lib/reel-timeline";
 import type { VideoProject } from "@/types/fake_text";
 import { ReelComposition, type ReelProps } from "./reel-composition";
 
@@ -14,12 +14,13 @@ type Media = Awaited<ReturnType<typeof loadReelMedia>>;
 export function useReel(project: VideoProject, background: ReelMediaRequest["background"]) {
   const timeline = useMemo(() => {
     const canvas = document.createElement("canvas").getContext("2d")!;
-    canvas.font = bubbleFont;
+    canvas.font = messageFont(project.appearence.textSize);
     return buildReelTimeline(project.messages, text => canvas.measureText(text).width,
-      project.appearence.chatWidth, project.appearence.messageTransitionMs);
-  }, [project.messages, project.appearence.chatWidth, project.appearence.messageTransitionMs]);
+      project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize);
+  }, [project.messages, project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize]);
   const request: ReelMediaRequest = {
     background,
+    imageIds: [...new Set(project.messages.flatMap(message => message.image ? [message.image.id] : []))].sort(),
     audioIds: project.audio.voiceover === false ? [] : [...new Set(timeline.narration.map(cue => cue.assetId))].sort(),
   };
   const key = JSON.stringify(request);
@@ -42,6 +43,7 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
   const media = loaded?.key === key ? loaded.media : undefined;
   const props = (assets: Media): ReelProps => ({
     background: assets.background, voices: assets.voices, timeline,
+    images: assets.images, borderRadius: project.appearence.borderRadius ?? 44, boomVolume: (project.audio.boomVolume ?? 100) / 100,
     contact: project.participants.find(person => person.role === "incomming") ?? project.participants[0],
     position: project.appearence.chatPosition ?? "top",
     messageEasing: project.appearence.messageEasing ?? defaultMessageEasing,
@@ -57,7 +59,7 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
     let snapshot: Media | undefined;
     try {
       const { renderMediaOnWeb, canRenderMediaOnWeb } = await import("@remotion/web-renderer");
-      const options = { container: "mp4" as const, width: 1080, height: 1920, muted: !request.audioIds.length };
+      const options = { container: "mp4" as const, width: 1080, height: 1920, muted: !request.audioIds.length && !(timeline.booms.length && (project.audio.boomVolume ?? 100) > 0) };
       let support = await canRenderMediaOnWeb(options);
       let audioCodec: "aac" | "opus" = "aac";
       if (!support.canRender && support.issues.some(issue => issue.type === "audio-codec-unsupported")) {
@@ -89,7 +91,7 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
   }
 
   return {
-    action: <Button size="lg" className="ml-auto" disabled={!media || !timeline.bubbles.length || progress !== null} onClick={() => void exportVideo()}>
+    action: <Button size="lg" className="ml-auto cursor-pointer" disabled={!media || !timeline.bubbles.length || progress !== null} onClick={() => void exportVideo()}>
       <Film aria-hidden="true" />{progress === null ? "Generate Video" : `Rendering ${progress}%`}
     </Button>,
     preview: media ? <Player component={ReelComposition} inputProps={props(media)} fps={reelFps}

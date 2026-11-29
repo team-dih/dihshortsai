@@ -1,12 +1,12 @@
 export async function runMediaTransaction<T>(
-  storeName: "backgrounds" | "speech",
+  storeName: "backgrounds" | "speech" | "images",
   mode: IDBTransactionMode,
   operation: (store: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
   const database = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("shorts-studio-media", 2);
+    const request = indexedDB.open("shorts-studio-media", 3);
     request.onupgradeneeded = () => {
-      for (const name of ["backgrounds", "speech"]) {
+      for (const name of ["backgrounds", "speech", "images"]) {
         if (!request.result.objectStoreNames.contains(name)) request.result.createObjectStore(name);
       }
     };

@@ -1,3 +1,4 @@
+import { newProjectSpeechSettings } from "./speech-config";
 import type { VideoProject } from "@/types/fake_text";
 
 export const templates = {
@@ -14,7 +15,7 @@ export const templates = {
       messages: [],
       background: {},
       appearence: {},
-      audio: { speech: { rate: "x-fast", pitch: "high", volume: "medium" } },
+      audio: { speech: { ...newProjectSpeechSettings } },
     }),
   },
 };

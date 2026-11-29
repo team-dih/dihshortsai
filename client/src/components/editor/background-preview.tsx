@@ -55,7 +55,7 @@ export function BackgroundPreview({ video }: { video: BackgroundVideo & { crop: 
   const url = useBackgroundUrl(video);
   const [failedUrl, setFailedUrl] = useState("");
   if (video.source === "library") {
-    return <video key={video.url} src={video.url} muted playsInline controls preload="metadata" onLoadedMetadata={showBackgroundThumbnail} aria-label="Background preview" className="absolute inset-0 size-full bg-black object-contain" />;
+    return <video key={video.url} src={video.url} muted playsInline controls preload="metadata" onLoadedMetadata={showBackgroundThumbnail} aria-label="Background preview" className="absolute inset-0 size-full bg-muted object-contain" />;
   }
   if (url === null || (url && url === failedUrl)) {
     return <p role="status" className="px-3 text-sm text-muted-foreground">Background video unavailable</p>;

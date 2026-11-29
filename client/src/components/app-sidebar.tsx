@@ -39,11 +39,11 @@ type AppSidebarProps = {
   action?: { label: string; href: string; icon: LucideIcon };
 };
 
-const navigationItemClass = "h-11 w-full cursor-pointer justify-start gap-2.5 rounded-md border-0 px-3 text-sm font-normal hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60 active:not-aria-[haspopup]:translate-y-0 aria-[current]:bg-white/10 md:h-9";
+const navigationItemClass = "h-11 w-full cursor-pointer justify-start gap-2.5 rounded-md border-0 px-3 text-sm font-normal hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring active:not-aria-[haspopup]:translate-y-0 aria-[current]:bg-sidebar-accent aria-[current]:text-sidebar-accent-foreground md:h-9";
 
 export function SidebarBrand({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-neutral-200 text-neutral-950">
+    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground">
       <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
     </span>
   );

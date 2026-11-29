@@ -3,9 +3,12 @@ import { ChevronLeft, ChevronRight, Video as VideoIcon } from "lucide-react";
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { VideoProject } from "@/types/fake_text";
-import { bubbleFont, bubbleGap, bubblePaddingY, lineHeight, messageEasings, type MessageEasing, type buildReelTimeline } from "@/lib/reel-timeline";
+import { bubbleFont, bubbleGap, bubblePaddingY, boomFrames, imageHeight, messageFont, messageEasings, type MessageEasing, type buildReelTimeline } from "@/lib/reel-timeline";
 
 export type ReelProps = {
+  borderRadius: number;
+  boomVolume: number;
+  images: Record<string, string>;
   timeline: ReturnType<typeof buildReelTimeline>;
   voices: Record<string, string>;
   background: { src: string; width: number; height: number; left: number; top: number } | null;
@@ -15,7 +18,7 @@ export type ReelProps = {
   contactHeader: NonNullable<VideoProject["appearence"]["contactHeader"]>;
 };
 
-export function ReelComposition({ timeline, voices, background, contact, position, contactHeader, messageEasing }: ReelProps) {
+export function ReelComposition({ timeline, images, borderRadius, boomVolume, voices, background, contact, position, contactHeader, messageEasing }: ReelProps) {
   const frame = useCurrentFrame();
   const completed = timeline.bubbles.filter(bubble => bubble.from <= frame);
   const last = completed.at(-1);
@@ -28,7 +31,7 @@ export function ReelComposition({ timeline, voices, background, contact, positio
   }) : 0;
   const paddingTop = 27;
   const paddingBottom = 15;
-  const bubbleHeight = (bubble: typeof next) => bubble.lines.length * lineHeight + 2 * bubblePaddingY;
+  const bubbleHeight = (bubble: typeof next) => bubble.height;
   const currentHeight = currentPage.reduce((height, bubble, i) => height + bubbleHeight(bubble) + (i ? bubbleGap : 0), 0);
   const visible = progress > 0 ? [...currentPage, next] : currentPage;
   const restingHeight = currentPage.length ? paddingTop + currentHeight + paddingBottom : 0;
@@ -41,7 +44,7 @@ export function ReelComposition({ timeline, voices, background, contact, positio
         position: "absolute", width: background.width, height: background.height, left: background.left, top: background.top,
       }} />}
       <AbsoluteFill style={{ justifyContent: position === "top" ? "flex-start" : position === "bottom" ? "flex-end" : "center", padding: "258px 15px 258px 5px" }}>
-        <Card style={{ width: `${timeline.widthPercent}%`, alignSelf: "center", display: "flex", flexDirection: "column", padding: 0, gap: 0, backgroundColor: "#000", color: "#fff", borderRadius: 44, overflow: "hidden", boxShadow: "none" }}>
+        <Card style={{ width: `${timeline.widthPercent}%`, alignSelf: "center", display: "flex", flexDirection: "column", padding: 0, gap: 0, backgroundColor: "#000", color: "#fff", borderRadius, overflow: "hidden", boxShadow: "none" }}>
           {showContactHeader && <CardHeader style={{
             position: "relative", display: "flex", flexDirection: "column", alignItems: "center",
             height: 213, padding: "22px 140px 0", gap: 7, borderRadius: 0,
@@ -73,7 +76,7 @@ export function ReelComposition({ timeline, voices, background, contact, positio
                   position: "relative", alignSelf: bubble.outgoing ? "flex-end" : "flex-start",
                   boxSizing: "content-box", width: bubble.wrapped ? timeline.maxTextWidth : "auto",
                   padding: `${bubblePaddingY}px 30px`, backgroundColor: fill, borderRadius: 46,
-                  font: bubbleFont, lineHeight: `${lineHeight}px`,
+                  font: messageFont(timeline.textSize), lineHeight: `${timeline.rowHeight}px`,
                 }}>
                   {showTail && <svg aria-hidden width="50" height="49" viewBox="0 0 20 20" style={{
                     position: "absolute", bottom: 0, ...(bubble.outgoing ? { right: -19 } : { left: -19 }),
@@ -81,7 +84,8 @@ export function ReelComposition({ timeline, voices, background, contact, positio
                     <path fill={fill} transform={bubble.outgoing ? "translate(20 0) scale(-1 1)" : undefined}
                       d="M8 0H20V14C15 18 8 20 0 20C6 16 8 11 8 0Z" />
                   </svg>}
-                  {bubble.lines.map((line, index) => <div key={index} style={{ position: "relative", whiteSpace: "pre", height: lineHeight }}>{line || " "}</div>)}
+                  {bubble.imageId && <Img src={images[bubble.imageId]} style={{ display: "block", width: Math.min(440, timeline.maxTextWidth), height: imageHeight, objectFit: "contain" }} />}
+                  {bubble.lines.map((line, index) => <div key={index} style={{ position: "relative", whiteSpace: "pre", height: timeline.rowHeight }}>{line || " "}</div>)}
                 </div>
               );
             })}
@@ -89,6 +93,9 @@ export function ReelComposition({ timeline, voices, background, contact, positio
           </div>}
         </Card>
       </AbsoluteFill>
+      {boomVolume > 0 && timeline.booms.map(from => <Sequence key={from} from={from} durationInFrames={boomFrames} layout="none">
+        <Audio src="/audio/vine_boom.mp3" volume={boomVolume} />
+      </Sequence>)}
       {timeline.narration.map(cue => voices[cue.assetId] && (
         <Sequence key={cue.from} from={cue.from} durationInFrames={cue.frames} layout="none">
           <Audio src={voices[cue.assetId]} />

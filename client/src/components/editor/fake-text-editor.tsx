@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioLines, GripVertical, Image as ImageIcon, MessageSquare, MessagesSquare, Palette, Plus, Trash2, Upload, UsersRound } from "lucide-react";
+import { AudioLines, Image as ImageIcon, MessageSquare, MessagesSquare, Palette, Plus, Upload, UsersRound } from "lucide-react";
 import NextImage from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -11,19 +11,20 @@ import { centeredBackgroundCrop } from "@/components/editor/background-preview";
 import { useReel } from "@/components/editor/use-reel";
 import { defaultMessageEasing, defaultMessageTransitionMs, maxMessageTransitionMs, messageEasings, type MessageEasing } from "@/lib/reel-timeline";
 import { EditorLayout } from "@/components/editor/editor-layout";
+import { restoreElevenLabs } from "@/lib/elevenlabs";
+import { DeliverySettings } from "./delivery-settings";
+import { defaultSpeechSettings } from "@/lib/speech-config";
+import { AudioPanel } from "./audio-panel";
 import { VoiceSelector } from "@/components/editor/voice-selector";
-import { MessageAudioControl } from "@/components/editor/message-audio-control";
+import { MessageComposer } from "./message-composer";
 import { attachMessageAudio, generateMessageAudio, messageAudioHint } from "@/lib/message-audio";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Slider } from "@/components/ui/slider";
-import { Sortable, SortableItem, SortableItemHandle } from "@/components/ui/sortable";
-import { Textarea } from "@/components/ui/textarea";
+import { Sortable, SortableItem } from "@/components/ui/sortable";
 import type { BackgroundClip, VideoProject } from "@/types/fake_text";
-import { defaultSpeechSettings, speechPresets } from "@/lib/speech-config";
 
 const sections = [
   {
@@ -104,8 +105,8 @@ function ParticipantsPanel({ project, update }: EditorProps) {
       const participants = [...current.participants] as VideoProject["participants"];
       participants[index] = { ...participants[index], ...fields };
       const previous = current.participants[index];
-      const messages = participants[index].voiceId === previous.voiceId ? current.messages
-        : current.messages.map(message => message.senderId === previous.role ? { ...message, audio: undefined } : message);
+      const messages = participants[index].voiceId === previous.voiceId && participants[index].speech === previous.speech ? current.messages
+        : current.messages.map(message => message.senderId === previous.role ? { ...message, audio: undefined, audioOutdated: Boolean(message.audio || message.audioOutdated) } : message);
       return { ...current, participants, messages };
     });
   }
@@ -139,7 +140,7 @@ function ParticipantsPanel({ project, update }: EditorProps) {
                 }}
               />
               <div className="flex items-center gap-3">
-                <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-[#e5e5ea] text-sm font-semibold text-[#3c3c43]" aria-label={participant.avater ? `Preview of ${participant.displayName}'s profile picture` : `Default profile icon for ${participant.displayName}`}>
+                <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-sm font-semibold text-secondary-foreground" aria-label={participant.avater ? `Preview of ${participant.displayName}'s profile picture` : `Default profile icon for ${participant.displayName}`}>
                   {participant.avater
                     ? <NextImage src={participant.avater} alt="" width={48} height={48} unoptimized className="size-full object-cover" />
                     : <span aria-hidden="true">{initials(participant.displayName)}</span>}
@@ -159,6 +160,9 @@ function ParticipantsPanel({ project, update }: EditorProps) {
               {uploadError === index && <p role="alert" className="text-sm text-destructive">This image could not be opened. Choose another picture.</p>}
             </div>
             <VoiceSelector value={participant.voiceId} onChange={voiceId => updateParticipant(index, { voiceId })} />
+            {participant.voiceId && <DeliverySettings voiceId={participant.voiceId}
+              settings={participant.speech ?? project.audio.speech ?? defaultSpeechSettings}
+              onChange={speech => updateParticipant(index, { speech })} />}
           </CardContent>
         </Card>
       ))}
@@ -179,49 +183,64 @@ function ParticipantsPanel({ project, update }: EditorProps) {
 function ConversationPanel({ project, update }: EditorProps) {
   const [progress, setProgress] = useState("");
   const [batchError, setBatchError] = useState("");
+  const [generatingId, setGeneratingId] = useState<string>();
   const pending = project.messages.flatMap((message, index) => {
     if (message.audio || !message.text.trim()) return [];
-    const voiceId = project.participants.find(person => person.role === message.senderId)?.voiceId ?? "";
-    return messageAudioHint(message.text, voiceId) ? [] : [{ message, voiceId, index }];
+    const participant = project.participants.find(person => person.role === message.senderId);
+    const voiceId = participant?.voiceId ?? "";
+    const settings = participant?.speech ?? project.audio.speech;
+    return messageAudioHint(message.text, voiceId) ? [] : [{ message, voiceId, index, settings }];
   });
 
   async function generateAudio() {
     if (progress || !pending.length) return;
     setBatchError("");
     const failures: string[] = [];
-    for (const [i, { message, voiceId, index }] of pending.entries()) {
+    for (const [i, { message, voiceId, index, settings }] of pending.entries()) {
+      setGeneratingId(message.id);
       setProgress(`Generating ${i + 1} of ${pending.length}…`);
       try {
-        const { assetId, durationSeconds } = await generateMessageAudio(message.text, voiceId, project.audio.speech);
-        update(current => attachMessageAudio(current, message.id, message.text, voiceId, { assetId, durationSeconds }, project.audio.speech));
+        const { assetId, durationSeconds } = await generateMessageAudio(message.text, voiceId, settings);
+        update(current => attachMessageAudio(current, message.id, message.text, voiceId, { assetId, durationSeconds }, settings));
       } catch (cause) {
         failures.push(`Message ${index + 1}: ${cause instanceof Error ? cause.message : "Audio generation failed."}`);
       }
     }
     setBatchError(failures.join(" "));
+    setGeneratingId(undefined);
     setProgress("");
   }
 
   function editMessage(id: string, change: Partial<Message>) {
     update((current) => ({
       ...current,
-      messages: current.messages.map((message) => message.id === id ? { ...message, ...change, audio: undefined } : message),
+      messages: current.messages.map((message) => message.id === id ? { ...message, ...change, audio: change.text !== undefined || change.senderId !== undefined ? undefined : message.audio } : message),
     }));
   }
 
   function addMessage() {
-    update((current) => ({
-      ...current,
-      messages: [
-        ...current.messages,
-        { id: crypto.randomUUID(), senderId: current.participants[current.messages.length % 2].role, text: "" },
-      ],
-    }));
+    const id = crypto.randomUUID();
+    update(current => {
+      const lastSender = current.messages.at(-1)?.senderId;
+      const sender = current.participants.find(person => person.role !== lastSender) ?? current.participants[0];
+      return { ...current, messages: [...current.messages, { id, senderId: sender.role, text: "" }] };
+    });
+  }
+
+  function duplicateMessage(messageId: string) {
+    const id = crypto.randomUUID();
+    update(current => {
+      const index = current.messages.findIndex(message => message.id === messageId);
+      if (index === -1) return current;
+      const messages = current.messages.slice();
+      messages.splice(index + 1, 0, { ...messages[index], id });
+      return { ...current, messages };
+    });
   }
 
   return (
     <div className="grid gap-4">
-      <div role="region" aria-label="Conversation messages" className="h-[min(56dvh,36rem)] min-w-0 overflow-y-auto overscroll-contain p-1">
+      <div role="region" aria-label="Conversation messages" className="max-h-[min(56dvh,36rem)] min-w-0 overflow-y-auto overscroll-contain p-1">
       {project.messages.length === 0 && (
         <div className="grid place-items-center gap-2 rounded-lg border border-dashed p-8 text-center">
           <MessageSquare className="size-5 text-muted-foreground" aria-hidden="true" />
@@ -233,65 +252,22 @@ function ConversationPanel({ project, update }: EditorProps) {
           value={project.messages}
           getItemValue={(message) => message.id}
           onValueChange={(messages) => update((current) => ({ ...current, messages }))}
-          className="grid gap-4"
+          className="grid gap-2"
         >
           {project.messages.map((message, index) => {
-            const voiceId = project.participants.find(person => person.role === message.senderId)?.voiceId ?? "";
+            const participant = project.participants.find(person => person.role === message.senderId);
+            const voiceId = participant?.voiceId ?? "";
+            const settings = participant?.speech ?? project.audio.speech;
             return (
-            <SortableItem key={message.id} value={message.id}>
-              <Card size="sm" className="bg-background/40">
-                <CardContent className="grid gap-3">
-                  <div className="flex items-center gap-3">
-                    <SortableItemHandle
-                      variant="ghost"
-                      size="icon"
-                      className="text-muted-foreground"
-                      aria-label={`Reorder message ${index + 1}`}
-                    >
-                      <GripVertical aria-hidden="true" />
-                    </SortableItemHandle>
-                    <Label className="shrink-0" htmlFor={`sender-${message.id}`}>Sender</Label>
-                    <NativeSelect
-                      id={`sender-${message.id}`}
-                      className="min-w-0 flex-1"
-                      value={message.senderId}
-                      onChange={(event) => editMessage(message.id, { senderId: event.target.value })}
-                    >
-                      {project.participants.map((participant) => (
-                        <NativeSelectOption key={participant.role} value={participant.role}>
-                          {participant.displayName.trim() || participantLabel(participant)}
-                        </NativeSelectOption>
-                      ))}
-                    </NativeSelect>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Remove message ${index + 1}`}
-                      onClick={() => update((current) => ({
-                        ...current,
-                        messages: current.messages.filter(({ id }) => id !== message.id),
-                      }))}
-                    >
-                      <Trash2 aria-hidden="true" />
-                    </Button>
-                  </div>
-                  <Textarea
-                    aria-label={`Message ${index + 1}`}
-                    placeholder="Write a message…"
-                    value={message.text}
-                    onChange={(event) => editMessage(message.id, { text: event.target.value })}
-                  />
-                  <MessageAudioControl
-                    key={JSON.stringify([message.text, message.senderId, voiceId, project.audio.speech])}
-                    settings={project.audio.speech}
-                    text={message.text}
-                    voiceId={voiceId}
-                    audio={message.audio}
-                    onSave={reference => update(current => attachMessageAudio(current, message.id, message.text, voiceId, reference, project.audio.speech))}
-                  />
-                </CardContent>
-              </Card>
-            </SortableItem>
+              <SortableItem key={message.id} value={message.id}>
+                <MessageComposer message={message} index={index} participants={project.participants} settings={settings}
+                  batchBusy={generatingId === message.id}
+                  onEdit={change => editMessage(message.id, change)}
+                  onDuplicate={() => duplicateMessage(message.id)}
+                  onRemove={() => update(current => ({ ...current, messages: current.messages.filter(({ id }) => id !== message.id) }))}
+                  onSaveAudio={reference => update(current => attachMessageAudio(current, message.id, message.text, voiceId, reference, settings))}
+                />
+              </SortableItem>
             );
           })}
         </Sortable>
@@ -326,13 +302,13 @@ function MessageTransitionPreview({ durationMs, easing }: { durationMs: number; 
   }, [durationMs, easing]);
 
   return (
-    <div aria-hidden="true" className="h-24 rounded-md bg-slate-800 p-3">
-      <div className="overflow-hidden rounded-md bg-slate-950">
+    <div aria-hidden="true" className="h-24 rounded-md bg-accent p-3">
+      <div className="overflow-hidden rounded-md bg-card">
         <div className="p-2">
-          <div className="h-3 w-2/3 rounded-md bg-slate-500" />
+          <div className="h-3 w-2/3 rounded-md bg-muted-foreground/60" />
         </div>
         <div ref={reveal} className="overflow-hidden">
-          <div className="ml-auto mr-2 mb-2 h-3 w-1/2 rounded-md bg-sky-400" />
+          <div className="ml-auto mr-2 mb-2 h-3 w-1/2 rounded-md bg-primary" />
         </div>
       </div>
     </div>
@@ -354,13 +330,13 @@ function AppearancePanel({ project, update }: EditorProps) {
             <Button key={position} variant="outline" aria-pressed={selected === position}
               className="h-auto min-w-0 flex-col gap-2 rounded-xl py-3 aria-pressed:border-primary dark:aria-pressed:border-primary"
               onClick={() => update(current => ({ ...current, appearence: { ...current.appearence, chatPosition: position } }))}>
-              <span aria-hidden="true" className="relative flex aspect-[9/16] w-full max-w-14 overflow-hidden rounded-md bg-slate-800 px-1 py-2 ring-1 ring-white/10"
+              <span aria-hidden="true" className="relative flex aspect-[9/16] w-full max-w-14 overflow-hidden rounded-md bg-accent px-1 py-2 ring-1 ring-border"
                 style={{ alignItems: { top: "flex-start", center: "center", bottom: "flex-end" }[position] }}>
-                <span className="absolute inset-x-0 bottom-0 h-1/4 -skew-y-12 bg-teal-900" />
-                <span className="absolute -right-2 bottom-0 h-2/5 w-2/3 skew-y-12 bg-teal-800" />
-                <span style={{ width: `${width}%` }} className="relative mx-auto flex flex-col gap-1 rounded bg-slate-950 p-1 shadow-sm">
-                  <span className="h-1 w-2/3 rounded-sm bg-slate-400" />
-                  <span className="h-1 w-1/2 self-end rounded-sm bg-sky-400" />
+                <span className="absolute inset-x-0 bottom-0 h-1/4 -skew-y-12 bg-chart-2/20" />
+                <span className="absolute -right-2 bottom-0 h-2/5 w-2/3 skew-y-12 bg-chart-2/35" />
+                <span style={{ width: `${width}%` }} className="relative mx-auto flex flex-col gap-1 rounded bg-card p-1 shadow-sm">
+                  <span className="h-1 w-2/3 rounded-sm bg-muted-foreground" />
+                  <span className="h-1 w-1/2 self-end rounded-sm bg-primary" />
                 </span>
               </span>
               {position === "center" ? "Centre" : position === "top" ? "Top" : "Bottom"}
@@ -377,16 +353,16 @@ function AppearancePanel({ project, update }: EditorProps) {
               onClick={() => update(current => ({ ...current, appearence: { ...current.appearence, contactHeader: mode } }))}>
               <span aria-hidden="true" className="grid w-full max-w-36 grid-cols-2 items-end gap-1.5">
                 {[0, 1].map(group => (
-                  <span key={group} className="flex h-14 min-w-0 flex-col overflow-hidden rounded-md bg-slate-950 ring-1 ring-slate-400/30">
+                  <span key={group} className="flex h-14 min-w-0 flex-col overflow-hidden rounded-md bg-card ring-1 ring-border">
                     {(group === 0 || mode === "always") && (
-                      <span className="flex items-center gap-1 bg-slate-800 px-1.5 py-1">
-                        <span className="size-2 shrink-0 rounded-full bg-slate-400" />
-                        <span className="h-1 w-1/2 rounded-full bg-slate-500" />
+                      <span className="flex items-center gap-1 bg-accent px-1.5 py-1">
+                        <span className="size-2 shrink-0 rounded-full bg-muted-foreground" />
+                        <span className="h-1 w-1/2 rounded-full bg-muted-foreground/60" />
                       </span>
                     )}
                     <span className="flex flex-col gap-1 p-1.5">
-                      <span className="h-1 w-3/4 rounded-sm bg-slate-400" />
-                      <span className="h-1 w-1/2 self-end rounded-sm bg-sky-400" />
+                      <span className="h-1 w-3/4 rounded-sm bg-muted-foreground" />
+                      <span className="h-1 w-1/2 self-end rounded-sm bg-primary" />
                     </span>
                   </span>
                 ))}
@@ -407,6 +383,14 @@ function AppearancePanel({ project, update }: EditorProps) {
             update(current => ({ ...current, appearence: { ...current.appearence, chatWidth } }));
           }} />
       </div>
+      {([["borderRadius", "Container border radius", 0, 120, 44], ["textSize", "Message text size", 24, 72, 41]] as const).map(([field, label, min, max, initial]) => {
+        const value = project.appearence[field] ?? initial;
+        return <div key={field} className="grid gap-2">
+          <span className="text-sm font-medium">{label} ({value}px)</span>
+          <Slider min={min} max={max} step={1} value={[value]} getAriaLabel={() => label} onValueChange={selection =>
+            update(current => ({ ...current, appearence: { ...current.appearence, [field]: typeof selection === "number" ? selection : selection[0] } }))} />
+        </div>;
+      })}
       <Card size="sm" className="bg-background/40">
         <CardContent className="grid gap-3">
           <div className="flex items-center justify-between gap-2 text-sm font-medium">
@@ -449,77 +433,6 @@ function AppearancePanel({ project, update }: EditorProps) {
   );
 }
 
-function speechPresetLabel(value: string) {
-  if (value === "medium") return "Normal";
-  const label = value.replace("x-", "very ");
-  return label[0].toUpperCase() + label.slice(1);
-}
-
-function AudioPanel({ project, update }: EditorProps) {
-  const settings = project.audio.speech ?? defaultSpeechSettings;
-  const labels = { rate: "Speaking speed", pitch: "Pitch", volume: "Volume" };
-  return (
-    <div className="grid max-w-sm gap-2">
-      <Label htmlFor="voiceover">Voiceover</Label>
-      <NativeSelect
-        id="voiceover"
-        className="w-full"
-        value={project.audio.voiceover === false ? "off" : "on"}
-        onChange={(event) => {
-          const voiceover = event.target.value === "on";
-          update((current) => ({ ...current, audio: { ...current.audio, voiceover } }));
-        }}
-      >
-        <NativeSelectOption value="off">Off</NativeSelectOption>
-        <NativeSelectOption value="on">On</NativeSelectOption>
-      </NativeSelect>
-      <Card size="sm" className="mt-3 bg-background/40">
-        <CardContent className="grid gap-5">
-          {(["rate", "pitch", "volume"] as const).map(field => {
-            const presets = speechPresets[field];
-            const max = presets.length - 1;
-            const selected = presets.indexOf(settings[field]);
-            return (
-              <div key={field} className="grid gap-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium">{labels[field]}</span>
-                  <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">{speechPresetLabel(settings[field])}</span>
-                </div>
-                <Slider
-                  value={[selected]}
-                  max={max}
-                  step={1}
-                  getAriaLabel={() => labels[field]}
-                  getAriaValueText={(_, index) => speechPresetLabel(presets[index])}
-                  className="[&_[data-slot=slider-track]]:h-1.5 [&_[data-slot=slider-thumb]]:size-4 [&>div]:min-h-7"
-                  onValueChange={selection => {
-                    const index = typeof selection === "number" ? selection : selection[0];
-                    const value = presets[index];
-                    update(current => {
-                      const speech = current.audio.speech ?? defaultSpeechSettings;
-                      if (speech[field] === value) return current;
-                      return {
-                        ...current,
-                        audio: { ...current.audio, speech: { ...speech, [field]: value } },
-                        messages: current.messages.map(message => message.audio ? { ...message, audio: undefined } : message),
-                      };
-                    });
-                  }}
-                />
-                <div aria-hidden="true" className="flex justify-between text-xs text-muted-foreground">
-                  <span>{speechPresetLabel(presets[0])}</span>
-                  <span>{speechPresetLabel(presets[max])}</span>
-                </div>
-              </div>
-            );
-          })}
-        </CardContent>
-      </Card>
-      <p className="text-sm text-muted-foreground">These settings apply to both voices. After a change, select Generate Audio in Conversation to update the clips.</p>
-    </div>
-  );
-}
-
 const panels = {
   participants: ParticipantsPanel,
   conversation: ConversationPanel,
@@ -529,7 +442,9 @@ const panels = {
 
 export function FakeTextEditor({ project, update, backgrounds }: EditorProps & { backgrounds: BackgroundClip[] }) {
   const [activeItem, setActiveItem] = useState<EditorSection>("conversation");
+  useEffect(() => { void restoreElevenLabs(); }, []);
   const Panel = activeItem === "background" ? null : panels[activeItem];
+  const backgroundUpload = useRef<HTMLInputElement>(null);
   const legacyClip = project.background.source === "minecraft" && backgrounds.find((clip) => clip.name === "bg1.mp4");
   const background = legacyClip
     ? { ...legacyClip, source: "library" as const, crop: centeredBackgroundCrop }
@@ -547,13 +462,19 @@ export function FakeTextEditor({ project, update, backgrounds }: EditorProps & {
         if (item) setActiveItem(item.id);
       }}
       heading={sidebarItems.find((item) => item.id === activeItem)!.label}
-      description={descriptions[activeItem]}
+      description={Panel ? descriptions[activeItem] : undefined}
+      sectionAction={!Panel && (
+        <Button size="sm" variant="outline" onClick={() => backgroundUpload.current?.click()}>
+          <Upload aria-hidden="true" /> Upload
+        </Button>
+      )}
       {...reel}
     >
       {Panel ? <Panel project={project} update={update} /> : (
         <BackgroundPanel
           background={background}
           clips={backgrounds}
+          uploadInput={backgroundUpload}
           onChange={(background) => update((current) => ({ ...current, background }))}
         />
       )}

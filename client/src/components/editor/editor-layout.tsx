@@ -16,7 +16,8 @@ type EditorLayoutProps = {
   activeItem: string;
   onSelect: (id: string) => void;
   heading: string;
-  description: string;
+  description?: string;
+  sectionAction?: ReactNode;
   preview: ReactNode;
   action: ReactNode;
   status: string;
@@ -24,7 +25,7 @@ type EditorLayoutProps = {
 };
 
 export function EditorLayout({
-  name, onRename, sections, activeItem, onSelect, heading, description, preview, action, status, children,
+  name, onRename, sections, activeItem, onSelect, heading, description, sectionAction, preview, action, status, children,
 }: EditorLayoutProps) {
   return (
     <AppSidebar title="Shorts Studio" icon={Clapperboard} sections={sections} activeItem={activeItem} onSelect={onSelect}>
@@ -55,8 +56,11 @@ export function EditorLayout({
       <main className="mx-auto grid w-full max-w-6xl flex-1 content-start items-start gap-5 p-3 sm:p-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_auto]">
         <Card aria-labelledby="editor-section" className="min-w-0 bg-sidebar">
           <CardHeader className="border-b [--card-spacing:--spacing(5)]">
-            <h1 id="editor-section" className="text-xl font-semibold tracking-tight">{heading}</h1>
-            <p className="text-sm text-muted-foreground">{description}</p>
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <h1 id="editor-section" className="text-xl font-semibold tracking-tight">{heading}</h1>
+              {sectionAction}
+            </div>
+            {description && <p className="text-sm text-muted-foreground">{description}</p>}
           </CardHeader>
           <CardContent className="[--card-spacing:--spacing(5)]">{children}</CardContent>
         </Card>
