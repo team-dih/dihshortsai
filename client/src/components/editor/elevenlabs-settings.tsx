@@ -166,7 +166,7 @@ export function ElevenLabsSettings() {
             <li>Copy the key and paste it below.</li>
           </ol>
           <a className={buttonVariants({ variant: "outline", size: "sm", className: "justify-self-start" })}
-            href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">
+            href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener noreferrer">
             Open ElevenLabs <ExternalLink aria-hidden="true" />
           </a>
           <form className="grid gap-3" onSubmit={connect}>

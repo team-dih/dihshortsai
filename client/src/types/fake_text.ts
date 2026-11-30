@@ -1,4 +1,5 @@
 import type { SpeechSettings } from "../lib/speech-config";
+import type { ChoiceSettings, RoundNarration } from "../lib/choice-reel";
 
 interface Participant {
     displayName: string,
@@ -51,7 +52,12 @@ interface AudioSettings {
     voiceover?: boolean;
 };
 
+export type Choice = { text: string; imageId?: string; symbol: string };
+export type ChoiceRound = { id: string; choices: [Choice, Choice]; percent: number; narration?: RoundNarration };
+
 export interface VideoProject {
+    rounds?: ChoiceRound[];
+    choiceSettings?: ChoiceSettings;
     id: string,
     name: string,
     participants: [Participant, Participant],

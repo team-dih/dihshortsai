@@ -14,7 +14,9 @@ import { useProjectsReady, useProjectStore } from "@/lib/project-store";
 import type { TemplateId } from "@/lib/templates";
 import type { BackgroundClip } from "@/types/fake_text";
 
-const editors = { "fake-text": FakeTextEditor } satisfies Record<TemplateId, typeof FakeTextEditor>;
+import { ChoiceEditor } from "./choice-editor";
+
+const editors = { "fake-text": FakeTextEditor, "would-you-rather": ChoiceEditor } satisfies Record<TemplateId, typeof FakeTextEditor>;
 
 export function EditorLoading() {
   return (

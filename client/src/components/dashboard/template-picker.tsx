@@ -1,6 +1,6 @@
 "use client";
 
-import { MessagesSquare } from "lucide-react";
+import { Columns2, MessagesSquare } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -10,7 +10,7 @@ import { useProjectsReady, useProjectStore } from "@/lib/project-store";
 import { editorHref, templates, type TemplateId } from "@/lib/templates";
 
 const templateOptions = Object.keys(templates) as TemplateId[];
-const templateIcons = { "fake-text": MessagesSquare } satisfies Record<TemplateId, typeof MessagesSquare>;
+const templateIcons = { "fake-text": MessagesSquare, "would-you-rather": Columns2 } satisfies Record<TemplateId, typeof MessagesSquare>;
 
 export function TemplatePicker() {
   const router = useRouter();

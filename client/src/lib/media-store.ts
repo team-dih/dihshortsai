@@ -5,7 +5,7 @@ let cachedBytes = 0;
 
 // Audio and image IDs identify immutable assets. Callers still own their object URLs.
 export async function readCachedMedia<T extends Blob | { blob: Blob }>(
-  storeName: "speech" | "images", id: string,
+  storeName: "speech" | "images" | "music", id: string,
 ): Promise<T | undefined> {
   const key = `${storeName}:${id}`;
   const cached = mediaCache.get(key);
@@ -34,14 +34,14 @@ export async function readCachedMedia<T extends Blob | { blob: Blob }>(
 }
 
 export async function runMediaTransaction<T>(
-  storeName: "backgrounds" | "speech" | "images",
+  storeName: "backgrounds" | "speech" | "images" | "music",
   mode: IDBTransactionMode,
   operation: (store: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
   const database = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("shorts-studio-media", 3);
+    const request = indexedDB.open("shorts-studio-media", 4);
     request.onupgradeneeded = () => {
-      for (const name of ["backgrounds", "speech", "images"]) {
+      for (const name of ["backgrounds", "speech", "images", "music"]) {
         if (!request.result.objectStoreNames.contains(name)) request.result.createObjectStore(name);
       }
     };

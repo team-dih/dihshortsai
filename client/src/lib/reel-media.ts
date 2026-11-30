@@ -7,6 +7,8 @@ export type ReelMediaRequest = {
   background: (BackgroundVideo & { crop: BackgroundCrop }) | null;
   imageIds: string[];
   audioIds: string[];
+  musicId?: string;
+  choiceReel?: boolean;
 };
 
 async function dimensions(src: string) {
@@ -27,7 +29,7 @@ async function dimensions(src: string) {
   }
 }
 
-export async function loadReelMedia({ background, audioIds, imageIds }: ReelMediaRequest) {
+export async function loadReelMedia({ background, audioIds, imageIds, musicId, choiceReel }: ReelMediaRequest) {
   const urls: string[] = [];
   function urlFor(blob: Blob) {
     const src = URL.createObjectURL(blob);
@@ -39,7 +41,7 @@ export async function loadReelMedia({ background, audioIds, imageIds }: ReelMedi
     const voices: Record<string, string> = {};
     const assets = await Promise.all(audioIds.map(readMessageAudio));
     for (const [index, asset] of assets.entries()) {
-      if (!asset) throw new Error("A saved voice clip is missing. Generate it again in Conversation.");
+      if (!asset) throw new Error(choiceReel ? "A narrator clip is missing. Generate narration again in Audio." : "A saved voice clip is missing. Generate it again in Conversation.");
       voices[audioIds[index]] = urlFor(asset.blob);
     }
     const images: Record<string, string> = {};
@@ -69,7 +71,13 @@ export async function loadReelMedia({ background, audioIds, imageIds }: ReelMedi
       const height = natural.height * scale;
       layer = { src, width, height, left: (1080 - width) * background.crop.horizontal / 100, top: (1920 - height) * background.crop.vertical / 100 };
     }
-    return { voices, images, imageRatios, background: layer, dispose };
+    let musicSrc: string | undefined;
+    if (musicId) {
+      const file = await readCachedMedia<Blob>("music", musicId);
+      if (!file) throw new Error("The music file is missing. Upload it again in Audio.");
+      musicSrc = urlFor(file);
+    }
+    return { voices, images, imageRatios, background: layer, musicSrc, dispose };
   } catch (error) {
     dispose();
     throw error;

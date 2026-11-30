@@ -5,7 +5,10 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { VideoProject } from "@/types/fake_text";
 import { bubbleGap, bubblePaddingY, boomFrames, chatPaddingX, defaultMessageFontWeight, messageFontFamily, messageEasings, type MessageEasing, type buildReelTimeline } from "@/lib/reel-timeline";
 
+import { ChoiceComposition, type ChoiceReelProps } from "./choice-composition";
+
 export type ReelProps = {
+  choice?: ChoiceReelProps;
   borderRadius: number;
   boomVolume: number;
   images: Record<string, string>;
@@ -18,7 +21,12 @@ export type ReelProps = {
   contactHeader: NonNullable<VideoProject["appearence"]["contactHeader"]>;
 };
 
-export function ReelComposition({ timeline, images, borderRadius, boomVolume, voices, background, contact, position, contactHeader, messageEasing }: ReelProps) {
+export function ReelComposition(props: ReelProps) {
+  if (props.choice) return <ChoiceComposition {...props.choice} images={props.images} voices={props.voices} />;
+  return <MessageComposition {...props} />;
+}
+
+function MessageComposition({ timeline, images, borderRadius, boomVolume, voices, background, contact, position, contactHeader, messageEasing }: ReelProps) {
   const frame = useCurrentFrame();
   const completed = timeline.bubbles.filter(bubble => bubble.from <= frame);
   const last = completed.at(-1);

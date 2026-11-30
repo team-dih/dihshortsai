@@ -10,6 +10,8 @@ import { buildReelTimeline, messageFont, defaultChatBorderRadius, defaultMessage
 import type { VideoProject } from "@/types/fake_text";
 import { ReelComposition, type ReelProps } from "./reel-composition";
 
+import { buildChoiceTimeline } from "@/lib/choice-reel";
+
 type Media = Awaited<ReturnType<typeof loadReelMedia>>;
 
 export function useReel(project: VideoProject, background: ReelMediaRequest["background"], waitingForBackground = false) {
@@ -24,10 +26,18 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
       project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize, imageRatios, project.appearence.messageDelayMs, trimVoiceEndMs);
     return { ...timeline, textWeight };
   }, [project.messages, project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize, imageRatios, project.appearence.messageDelayMs, trimVoiceEndMs, textWeight]);
+  const settings = project.choiceSettings ?? {};
+  const choiceTimeline = project.rounds && buildChoiceTimeline(project.rounds, settings);
+  const durationInFrames = choiceTimeline?.durationInFrames ?? timeline.durationInFrames;
+  const needsNarration = settings.voiceId && settings.narrationEnabled !== false && choiceTimeline?.cues.some(cue => !cue.narration);
+  const voiceIds = choiceTimeline ? choiceTimeline.cues.flatMap(cue => cue.narration ? [cue.narration.assetId] : [])
+    : project.audio.voiceover === false ? [] : timeline.narration.map(cue => cue.assetId);
   const request: ReelMediaRequest = {
     background,
-    imageIds: [...new Set(project.messages.flatMap(message => message.image ? [message.image.id] : []))].sort(),
-    audioIds: project.audio.voiceover === false ? [] : [...new Set(timeline.narration.map(cue => cue.assetId))].sort(),
+    imageIds: [...new Set(project.rounds ? project.rounds.flatMap(round => round.choices.flatMap(choice => choice.imageId ? [choice.imageId] : [])) : project.messages.flatMap(message => message.image ? [message.image.id] : []))].sort(),
+    audioIds: [...new Set(voiceIds)].sort(),
+    musicId: choiceTimeline && settings.music === "upload" && settings.musicVolume !== 0 ? settings.upload?.id : undefined,
+    choiceReel: !!choiceTimeline,
   };
   const key = JSON.stringify(request);
   const [progress, setProgress] = useState<number | null>(null);
@@ -48,6 +58,7 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
   const media = !waitingForBackground && loaded?.key === key ? loaded.media : undefined;
   const mediaError = loaded?.key === key ? loaded.error : undefined;
   const props = (assets: Media): ReelProps => ({
+    choice: choiceTimeline && project.rounds ? { rounds: project.rounds, timeline: choiceTimeline, settings, musicSrc: assets.musicSrc } : undefined,
     background: assets.background, voices: assets.voices, timeline,
     images: assets.images, borderRadius: project.appearence.borderRadius ?? defaultChatBorderRadius, boomVolume: (project.audio.boomVolume ?? 100) / 100,
     contact: project.participants.find(person => person.role === "incomming") ?? project.participants[0],
@@ -65,7 +76,10 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
     let snapshot: Media | undefined;
     try {
       const { renderMediaOnWeb, canRenderMediaOnWeb } = await import("@remotion/web-renderer");
-      const options = { container: "mp4" as const, width: 1080, height: 1920, muted: !request.audioIds.length && !(timeline.booms.length && (project.audio.boomVolume ?? 100) > 0) };
+      const hasSound = choiceTimeline
+        ? (settings.music !== "off" && settings.musicVolume !== 0) || settings.effectsVolume !== 0 || voiceIds.length > 0
+        : voiceIds.length > 0 || (timeline.booms.length > 0 && (project.audio.boomVolume ?? 100) > 0);
+      const options = { container: "mp4" as const, width: 1080, height: 1920, muted: !hasSound };
       let support = await canRenderMediaOnWeb(options);
       let audioCodec: "aac" | "opus" = "aac";
       if (!support.canRender && support.issues.some(issue => issue.type === "audio-codec-unsupported")) {
@@ -77,7 +91,7 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
       controller.signal.throwIfAborted();
       const inputProps = props(snapshot);
       const result = await renderMediaOnWeb({
-        composition: { id: "MessageReel", component: ReelComposition, defaultProps: inputProps, width: 1080, height: 1920, fps: reelFps, durationInFrames: timeline.durationInFrames },
+        composition: { id: "MessageReel", component: ReelComposition, defaultProps: inputProps, width: 1080, height: 1920, fps: reelFps, durationInFrames },
         inputProps, container: "mp4", muted: options.muted, audioCodec, signal: controller.signal,
         onProgress: ({ progress }) => setProgress(Math.round(progress * 100)),
       });
@@ -97,16 +111,17 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
   }
 
   return {
-    action: <Button size="lg" className="ml-auto cursor-pointer" disabled={!media || !timeline.bubbles.length || progress !== null} onClick={() => void exportVideo()}>
+    action: <Button size="lg" className="ml-auto cursor-pointer" disabled={!media || !(project.rounds ?? timeline.bubbles).length || progress !== null} onClick={() => void exportVideo()}>
       <Film aria-hidden="true" />{progress === null ? "Generate Video" : `Rendering ${progress}%`}
     </Button>,
     preview: media ? <Player component={ReelComposition} inputProps={props(media)} fps={reelFps}
-      compositionWidth={1080} compositionHeight={1920} durationInFrames={timeline.durationInFrames}
+      compositionWidth={1080} compositionHeight={1920} durationInFrames={durationInFrames}
       controls style={{ width: "100%", height: "100%" }}
       errorFallback={({ error }) => <p role="alert">Preview unavailable: {error.message}</p>}
     /> : mediaError ? <p role="alert" className="px-3 text-sm text-destructive">{mediaError}</p>
       : <PreviewSkeleton />,
-    status: error || (project.audio.voiceover !== false && project.messages.some(message => message.text.trim() && !message.audio)
-      ? "Messages without generated audio use silent reading time." : ""),
+    status: error || (needsNarration ? "Some rounds have no current narration. Generate narration in Audio to include them in the voiceover."
+      : project.audio.voiceover !== false && project.messages.some(message => message.text.trim() && !message.audio)
+        ? "Messages without generated audio use silent reading time." : ""),
   };
 }
