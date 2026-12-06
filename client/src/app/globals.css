@@ -22,7 +22,6 @@
   --border: oklch(0.8434 0.0231 87.1621);
   --input: oklch(0.8434 0.0231 87.1621);
   --ring: oklch(0.3012 0 0);
-  --success: oklch(0.63 0.16 150);
   --chart-1: oklch(0.6863 0.1743 34.2614);
   --chart-2: oklch(0.2350 0 0);
   --chart-3: oklch(0.4688 0.0136 84.5932);
@@ -78,7 +77,6 @@
   --border: oklch(0.2931 0 0);
   --input: oklch(0.2931 0 0);
   --ring: oklch(0.8520 0.0205 100.6306);
-  --success: oklch(0.63 0.16 150);
   --chart-1: oklch(0.6863 0.1743 34.2614);
   --chart-2: oklch(0.8590 0.0209 74.6369);
   --chart-3: oklch(0.6348 0.0113 81.7875);
@@ -132,7 +130,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-success: var(--success);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -174,24 +171,12 @@
 }
 
 @layer base {
-  :where(button, a[href], summary, select, input[type="checkbox"], input[type="radio"], input[type="range"], [role="button"], [role="switch"], [role="slider"], [role="tab"], [role="option"], [role^="menuitem"]):not(:disabled, [aria-disabled="true"], [data-disabled]) {
-    cursor: pointer;
-  }
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
     letter-spacing: var(--tracking-normal);
-  }
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--foreground) 32%, transparent) transparent;
-  }
-  @media (forced-colors: active) {
-    * {
-      scrollbar-color: auto;
-    }
   }
 }
 [data-slot="sidebar-container"]:has(.studio-brand) {
@@ -263,3 +248,148 @@
 [data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="content"] { overflow-y: auto; }
 [data-mobile="true"]:has(.studio-brand) [data-sidebar="menu-button"] { min-height: 40px; }
 [data-mobile="true"]:has(.studio-brand) .studio-utilities [data-sidebar="menu-button"] { width: 40px; }
+
+/* ---------------------------------------------------------------------------
+ * Marketing site (app/(marketing)). Its layout renders a `.marketing` wrapper,
+ * which switches the whole document to the landing palette so the app's own
+ * theme above stays untouched.
+ * ------------------------------------------------------------------------- */
+:root:has(.marketing) {
+  --background: #fff;
+  --foreground: #282a30;
+  --card: #f4f5f8;
+  --card-foreground: #282a30;
+  --popover: #fff;
+  --popover-foreground: #282a30;
+  --primary: #3884ff;
+  --primary-foreground: #fff;
+  --secondary: #f4f2f4;
+  --secondary-foreground: #3c4149;
+  --muted: #f4f4f5;
+  --muted-foreground: #6f6e77;
+  --accent: #eeedef;
+  --accent-foreground: #282a30;
+  --destructive: #eb5757;
+  --destructive-foreground: #fff;
+  --border: #e9e8ea;
+  --input: #e9e8ea;
+  --ring: #3884ff;
+  --radius: .375rem;
+  --tracking-normal: 0em;
+  --shadow-sm: 0 1px 3px 0px #0000001a, 0 1px 2px -1px #0000001a;
+  --glass-bg: #ffffffb3;
+  --glass-border: #00000014;
+  --glass-shadow: 0 16px 36px -10px #0000001a, 0 6px 16px -6px #0000000f, inset 0 1px 1px 0 #ffffffe6, inset 0 0 0 1px #fff6, inset 0 -1px 2px 0 #0000000a;
+  --color-1: oklch(66.2% 0.225 25.9);
+  --color-2: oklch(60.4% 0.26 302);
+  --color-3: oklch(69.6% 0.165 251);
+  --color-4: oklch(80.2% 0.134 225);
+  --color-5: oklch(90.7% 0.231 133);
+}
+
+:root.dark:has(.marketing) {
+  --background: #08090a;
+  --foreground: #f7f8f8;
+  --card: #0f1011;
+  --card-foreground: #f7f8f8;
+  --popover: #141516;
+  --popover-foreground: #f7f8f8;
+  --secondary: #1c1c1f;
+  --secondary-foreground: #d0d6e0;
+  --muted: #141516;
+  --muted-foreground: #8a8f98;
+  --accent: #232326;
+  --accent-foreground: #f7f8f8;
+  --border: #23252a;
+  --input: #23252a;
+  --glass-bg: #0f101172;
+  --glass-border: #ffffff14;
+  --glass-shadow: 0 20px 50px -10px #00000080, 0 10px 20px -5px #0000004d, inset 0 1px 1px 0 #ffffff59, inset 0 0 0 1px #ffffff0f, inset 0 -1px 2px 0 #0006;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.marketing) {
+    scroll-behavior: smooth;
+  }
+}
+
+.section-container {
+  @apply mx-auto w-full max-w-6xl px-5 pb-20 sm:px-6 md:pb-28;
+}
+
+@theme inline {
+  --animate-rainbow: rainbow var(--speed, 2s) infinite linear;
+  @keyframes rainbow {
+    0% {
+      background-position: 0%;
+    }
+    100% {
+      background-position: 200%;
+    }
+  }
+
+  /* Seamless loop for content duplicated once (marquees, scrolling placeholder scenery). */
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Entrance animations that run from the server HTML, without waiting for hydration. */
+  --animate-enter: enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(6px);
+    }
+  }
+
+  /* Pair with an inline `rotate` for the resting angle; this rises and turns into it. */
+  --animate-phone-in: phone-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes phone-in {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+      rotate: 0deg;
+    }
+  }
+
+  --animate-float: float 7s ease-in-out infinite;
+  @keyframes float {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+/* Theme toggle (components/marketing/theme-toggle.tsx): reveal the incoming theme from the click position. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+  animation: theme-circle-reveal 500ms ease-in-out both;
+}
+
+::view-transition-old(root) {
+  z-index: 0;
+}
+
+@keyframes theme-circle-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-toggle-x) var(--theme-toggle-y));
+  }
+  to {
+    clip-path: circle(var(--theme-toggle-radius) at var(--theme-toggle-x) var(--theme-toggle-y));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

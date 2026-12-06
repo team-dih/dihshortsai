@@ -1,0 +1,169 @@
+/**
+ * Cliploom pricing, in one place. Everything on /pricing is derived from this file.
+ *
+ * These numbers are a draft (the page says so via `pricingNotice`). Billing is not wired
+ * up yet; plan CTAs only link to the dashboard with the chosen plan and period.
+ */
+
+export const pricingNotice =
+  "Cliploom is in early access. Prices, credit amounts and plan limits may change before billing launches.";
+
+export type BillingPeriod = {
+  id: "monthly" | "quarterly" | "yearly";
+  label: string;
+  months: number;
+  /** Fraction taken off the monthly price, e.g. 0.2 = 20% off. */
+  discount: number;
+};
+
+export const billingPeriods: BillingPeriod[] = [
+  { id: "monthly", label: "Monthly", months: 1, discount: 0 },
+  { id: "quarterly", label: "3 months", months: 3, discount: 0.2 },
+  { id: "yearly", label: "Yearly", months: 12, discount: 0.3 },
+];
+
+export const defaultBillingPeriod: BillingPeriod["id"] = "quarterly";
+
+export type Plan = {
+  id: string;
+  name: string;
+  tagline: string;
+  monthlyPriceUsd: number;
+  creditsPerMonth: number;
+  /** Credits you get for $1 when topping up on this plan. */
+  topUpCreditsPerDollar: number;
+  highlighted?: boolean;
+};
+
+export const plans: Plan[] = [
+  {
+    id: "creator",
+    name: "Creator",
+    tagline: "For posting a few shorts a week.",
+    monthlyPriceUsd: 12,
+    creditsPerMonth: 1000,
+    topUpCreditsPerDollar: 80,
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    tagline: "For daily posting across a couple of channels.",
+    monthlyPriceUsd: 29,
+    creditsPerMonth: 3000,
+    topUpCreditsPerDollar: 100,
+    highlighted: true,
+  },
+  {
+    id: "studio",
+    name: "Studio",
+    tagline: "For running several channels at volume.",
+    monthlyPriceUsd: 59,
+    creditsPerMonth: 8000,
+    topUpCreditsPerDollar: 120,
+  },
+];
+
+/** What a single step of making a video costs. */
+export type CreditCost = {
+  id: string;
+  service: string;
+  unit: string;
+  credits: number;
+  available: boolean;
+};
+
+export const creditCosts: CreditCost[] = [
+  { id: "script", service: "AI script draft (local model)", unit: "per script", credits: 5, available: false },
+  { id: "voice", service: "Voiceover (local text-to-speech)", unit: "per 1,000 characters (~1 min)", credits: 15, available: true },
+  { id: "captions", service: "Captions", unit: "per minute of video", credits: 5, available: true },
+  { id: "render", service: "Video render, 1080p", unit: "per minute of video", credits: 10, available: true },
+  { id: "clipper", service: "AI Clipper analysis", unit: "per 10 minutes of source video", credits: 20, available: false },
+];
+
+/**
+ * What a one-minute video of each type uses, for the "videos per plan" table.
+ * `template` is a slug from template-catalog.ts; steps refer to `creditCosts` ids.
+ */
+export type VideoEstimate = {
+  name: string;
+  template: string;
+  steps: { cost: CreditCost["id"]; quantity: number }[];
+};
+
+export const videoEstimates: VideoEstimate[] = [
+  { name: "Fake text story", template: "fake-text", steps: [{ cost: "voice", quantity: 1 }, { cost: "render", quantity: 1 }] },
+  { name: "Would you rather", template: "would-you-rather", steps: [{ cost: "voice", quantity: 1 }, { cost: "render", quantity: 1 }] },
+  { name: "Reddit story", template: "reddit-stories", steps: [{ cost: "voice", quantity: 1 }, { cost: "captions", quantity: 1 }, { cost: "render", quantity: 1 }] },
+  { name: "Roblox rant", template: "roblox-rants", steps: [{ cost: "voice", quantity: 1 }, { cost: "captions", quantity: 1 }, { cost: "render", quantity: 1 }] },
+  { name: "Quiz video", template: "quiz-trivia", steps: [{ cost: "voice", quantity: 1 }, { cost: "render", quantity: 1 }] },
+  { name: "Video captioning", template: "auto-captions", steps: [{ cost: "captions", quantity: 1 }, { cost: "render", quantity: 1 }] },
+];
+
+/** The video the plan cards quote "about N videos" against: narrated and captioned, so a safe estimate. */
+export const referenceVideo = videoEstimates.find((v) => v.template === "reddit-stories") ?? videoEstimates[0];
+
+export function videoCredits(video: VideoEstimate) {
+  return video.steps.reduce((sum, step) => {
+    const cost = creditCosts.find((c) => c.id === step.cost);
+    return sum + (cost ? cost.credits * step.quantity : 0);
+  }, 0);
+}
+
+export function priceForPeriod(plan: Plan, period: BillingPeriod) {
+  const perMonth = plan.monthlyPriceUsd * (1 - period.discount);
+  return { perMonth, total: perMonth * period.months };
+}
+
+export function formatUsd(value: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+export const pricingFaq = [
+  {
+    question: "Is this pricing final?",
+    answer: pricingNotice,
+  },
+  {
+    question: "How do I cancel my plan?",
+    answer:
+      "You can cancel any time from your account. Your plan stays active until the end of the period you paid for and won't renew after that.",
+  },
+  {
+    question: "How do 3-month and yearly billing work?",
+    answer:
+      "You pay for the whole period up front at a lower monthly rate. Your credits are still added every month.",
+  },
+  {
+    question: "Will my unused credits carry over?",
+    answer:
+      "Monthly plan credits reset at the start of each month. Credits you buy as a top-up don't expire while your account is active.",
+  },
+  {
+    question: "What if I need more credits?",
+    answer:
+      "Top up at your plan's rate whenever you like, or move to a bigger plan. Larger plans get more credits per dollar.",
+  },
+  {
+    question: "How many videos can I make a month?",
+    answer:
+      "It depends on how long your videos are and which steps they use. The tables above show roughly how many one-minute videos of each type fit in each plan, and what each step costs.",
+  },
+  {
+    question: "What happens if a render fails?",
+    answer: "Failed steps don't use credits. When you retry, only the steps that still need to run are charged.",
+  },
+  {
+    question: "Are there extra charges for voiceover, captions or exports?",
+    answer: "No. Every step is paid for in credits at the rates in the table above. There are no other fees.",
+  },
+  {
+    question: "Can I use my videos commercially?",
+    answer:
+      "Yes. You can post and monetize the videos you make. You're responsible for having the rights to anything you upload, such as gameplay footage, images or music.",
+  },
+];

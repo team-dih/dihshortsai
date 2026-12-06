@@ -11,7 +11,7 @@ const sections = [
     id: "dashboard",
     label: "Workspace",
     items: [
-      { id: "/", href: "/", label: "Overview", icon: LayoutGrid },
+      { id: "/dashboard", href: "/dashboard", label: "Overview", icon: LayoutGrid },
       { id: "/templates", href: "/templates", label: "Templates", icon: PanelsTopLeft },
       { id: "/projects", href: "/projects", label: "My Projects", icon: FolderOpen },
     ],

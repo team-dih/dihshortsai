@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ChevronRight, Moon, Sun, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ThemeToggle } from "@/components/theme";
+import { useTheme } from "next-themes";
 import { Sidebar, SidebarProvider, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -100,5 +100,19 @@ export function AppSidebar({ children, ...props }: AppSidebarProps & { children:
         </div>
       </SidebarProvider>
     </TooltipProvider>
+  );
+}
+
+function ThemeToggle() {
+  const { setTheme } = useTheme();
+  return (
+    <>
+      <SidebarMenuButton className="dark:hidden" tooltip={{ children: "Switch to dark theme", hidden: false }} aria-label="Switch to dark theme" onClick={() => setTheme("dark")}>
+        <Moon aria-hidden="true" />
+      </SidebarMenuButton>
+      <SidebarMenuButton className="hidden dark:flex" tooltip={{ children: "Switch to light theme", hidden: false }} aria-label="Switch to light theme" onClick={() => setTheme("light")}>
+        <Sun aria-hidden="true" />
+      </SidebarMenuButton>
+    </>
   );
 }
