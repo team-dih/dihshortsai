@@ -29,7 +29,7 @@ export function StudioWidgets() {
   );
 }
 
-const avatarTint = ["from-[#7cc4ff] to-[#2f8bff]", "from-[#a99bff] to-[#6a5cff]"];
+const avatarTint = ["bg-[#8e8e93]", "bg-primary"];
 
 /** Glass card with the cast's name tabs peeking over its top edge (ref: Lara / Michael / Leila tabs). */
 function ContinueWidget() {
@@ -37,7 +37,7 @@ function ContinueWidget() {
   const projects = useProjectStore((s) => s.projects);
   const { start, starting } = useStartProject();
   const latest = projects[0];
-  const className = "grain overflow-hidden bg-(--panel) md:col-span-7";
+  const className = "overflow-hidden bg-(--panel) md:col-span-7";
 
   if (!ready) {
     return (
@@ -57,9 +57,6 @@ function ContinueWidget() {
 
   return (
     <Widget className={cn(className, "min-h-80 p-6 sm:p-7")}>
-      {/* Colour behind the glass so the frost has something to blur. */}
-      <div aria-hidden="true" className="absolute top-16 left-10 size-48 rounded-full bg-[#2f8bff]/45 blur-3xl" />
-      <div aria-hidden="true" className="absolute right-10 bottom-0 size-40 rounded-full bg-[#7c5cff]/30 blur-3xl" />
 
       <div className="relative flex h-full flex-col gap-6">
         <Eyebrow>{latest ? "Continue editing" : "Your first video"}</Eyebrow>
@@ -76,7 +73,7 @@ function ContinueWidget() {
                 className={cn("glass flex items-center gap-1.5 rounded-t-2xl rounded-b-md py-1.5 pr-4 pl-1.5 text-xs font-medium", i > 0 && "-ml-2")}
                 style={{ zIndex: tabs.length - i }}
               >
-                <span className={cn("grid size-5 place-items-center rounded-full bg-gradient-to-b text-[10px] font-semibold text-white", avatarTint[i % 2])}>
+                <span className={cn("grid size-5 place-items-center rounded-full text-[10px] font-semibold text-white", avatarTint[i % 2])}>
                   {name.trim()[0]?.toUpperCase() ?? "?"}
                 </span>
                 {name}
@@ -145,7 +142,7 @@ function QuickActions() {
   ];
 
   return (
-    <Widget delay={0.06} className="grain gap-3 bg-(--shell) p-5 md:col-span-5">
+    <Widget delay={0.06} className="gap-3 bg-(--shell) p-5 md:col-span-5">
       <Eyebrow className="mb-1 px-1">Quick start</Eyebrow>
       {actions.map(({ label, icon: Icon, c, offset, run, href }, i) => {
         const inner = (
@@ -191,12 +188,12 @@ function KitTray() {
   const sample = lines.length ? lines : ["be honest.", "did you read my diary", "define read"];
 
   return (
-    <Widget delay={0.04} className="grain overflow-hidden bg-[linear-gradient(180deg,#1a0f3d_0%,#14239a_45%,#4f7dff_75%,#c9d8ff_100%)] p-6 sm:p-8 md:col-span-8">
-      <div className="mb-6 text-white">
-        <p className="text-[11px] font-medium tracking-[0.14em] text-white/60 uppercase">Project kit</p>
+    <Widget delay={0.04} className="overflow-hidden bg-(--panel-2) p-6 sm:p-8 md:col-span-8">
+      <div className="mb-6">
+        <p className="text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">Project kit</p>
         <h3 className="text-xl font-semibold tracking-tight">Gameplay, script and voice in one tray.</h3>
       </div>
-      <div className="relative flex items-center gap-4 rounded-[2rem] bg-[linear-gradient(180deg,#ffffff,#e8ecf6)] p-3 shadow-[inset_0_2px_0_#fff,inset_0_-2px_6px_#0b122214,0_30px_60px_-30px_#0b1222aa] ring-1 ring-white/70">
+      <div className="relative flex items-center gap-4 rounded-[2rem] bg-card p-3 shadow-sm ring-1 ring-foreground/5">
         <div className="group flex min-w-0 flex-1 items-center overflow-hidden pl-1">
           <TrayCard className="overflow-hidden bg-black">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -209,13 +206,13 @@ function KitTray() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/demos/faketext.webp" alt="" className="size-full object-cover" />
           </TrayCard>
-          <TrayCard className="-ml-14 flex flex-col items-center justify-between gap-2 bg-[linear-gradient(180deg,#ffffff,#eef1f7)] p-3 group-hover:ml-2">
+          <TrayCard className="-ml-14 flex flex-col items-center justify-between gap-2 bg-white p-3 group-hover:ml-2">
             <span className="grid aspect-square w-full place-items-center rounded-full bg-white shadow-[0_6px_14px_-6px_#0b122233,inset_0_0_0_1px_#0b12220d]">
               <Waveform bars={11} className="h-8 text-[#0b1222]/70" />
             </span>
             <span className="h-2.5 w-full overflow-hidden rounded-full bg-[#0b1222]/10 shadow-inner">
               <motion.span
-                className="block h-full rounded-full bg-gradient-to-b from-[#7cb6ff] to-[#1f6fff]"
+                className="block h-full rounded-full bg-primary"
                 initial={{ width: "8%" }}
                 whileInView={{ width: "48%" }}
                 viewport={{ once: true }}
@@ -231,7 +228,7 @@ function KitTray() {
           aria-label="Assemble a new Fake Text"
           className="group/slot grid h-36 w-28 shrink-0 place-items-center rounded-[1.5rem] bg-[#dfe4ef] shadow-[inset_0_2px_6px_#0b122222,inset_0_0_0_1px_#0b12220d] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-40"
         >
-          <span className="grid size-16 place-items-center rounded-full bg-[linear-gradient(180deg,#ffffff,#eef1f7)] text-[#0b1222]/60 shadow-[0_8px_18px_-8px_#0b122255,inset_0_1px_0_#fff] transition-transform duration-300 group-hover/slot:scale-110">
+          <span className="grid size-16 place-items-center rounded-full bg-white text-[#0b1222]/60 shadow-[0_8px_18px_-8px_#0b122255,inset_0_1px_0_#fff] transition-transform duration-300 group-hover/slot:scale-110">
             <Plus className="size-7" strokeWidth={1.4} aria-hidden="true" />
           </span>
         </button>

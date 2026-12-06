@@ -396,111 +396,85 @@
 
 /* ---------------------------------------------------------------------------
  * Dashboard (app/(dashboard)). DashboardLayout renders `main.studio`, which
- * switches the document to the blue studio palette (portals included).
+ * switches the document to the studio palette (portals included).
  * ------------------------------------------------------------------------- */
+/* Neutral studio palette: plain light and dark surfaces; blue lives only on buttons. */
 :root:has(main.studio) {
-  --background: #eef2f9;
-  --foreground: #0b1222;
+  --background: #f5f5f7;
+  --foreground: #111113;
   --card: #ffffff;
-  --card-foreground: #0b1222;
+  --card-foreground: #111113;
   --popover: #ffffff;
-  --popover-foreground: #0b1222;
+  --popover-foreground: #111113;
   --primary: #0a6cff;
   --primary-foreground: #ffffff;
-  --secondary: #e7edf8;
-  --secondary-foreground: #0b1222;
-  --muted: #eaeff7;
-  --muted-foreground: #5d677c;
-  --accent: #e2ecff;
-  --accent-foreground: #0a3fa8;
-  --border: #dfe5f0;
-  --input: #d8dfec;
+  --secondary: #f0f0f2;
+  --secondary-foreground: #111113;
+  --muted: #f0f0f2;
+  --muted-foreground: #6e6e73;
+  --accent: #ececee;
+  --accent-foreground: #111113;
+  --border: #e5e5e8;
+  --input: #dcdce0;
   --ring: #0a6cff;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0b1222;
+  --sidebar-foreground: #111113;
   --sidebar-primary: #0a6cff;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e2ecff;
-  --sidebar-accent-foreground: #0a3fa8;
-  --sidebar-border: #dfe5f0;
+  --sidebar-accent: #ececee;
+  --sidebar-accent-foreground: #111113;
+  --sidebar-border: #e5e5e8;
   --sidebar-ring: #0a6cff;
   --radius: 0.75rem;
   --tracking-normal: -0.005em;
 
-  /* Studio materials. Shell = the device frame (ref: grey tablet), panel = surfaces inside it. */
-  --shell: #dfe6f2;
-  --panel: #f7f9fd;
-  --panel-2: #ecf1f9;
-  --widget-shadow: 0 1px 1px 0 #0b122208, 0 18px 40px -22px #0a3fa840, inset 0 1px 0 0 #ffffff;
-  --widget-ring: #0b12220d;
-  --glass-bg: linear-gradient(180deg, #ffffffd9, #ffffff99);
-  --glass-shadow: 0 16px 36px -12px #0a3fa82e, 0 4px 12px -6px #0b12221a, inset 0 1px 1px 0 #ffffff, inset 0 0 0 1px #ffffff8c, inset 0 -1px 2px 0 #0b12220d;
-  --glass-ring: #0b122214;
-  --recess: inset 0 2px 4px 0 #0b12221a, inset 0 0 0 1px #0b12220d, 0 1px 0 0 #ffffff;
-  --grain-opacity: 0.35;
-  --grain-blend: soft-light;
+  --shell: #ebebee;
+  --panel: #ffffff;
+  --panel-2: #f2f2f4;
+  --widget-shadow: 0 1px 2px 0 #0000000a;
+  --widget-ring: #0000000f;
+  --glass-bg: #ffffffe6;
+  --glass-shadow: 0 1px 2px 0 #0000000d, inset 0 0 0 1px #0000000f;
+  --glass-ring: #0000000f;
+  --recess: inset 0 1px 2px 0 #00000014, inset 0 0 0 1px #0000000a;
 }
 
 :root.dark:has(main.studio) {
-  --background: #06080e;
-  --foreground: #eef2fb;
-  --card: #0d121d;
-  --card-foreground: #eef2fb;
-  --popover: #111827;
-  --popover-foreground: #eef2fb;
+  --background: #0a0a0b;
+  --foreground: #f5f5f7;
+  --card: #161618;
+  --card-foreground: #f5f5f7;
+  --popover: #1c1c1f;
+  --popover-foreground: #f5f5f7;
   --primary: #3d8bff;
   --primary-foreground: #ffffff;
-  --secondary: #131b2b;
-  --secondary-foreground: #eef2fb;
-  --muted: #121a29;
-  --muted-foreground: #8b95aa;
-  --accent: #15223f;
-  --accent-foreground: #cfe0ff;
-  --border: #1a2234;
-  --input: #1f2940;
+  --secondary: #1c1c1f;
+  --secondary-foreground: #f5f5f7;
+  --muted: #1c1c1f;
+  --muted-foreground: #98989f;
+  --accent: #232326;
+  --accent-foreground: #f5f5f7;
+  --border: #26262a;
+  --input: #2c2c30;
   --ring: #3d8bff;
-  --sidebar: #090d16;
-  --sidebar-foreground: #eef2fb;
+  --sidebar: #111113;
+  --sidebar-foreground: #f5f5f7;
   --sidebar-primary: #3d8bff;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #15223f;
-  --sidebar-accent-foreground: #cfe0ff;
-  --sidebar-border: #1a2234;
+  --sidebar-accent: #232326;
+  --sidebar-accent-foreground: #f5f5f7;
+  --sidebar-border: #26262a;
   --sidebar-ring: #3d8bff;
 
-  --shell: #0b0f18;
-  --panel: #151b28;
-  --panel-2: #1b2232;
-  --widget-shadow: 0 30px 60px -30px #000000cc, inset 0 1px 0 0 #ffffff0f;
-  --widget-ring: #ffffff10;
-  --glass-bg: linear-gradient(180deg, #ffffff17, #ffffff08);
-  --glass-shadow: 0 20px 50px -12px #00000099, inset 0 1px 1px 0 #ffffff2e, inset 0 0 0 1px #ffffff12, inset 0 -1px 2px 0 #00000066;
+  --shell: #111113;
+  --panel: #161618;
+  --panel-2: #1f1f22;
+  --widget-shadow: none;
+  --widget-ring: #ffffff12;
+  --glass-bg: #ffffff0f;
+  --glass-shadow: inset 0 0 0 1px #ffffff14;
   --glass-ring: #ffffff14;
-  --recess: inset 0 2px 5px 0 #00000080, inset 0 0 0 1px #ffffff0a, 0 1px 0 0 #ffffff0d;
-  --grain-opacity: 0.5;
-  --grain-blend: overlay;
-}
-
-/* Page backdrop: a faint blue aurora at the top and film grain over everything. */
-:root:has(main.studio) body {
-  background-image:
-    radial-gradient(60rem 28rem at 70% -8rem, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%),
-    radial-gradient(40rem 24rem at 0% 0%, color-mix(in oklab, #7c5cff 8%, transparent), transparent 70%);
-  background-attachment: fixed;
-}
-:root:has(main.studio) body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  background-image: var(--grain-url);
-  opacity: calc(var(--grain-opacity) * 0.35);
-  mix-blend-mode: var(--grain-blend);
-}
-
-:root {
-  --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --recess: inset 0 1px 2px 0 #00000066, inset 0 0 0 1px #ffffff0a;
 }
 
 /* Apple-style widget surface: large continuous radius, hairline ring, soft lift. */
@@ -509,27 +483,11 @@
   box-shadow: var(--widget-shadow), 0 0 0 1px var(--widget-ring);
 }
 
-/* Film grain layered between a surface's background and its content. */
-@utility grain {
-  isolation: isolate;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background-image: var(--grain-url);
-    opacity: var(--grain-opacity);
-    mix-blend-mode: var(--grain-blend);
-  }
-}
-
 /* Frosted glass: translucent fill, blur, lit top edge. */
 @utility glass {
   background: var(--glass-bg);
-  backdrop-filter: blur(22px) saturate(170%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--glass-shadow);
 }
 
@@ -549,12 +507,12 @@
     inset 0 1px 1px 0 #ffffffb3,
     inset 0 -3px 6px 0 color-mix(in oklab, var(--c), black 35%),
     inset 0 0 0 1px #ffffff26,
-    0 8px 18px -6px color-mix(in oklab, var(--c) 70%, transparent);
+    0 1px 2px 0 #0000001f;
 }
 
 /* Glossy pill highlight for solid buttons. */
 @utility gloss {
-  box-shadow: inset 0 1px 0 0 #ffffff8c, inset 0 -2px 4px 0 #00000014, 0 6px 16px -6px #0a3fa859;
+  box-shadow: inset 0 1px 0 0 #ffffff8c, inset 0 -2px 4px 0 #00000014, 0 1px 2px 0 #0000001f;
 }
 
 /* Glowing text caret (ref: "Type your answer"). */
@@ -564,5 +522,4 @@
 }
 @utility caret-glow {
   animation: caret-glow 1.1s ease-in-out infinite;
-  box-shadow: 0 0 10px 2px color-mix(in oklab, var(--primary) 70%, transparent);
 }

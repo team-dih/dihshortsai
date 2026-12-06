@@ -63,14 +63,14 @@ const railLinks = [
 ];
 
 /**
- * The hero is one "device": a grained shell holding a rail, a big canvas with a
+ * The hero is one "device": a shell holding a rail, a big canvas with a
  * cut-out corner, and a column of stacked cards.
  */
 export function OverviewHero() {
   const [playing, setPlaying] = useState(true);
 
   return (
-    <Widget className="grain rounded-[2.4rem] bg-(--shell) p-2.5">
+    <Widget className="rounded-[2.4rem] bg-(--shell) p-2.5">
       <div className="relative grid gap-2.5 lg:grid-cols-[3.6rem_minmax(0,1fr)_17rem]">
         <Rail />
         {/* Notch button sitting in the seam between rail and canvas. */}
@@ -171,7 +171,6 @@ function Canvas({ playing }: { playing: boolean }) {
   return (
     <div className="relative overflow-hidden rounded-[1.9rem] bg-(--panel) lg:min-h-[37rem]">
       {/* Soft blue bloom so the panel isn't flat. */}
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-24 size-[28rem] rounded-full bg-primary/20 blur-3xl" />
 
       <div className="relative flex flex-col gap-7 p-6 sm:p-8 lg:pr-[17rem] lg:pb-44">
         <span className="glass inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium">
@@ -180,7 +179,7 @@ function Canvas({ playing }: { playing: boolean }) {
         <div className="space-y-4">
           <h1 className="max-w-md text-[2.5rem] leading-[1] font-semibold tracking-[-0.05em] text-balance sm:text-[3.1rem]">
             Turn a chat into a short{" "}
-            <span className="bg-gradient-to-r from-[#0a6cff] via-[#4b9bff] to-[#8ab8ff] bg-clip-text text-transparent">nobody skips.</span>
+            <span className="text-muted-foreground">nobody skips.</span>
           </h1>
           <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground">
             Write the conversation. Cliploom voices every bubble, lays it over gameplay and exports a 9:16 MP4.
@@ -199,7 +198,7 @@ function Canvas({ playing }: { playing: boolean }) {
               whileHover={reduce ? undefined : { rotate: 0, y: -3, scale: 1.04 }}
               whileTap={reduce ? undefined : { scale: 0.94 }}
               transition={{ ...springy, delay: reduce ? 0 : 0.3 + i * 0.08 }}
-              style={{ backgroundColor: c, boxShadow: `inset 0 0 0 3px ${edge}, inset 0 3px 0 0 #ffffff59, inset 0 -6px 10px 0 ${edge}99, 0 14px 24px -10px ${c}` }}
+              style={{ backgroundColor: c, boxShadow: `inset 0 0 0 3px ${edge}, inset 0 3px 0 0 #ffffff59, inset 0 -6px 10px 0 ${edge}99, 0 2px 4px -1px #00000033` }}
               className="flex items-center gap-2.5 rounded-[1.4rem] py-3 pr-5 pl-3 text-lg font-semibold tracking-tight text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-70"
             >
               <span className="grid size-8 place-items-center rounded-full" style={{ backgroundColor: edge }}>
@@ -212,7 +211,7 @@ function Canvas({ playing }: { playing: boolean }) {
             <Link
               href="/templates"
               aria-label="All templates"
-              style={{ boxShadow: "inset 0 0 0 3px #7fb2ff, inset 0 3px 0 0 #ffffff80, 0 14px 24px -12px #7fb2ff" }}
+              style={{ boxShadow: "inset 0 0 0 3px #7fb2ff, inset 0 3px 0 0 #ffffff80, 0 2px 4px -1px #00000033" }}
               className="grid size-[3.4rem] place-items-center rounded-[1.2rem] bg-[#a9cbff] text-[#0b4fc4] transition-transform hover:-translate-y-0.5 hover:rotate-2"
             >
               <LayoutTemplate className="size-5" aria-hidden="true" />
@@ -455,7 +454,7 @@ function LivePreview({ playing }: { playing: boolean }) {
   const speaker = typing ? "them" : script[count - 1]?.from;
 
   return (
-    <div ref={ref} className="relative aspect-9/16 w-[12.5rem] overflow-hidden rounded-[2rem] bg-black shadow-[0_40px_70px_-30px_rgb(10_63_168/0.6)] ring-[5px] ring-[#0b0f18]">
+    <div ref={ref} className="relative aspect-9/16 w-[12.5rem] overflow-hidden rounded-[2rem] bg-black shadow-xl ring-[5px] ring-[#111113]">
       <video
         ref={video}
         className="absolute inset-0 size-full object-cover"
@@ -486,7 +485,7 @@ function LivePreview({ playing }: { playing: boolean }) {
 
       <div className="absolute inset-x-2.5 top-[17%] overflow-hidden rounded-2xl bg-white text-black shadow-xl">
         <div className="flex flex-col items-center gap-0.5 border-b border-black/5 bg-[#f6f6f8] py-2">
-          <span className="grid size-6 place-items-center rounded-full bg-gradient-to-b from-[#a5acb8] to-[#858c99] text-[10px] font-semibold text-white">M</span>
+          <span className="grid size-6 place-items-center rounded-full bg-[#8e8e93] text-[10px] font-semibold text-white">M</span>
           <span className="text-[9px] font-medium">Maya</span>
         </div>
         <div className="flex h-[9rem] flex-col justify-end gap-1 overflow-hidden px-2 py-2">

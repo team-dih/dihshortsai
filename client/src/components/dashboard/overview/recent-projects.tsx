@@ -39,7 +39,7 @@ export function RecentProjects() {
         title={<span id="recent-projects">Every story, filed away.</span>}
         action={<Link href="/projects" className={buttonVariants({ variant: "outline", className: "rounded-full" })}>Manage projects</Link>}
       />
-      <Widget className="grain gap-6 bg-(--panel) p-4 sm:p-6">
+      <Widget className="gap-6 bg-(--panel) p-4 sm:p-6">
         {/* Segmented control with count badges (ref: Folders / Tags + counts). */}
         <div className="recess flex w-fit max-w-full overflow-x-auto rounded-2xl bg-(--panel-2) p-1" role="tablist" aria-label="Filter projects">
           {tabs.map((tab) => (
@@ -119,8 +119,8 @@ function FolderCard({ project, templateId }: { project: VideoProject; templateId
 function Folder({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative mx-auto aspect-[5/4] w-full">
-      <span className="absolute top-[6%] left-[8%] h-[16%] w-[36%] rounded-t-xl bg-[color-mix(in_oklab,var(--primary)_22%,var(--panel-2))]" aria-hidden="true" />
-      <span className="absolute inset-x-[4%] top-[14%] bottom-[4%] rounded-2xl bg-[color-mix(in_oklab,var(--primary)_22%,var(--panel-2))]" aria-hidden="true" />
+      <span className="absolute top-[6%] left-[8%] h-[16%] w-[36%] rounded-t-xl bg-(--shell)" aria-hidden="true" />
+      <span className="absolute inset-x-[4%] top-[14%] bottom-[4%] rounded-2xl bg-(--shell)" aria-hidden="true" />
       {children}
       <span className="glass absolute inset-x-[4%] top-[38%] bottom-[4%] z-10 rounded-2xl" aria-hidden="true" />
     </div>

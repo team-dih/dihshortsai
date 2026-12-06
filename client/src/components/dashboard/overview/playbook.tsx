@@ -93,9 +93,8 @@ export function Playbook() {
         description="Pick a move. These are habits of shorts that get rewatched, and every one maps to a setting in the editor."
       />
       {/* Translucent bezel around a dark screen (ref: frosted phone edge). */}
-      <Widget className="grain rounded-[2.6rem] bg-[linear-gradient(160deg,#c8d5ee,#7f97c4_55%,#5a6f9c)] p-3 dark:bg-[linear-gradient(160deg,#2b3754,#141b2c_55%,#0c111c)]">
-        <div ref={ref} className="relative overflow-hidden rounded-[2.1rem] bg-[#0a0d14] p-5 text-white shadow-[inset_0_1px_0_#ffffff1f,inset_0_0_0_1px_#ffffff0f] sm:p-8">
-          <div aria-hidden="true" className="absolute -bottom-24 left-1/3 size-72 rounded-full bg-[#2f6bff]/25 blur-3xl" />
+      <Widget className="rounded-[2.6rem] bg-(--panel-2) p-3">
+        <div ref={ref} className="relative overflow-hidden rounded-[2.1rem] bg-card p-5 sm:p-8">
           <div className="relative flex flex-wrap gap-3">
             {tips.map((tip, i) => (
               <motion.button
@@ -107,8 +106,8 @@ export function Playbook() {
                 whileTap={reduce ? undefined : { scale: 0.96 }}
                 transition={springy}
                 className={cn(
-                  "flex items-center gap-3 rounded-full py-2 pr-6 pl-2 font-mono text-sm tracking-wide uppercase outline-none transition-colors focus-visible:ring-3 focus-visible:ring-white/40",
-                  i === active ? "bg-[#2a2f3b] text-white shadow-[inset_0_1px_0_#ffffff26]" : "bg-[#1a1e27] text-white/55 hover:text-white/80",
+                  "flex items-center gap-3 rounded-full py-2 pr-6 pl-2 font-mono text-sm tracking-wide uppercase outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+                  i === active ? "bg-foreground text-background" : "bg-(--panel-2) text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span className={cn("size-9 shrink-0 transition-transform duration-300", i === active && "rotate-[-8deg] scale-110")}>
@@ -120,19 +119,17 @@ export function Playbook() {
           </div>
 
           <div className="relative mt-6 flex items-center gap-3">
-            <div className="relative min-h-16 flex-1 overflow-hidden rounded-[1.6rem] bg-white/[0.06] px-5 py-4 shadow-[inset_0_1px_1px_#ffffff2e,inset_0_0_0_1px_#ffffff14] backdrop-blur-xl">
-              {/* Light streak across the glass. */}
-              <span aria-hidden="true" className="absolute -top-6 left-6 h-16 w-64 rounded-full bg-white/10 blur-2xl" />
-              <p className="relative text-lg leading-snug text-white/90 sm:text-xl" aria-live="polite">
+            <div className="relative min-h-16 flex-1 overflow-hidden rounded-[1.6rem] bg-(--panel-2) px-5 py-4">
+              <p className="relative text-lg leading-snug sm:text-xl" aria-live="polite">
                 {shown}
-                <span aria-hidden="true" className="caret-glow ml-0.5 inline-block h-6 w-[3px] translate-y-1 rounded-full bg-white" />
+                <span aria-hidden="true" className="caret-glow ml-0.5 inline-block h-6 w-[3px] translate-y-1 rounded-full bg-primary" />
               </p>
             </div>
             <button
               type="button"
               onClick={() => select((active + 1) % tips.length)}
               aria-label="Next tip"
-              className="grid size-16 shrink-0 place-items-center rounded-full bg-white/[0.07] text-white/80 shadow-[inset_0_1px_1px_#ffffff40,inset_0_0_0_1px_#ffffff1a,0_10px_30px_-10px_#000] backdrop-blur-xl transition-transform hover:scale-105 active:scale-95"
+              className="grid size-16 shrink-0 place-items-center rounded-full bg-foreground text-background transition-transform hover:scale-105 active:scale-95"
             >
               <Shuffle className="size-5" aria-hidden="true" />
             </button>
@@ -169,7 +166,7 @@ export function ComingSoon() {
   return (
     <section aria-labelledby="coming-soon" className="scroll-mt-8 space-y-5">
       <SectionHeader eyebrow="On the loom" icon={Telescope} title={<span id="coming-soon">{n} more formats are being woven.</span>} />
-      <Widget className="grain overflow-hidden rounded-[2.6rem] bg-(--panel-2)" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <Widget className="overflow-hidden rounded-[2.6rem] bg-(--panel-2)" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         <div ref={ref} className="relative flex flex-col items-center px-4 pt-10 pb-8">
           {/* Big faded title behind the cards. */}
           <p aria-hidden="true" className="pointer-events-none absolute top-8 text-center text-6xl leading-[0.9] font-semibold tracking-[-0.05em] text-foreground/[0.09] select-none sm:text-8xl">
@@ -193,7 +190,7 @@ export function ComingSoon() {
                   }}
                   transition={springy}
                 >
-                  <div className="overflow-hidden rounded-2xl bg-card p-1.5 shadow-[0_24px_40px_-20px_#0b122288] ring-1 ring-foreground/10">
+                  <div className="overflow-hidden rounded-2xl bg-card p-1.5 shadow-md ring-1 ring-foreground/10">
                     <TemplateScreen template={t} className="rounded-xl" />
                   </div>
                 </motion.div>
@@ -226,8 +223,8 @@ export function ComingSoon() {
                 whileTap={reduce ? undefined : { scale: 0.92 }}
                 transition={springy}
                 className={cn(
-                  "grid size-14 place-items-center rounded-full text-white shadow-[0_12px_24px_-10px_#0b1222aa,inset_0_1px_0_#ffffff26] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  pressed ? "bg-primary" : "bg-[#5d6170] dark:bg-[#2a2f3c]",
+                  "grid size-14 place-items-center rounded-full text-white shadow-[0_2px_6px_-2px_#00000040,inset_0_1px_0_#ffffff26] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  pressed ? "bg-primary" : "bg-[#3a3a3e] dark:bg-[#2c2c30]",
                 )}
               >
                 <Icon className="size-6" strokeWidth={1.8} aria-hidden="true" />

@@ -75,7 +75,7 @@ export function HowItWorks() {
         title={<span id="how-it-works">From blank thread to posted short in five steps.</span>}
         description="Tap any step to see what happens there. Everything saves in this browser as you go."
       />
-      <Widget className="grain overflow-hidden bg-(--panel)" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <Widget className="overflow-hidden bg-(--panel)" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         <div ref={ref} className="flex flex-col">
           {/* Step picker (ref: weekday date picker with the selected day raised). */}
           <ol className="flex justify-center gap-1 px-2 pt-6 pb-2 sm:gap-4 sm:px-4" aria-label="Steps">
@@ -101,7 +101,7 @@ export function HowItWorks() {
                       <motion.span
                         layoutId="how-step-pill"
                         transition={springy}
-                        className="absolute -inset-1 -top-2 -bottom-2 rounded-full bg-card shadow-[0_18px_30px_-12px_#0a3fa84d,0_0_0_1px_var(--widget-ring)]"
+                        className="absolute -inset-1 -top-2 -bottom-2 rounded-full bg-card shadow-[0_2px_8px_-2px_#0000001f,0_0_0_1px_var(--widget-ring)]"
                       />
                     )}
                     <span
@@ -128,7 +128,7 @@ export function HowItWorks() {
           </div>
 
           <div className="mt-6 grid border-t lg:grid-cols-2">
-            <div className="relative grid min-h-[22rem] place-items-center bg-[radial-gradient(70%_70%_at_50%_40%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent)] p-6">
+            <div className="relative grid min-h-[22rem] place-items-center bg-(--panel-2) p-6">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={step.id}
@@ -185,14 +185,14 @@ const pop = (delay: number) => ({
 
 function CastVisual() {
   const people = [
-    { name: "Maya", side: "Gray bubbles", voice: "Warm · 1.0×", gradient: "from-[#a5acb8] to-[#7d8492]" },
-    { name: "You", side: "Blue bubbles", voice: "Bright · 1.1×", gradient: "from-[#5aa8ff] to-[#0a6cff]" },
+    { name: "Maya", side: "Gray bubbles", voice: "Warm · 1.0×", gradient: "bg-[#8e8e93]" },
+    { name: "You", side: "Blue bubbles", voice: "Bright · 1.1×", gradient: "bg-primary" },
   ];
   return (
     <div className="mx-auto flex max-w-sm items-center justify-center gap-4">
       {people.map((p, i) => (
         <motion.div key={p.name} {...pop(i * 0.12)} className="flex flex-1 flex-col items-center gap-3 rounded-3xl bg-card p-5 text-center shadow-lg ring-1 ring-foreground/5">
-          <span className={cn("grid size-16 place-items-center rounded-full bg-gradient-to-b text-xl font-semibold text-white shadow-inner", p.gradient)}>
+          <span className={cn("grid size-16 place-items-center rounded-full text-xl font-semibold text-white", p.gradient)}>
             {p.name[0]}
           </span>
           <span>
@@ -306,8 +306,6 @@ function ExportVisual() {
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-6">
       <div className="relative h-52 w-full">
-        {/* Halo behind the fan (ref: export cards on a soft arc). */}
-        <div aria-hidden="true" className="absolute inset-x-6 top-6 bottom-0 rounded-t-full bg-gradient-to-b from-primary/10 to-transparent" />
         {cards.map((c, i) => (
           <motion.div
             key={c.src}
