@@ -1,0 +1,39 @@
+import type { TemplateId } from "@/lib/templates";
+import type { VideoProject } from "@/types/fake_text";
+
+export type ProgressStep = { id: string; label: string; done: boolean };
+
+/** The Fake Text checklist, in order. */
+export const fakeTextSteps = [
+  { id: "cast", label: "Name both people" },
+  { id: "script", label: "Write the conversation" },
+  { id: "voices", label: "Choose two voices" },
+  { id: "background", label: "Pick a background" },
+  { id: "voiceover", label: "Generate voiceovers" },
+] as const;
+
+/** The steps a project goes through before export, read from what is saved in it. */
+export function projectSteps(templateId: TemplateId, project: VideoProject): ProgressStep[] {
+  const background = project.background;
+  const hasBackground = "source" in background && (background.source === "library" || background.source === "upload");
+
+  if (templateId === "would-you-rather") {
+    return [
+      { id: "name", label: "Name your video", done: !project.name.startsWith("Untitled") },
+      { id: "rounds", label: "Write at least 3 rounds", done: (project.rounds?.length ?? 0) >= 3 },
+      { id: "background", label: "Pick a background", done: hasBackground },
+    ];
+  }
+
+  const [first, second] = project.participants;
+  const messages = project.messages;
+  const spoken = messages.filter((m) => !m.image);
+  const done: Record<(typeof fakeTextSteps)[number]["id"], boolean> = {
+    cast: first.displayName !== "Participant 1" && second.displayName !== "Participant 2",
+    script: messages.length >= 2,
+    voices: Boolean(first.voiceId && second.voiceId),
+    background: hasBackground,
+    voiceover: spoken.length > 0 && spoken.every((m) => m.audio && !m.audioOutdated),
+  };
+  return fakeTextSteps.map((step) => ({ ...step, done: done[step.id] }));
+}

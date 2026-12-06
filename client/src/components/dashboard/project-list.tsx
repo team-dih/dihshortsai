@@ -30,7 +30,7 @@ export function ProjectList({ limit }: { limit?: number }) {
   const selected = projects.find(({ project }) => project.id === action?.projectId)?.project;
 
   if (!ready) return (
-    <Card className="gap-0 bg-sidebar py-0" aria-busy="true" aria-label="Saved projects">
+    <Card className="widget gap-0 rounded-[1.75rem] py-0" aria-busy="true" aria-label="Saved projects">
       <ul className="divide-y divide-border">
         {Array.from({ length: Math.min(limit ?? 3, 3) }, (_, row) => (
           <li key={row} className="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5">
@@ -50,7 +50,7 @@ export function ProjectList({ limit }: { limit?: number }) {
 
   if (!projects.length) {
     return (
-      <Card className="bg-sidebar">
+      <Card className="widget rounded-[1.75rem]">
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
           <FolderOpen className="size-6 text-muted-foreground" aria-hidden="true" />
           <div className="space-y-1">
@@ -67,7 +67,7 @@ export function ProjectList({ limit }: { limit?: number }) {
 
   return (
     <>
-      <Card className="gap-0 bg-sidebar py-0">
+      <Card className="widget gap-0 rounded-[1.75rem] py-0">
         <ul className="divide-y divide-border">
           {projects.slice(0, limit).map(({ project, templateId }) => {
             const projectName = project.name.trim() || "Untitled project";

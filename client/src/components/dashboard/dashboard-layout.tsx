@@ -36,7 +36,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       activeItem={pathname}
       action={{ label: "Create Video", href: "/templates", icon: Plus }}
     >
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-[clamp(1.25rem,5.5%,4rem)] pt-8 pb-14 md:pt-14">
+      <main className="studio mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-[clamp(1.25rem,5.5%,4rem)] pt-8 pb-14 md:pt-14">
         {children}
       </main>
     </AppSidebar>

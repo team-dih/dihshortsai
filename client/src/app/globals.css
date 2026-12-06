@@ -393,3 +393,87 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Dashboard (app/(dashboard)). DashboardLayout renders `main.studio`, which
+ * switches the document to the blue studio palette (portals included).
+ * ------------------------------------------------------------------------- */
+:root:has(main.studio) {
+  --background: #f3f6fc;
+  --foreground: #0b1222;
+  --card: #ffffff;
+  --card-foreground: #0b1222;
+  --popover: #ffffff;
+  --popover-foreground: #0b1222;
+  --primary: #0a6cff;
+  --primary-foreground: #ffffff;
+  --secondary: #e9effb;
+  --secondary-foreground: #0b1222;
+  --muted: #edf1f8;
+  --muted-foreground: #5d677c;
+  --accent: #e4edff;
+  --accent-foreground: #0a3fa8;
+  --border: #e1e7f1;
+  --input: #dbe2ee;
+  --ring: #0a6cff;
+  --chart-1: #0a6cff;
+  --chart-2: #5aa2ff;
+  --chart-3: #9cc6ff;
+  --chart-4: #0a3fa8;
+  --chart-5: #cfe1ff;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0b1222;
+  --sidebar-primary: #0a6cff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e4edff;
+  --sidebar-accent-foreground: #0a3fa8;
+  --sidebar-border: #e1e7f1;
+  --sidebar-ring: #0a6cff;
+  --radius: 0.75rem;
+  --tracking-normal: -0.005em;
+  --widget-shadow: 0 1px 1px 0 #0b122208, 0 12px 32px -16px #0a3fa82e, inset 0 1px 0 0 #ffffff;
+  --widget-ring: #0b12220f;
+}
+
+:root.dark:has(main.studio) {
+  --background: #04060c;
+  --foreground: #edf2fc;
+  --card: #0a0f1b;
+  --card-foreground: #edf2fc;
+  --popover: #0d1322;
+  --popover-foreground: #edf2fc;
+  --primary: #3d8bff;
+  --primary-foreground: #ffffff;
+  --secondary: #111a2c;
+  --secondary-foreground: #edf2fc;
+  --muted: #0f1627;
+  --muted-foreground: #8a95ac;
+  --accent: #13213f;
+  --accent-foreground: #cfe0ff;
+  --border: #19223a;
+  --input: #1e2842;
+  --ring: #3d8bff;
+  --sidebar: #070b15;
+  --sidebar-foreground: #edf2fc;
+  --sidebar-primary: #3d8bff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #13213f;
+  --sidebar-accent-foreground: #cfe0ff;
+  --sidebar-border: #19223a;
+  --sidebar-ring: #3d8bff;
+  --widget-shadow: 0 24px 48px -24px #000000b3, inset 0 1px 0 0 #ffffff0d;
+  --widget-ring: #ffffff0f;
+}
+
+/* Apple-style widget surface: large continuous radius, hairline ring, soft lift. */
+@utility widget {
+  border-radius: 1.75rem;
+  background-color: var(--card);
+  box-shadow: var(--widget-shadow), 0 0 0 1px var(--widget-ring);
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+/* Glossy pill/button highlight, like a lit glass capsule. */
+@utility gloss {
+  box-shadow: inset 0 1px 0 0 #ffffff8c, inset 0 -2px 4px 0 #00000014, 0 6px 16px -6px #0a3fa859;
+}
