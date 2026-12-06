@@ -1,7 +1,7 @@
 "use client";
 
-import { animate, motion, useInView, useReducedMotion, type HTMLMotionProps } from "motion/react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
+import type { ReactNode } from "react";
 
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -71,26 +71,6 @@ export function SectionHeader({ eyebrow, icon, title, description, action }: {
       {action}
     </div>
   );
-}
-
-/** A number that counts up from 0 the first time it is seen. */
-export function CountUp({ value, format = (n) => Math.round(n).toLocaleString() }: { value: number; format?: (n: number) => string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || !inView) return;
-    if (reduce) {
-      node.textContent = format(value);
-      return;
-    }
-    const controls = animate(0, value, { duration: 1.2, ease: easeOut, onUpdate: (n) => { node.textContent = format(n); } });
-    return () => controls.stop();
-  }, [format, inView, reduce, value]);
-
-  return <span ref={ref} className="tabular-nums">{format(0)}</span>;
 }
 
 /** Deterministic waveform bars that breathe while `active`. */

@@ -402,7 +402,7 @@ function FanCard() {
           src={src}
           alt=""
           className="absolute aspect-9/16 w-24 origin-bottom-right rounded-xl object-cover shadow-xl ring-1 ring-foreground/10 transition-transform duration-500 ease-out group-hover:-translate-y-2"
-          style={{ right: `${-3.5 + i * 1.5}rem`, bottom: `${-3.4 + i * 0.5}rem`, rotate: `${-24 + i * 12}deg` }}
+          style={{ right: `${1.4 - i * 1.6}rem`, bottom: `${-2.6 + i * 0.5}rem`, rotate: `${-22 + i * 12}deg` }}
         />
       ))}
       <span className="absolute bottom-4 left-4 z-10 max-w-[45%] text-xs text-muted-foreground">Browse every format</span>
