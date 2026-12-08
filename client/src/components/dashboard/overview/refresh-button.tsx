@@ -5,7 +5,7 @@ import { useAnimate, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 
 import { easeOut } from "./widget";
 
@@ -62,12 +62,12 @@ export function RefreshButton() {
         className="relative w-60 overflow-visible rounded-2xl p-3.5"
       >
         <span aria-hidden="true" className="absolute top-1/2 -left-1.5 size-3 -translate-y-1/2 rotate-45 rounded-[3px] bg-popover" />
-        <PopoverHeader>
+        <div className="grid gap-1">
           <PopoverTitle>Refresh for the latest</PopoverTitle>
           <PopoverDescription>
             Updates don&apos;t stream in live yet. Tap here to refresh and see your newest changes.
           </PopoverDescription>
-        </PopoverHeader>
+        </div>
         <Button size="sm" onClick={dismiss} className="self-end rounded-full px-3">
           Got it
         </Button>

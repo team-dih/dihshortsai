@@ -16,7 +16,7 @@ export function CreateVideoMenu() {
     <SidebarMenu>
       <SidebarMenuItem>
         <Menu>
-          <MenuTrigger render={<SidebarMenuButton tooltip="Create Video" aria-label="Create Video" className="studio-create" />}>
+          <MenuTrigger openOnHover={!isMobile} delay={60} closeDelay={180} render={<SidebarMenuButton tooltip="Create Video" aria-label="Create Video" className="studio-create" />}>
             <Plus aria-hidden="true" />
             <span>Create Video</span>
             <ChevronRight className="ml-auto" aria-hidden="true" />
