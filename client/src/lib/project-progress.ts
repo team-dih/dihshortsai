@@ -17,6 +17,14 @@ export function projectSteps(templateId: TemplateId, project: VideoProject): Pro
   const background = project.background;
   const hasBackground = "source" in background && (background.source === "library" || background.source === "upload");
 
+  if (templateId === "auto-captions") {
+    return [
+      { id: "video", label: "Upload a video", done: Boolean(project.captions?.video) },
+      { id: "captions", label: "Generate captions", done: (project.captions?.words.length ?? 0) > 0 },
+      { id: "name", label: "Name your video", done: !project.name.startsWith("Untitled") },
+    ];
+  }
+
   if (templateId === "would-you-rather") {
     return [
       { id: "name", label: "Name your video", done: !project.name.startsWith("Untitled") },

@@ -13,9 +13,18 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Environment
 
-Copy `client/.env.example` to `client/.env.local` for local development. The client uses `API_SERVER_ORIGIN` only to proxy `/api/speech` requests to the server; it defaults to `http://127.0.0.1:3001`.
+Copy `client/.env.example` to `client/.env.local` for local development. The API runs as Next.js route handlers in `src/app/api`, so there is no separate server to start.
 
-In Vercel, set `API_SERVER_ORIGIN` in the **client project's** Environment Variables to the deployed server's origin (for example, `https://your-api.vercel.app`). Do not put server secrets such as `SPEECHIFY_KEY` in the client project.
+- `SPEECHIFY_KEY`: used by `POST /api/speech` to generate Speechify voiceovers. It is read only on the server; never prefix it with `NEXT_PUBLIC_`.
+- `ELEVENLABS_SESSION_SECRET`: encrypts the user's ElevenLabs key cookie for `POST /api/elevenlabs`. Required on Vercel or with multiple instances.
+
+In Vercel, set both in the project's Environment Variables. `/api/speech` sets `maxDuration` to 120 seconds to allow for slow Speechify responses.
+
+The editor stores each generated audio clip in IndexedDB. A message's optional `audio` field contains its stable `assetId` and `durationSeconds`; `readMessageAudio(assetId)` returns the local blob without requesting synthesis.
+
+## Tests
+
+Run `bun run build`, then `bun run playwright test` with Playwright Chromium installed, or set `PLAYWRIGHT_CHANNEL=msedge` to use an installed Edge browser. `tests/speech-route.spec.ts` calls the speech route handler directly with a mocked Speechify API.
 
 You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
 

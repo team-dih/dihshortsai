@@ -1,6 +1,6 @@
 "use client";
 
-import { Clapperboard, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AppSidebar, type SidebarSection } from "@/components/app-sidebar";
@@ -46,7 +46,7 @@ export function EditorLayout({
   name, onRename, sections, activeItem, onSelect, heading, description, sectionAction, preview, action, status, projectPending, children,
 }: EditorLayoutProps) {
   return (
-    <AppSidebar dashboardHref="/projects" title="Cliploom" icon={Clapperboard} sections={sections} activeItem={activeItem} onSelect={onSelect}>
+    <AppSidebar dashboardHref="/projects" title="Cliploom" sections={sections} pending={projectPending && sections.length === 0} activeItem={activeItem} onSelect={onSelect}>
       <header className="sticky top-0 z-10 mx-auto w-full max-w-6xl bg-background px-4 sm:px-8 xl:px-12">
         <div className="flex min-h-16 items-center gap-3 border-b border-border/60">
           {projectPending ? <Skeleton role="status" aria-label="Loading project name" className="ml-2 h-5 w-36" /> : <Input
@@ -66,11 +66,12 @@ export function EditorLayout({
           {action}
         </div>
       </header>
-      <main className="mx-auto grid w-full max-w-6xl items-start gap-10 px-4 pt-7 pb-12 sm:px-8 sm:pt-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,min(34%,38dvh))] xl:gap-12 xl:px-12">
+      <div className="mx-auto grid w-full max-w-6xl items-start gap-10 px-4 pt-7 pb-12 sm:px-8 sm:pt-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,min(34%,38dvh))] xl:gap-12 xl:px-12">
         <section aria-labelledby="editor-section" className="grid min-w-0 gap-5">
           <header className="grid gap-1">
             <div className="flex min-h-7 items-center justify-between gap-3">
-              <h1 id="editor-section" className="text-xl font-semibold tracking-tight">{heading}</h1>
+              {heading ? <h1 id="editor-section" className="text-xl font-semibold tracking-tight">{heading}</h1>
+                : <Skeleton role="status" aria-label="Loading editor" className="h-6 w-32" />}
               {sectionAction}
             </div>
             {description && <p className="text-sm leading-5 text-muted-foreground">{description}</p>}
@@ -87,7 +88,7 @@ export function EditorLayout({
           </div>
           {status && <p role="status" className="text-sm text-muted-foreground">{status}</p>}
         </section>
-      </main>
+      </div>
     </AppSidebar>
   );
 }

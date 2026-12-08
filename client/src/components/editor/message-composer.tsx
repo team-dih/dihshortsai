@@ -5,7 +5,7 @@ import { MessageAction } from "./message-action";
 import { MessageAudioControl } from "./message-audio-control";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@/components/ui/menu";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
@@ -84,24 +84,24 @@ export function MessageComposer({ message, index, participants, settings, batchB
   const number = index + 1;
   const trimMs = Math.min(maxVoiceEndTrimMs, message.trimVoiceEndMs ?? defaultTrimMs);
   return (
-    <Card size="sm" className="gap-0 bg-background/40 py-0">
-      <CardContent className="px-0">
+    <Card className="gap-3 py-3 text-sm gap-0 bg-background/40 py-0">
+      <CardContent className="px-3 py-0 px-0">
         <div className="flex min-w-0 items-center gap-1 px-1.5 pt-1.5">
           <SortableItemHandle variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label={`Reorder message ${number}`}>
             <GripVertical aria-hidden="true" />
           </SortableItemHandle>
           <span className="text-xs tabular-nums text-muted-foreground">#{number}</span>
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="ghost" size="sm" className="min-w-0 shrink px-1.5" aria-label={`Sender for message ${number}: ${senderName(sender)}`} />}>
+          <Menu>
+            <MenuTrigger render={<Button variant="ghost" size="sm" className="min-w-0 shrink px-1.5" aria-label={`Sender for message ${number}: ${senderName(sender)}`} />}>
               <SenderIdentity sender={sender} />
               <ChevronDown aria-hidden="true" className="text-muted-foreground" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-48">
-              <DropdownMenuRadioGroup value={sender.role} onValueChange={senderId => onEdit({ senderId })}>
-                {participants.map(person => <DropdownMenuRadioItem closeOnClick key={person.role} value={person.role}><SenderIdentity sender={person} /></DropdownMenuRadioItem>)}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </MenuTrigger>
+            <MenuPopup align="start" className="w-48">
+              <MenuRadioGroup value={sender.role} onValueChange={senderId => onEdit({ senderId })}>
+                {participants.map(person => <MenuRadioItem closeOnClick key={person.role} value={person.role}><SenderIdentity sender={person} /></MenuRadioItem>)}
+              </MenuRadioGroup>
+            </MenuPopup>
+          </Menu>
           <div className="ml-auto flex shrink-0">
             <Popover>
               <PopoverTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Message ${number} settings`} />}>

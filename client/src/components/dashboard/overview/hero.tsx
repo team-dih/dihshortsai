@@ -1,21 +1,21 @@
 "use client";
 
 import {
-  ArrowUp, ArrowUpRight, Columns2, FolderOpen, LayoutTemplate, MessagesSquare, Moon, Pause, Play, Plus, Sparkles, Sun,
+  ArrowUp, ArrowUpRight, Captions, Columns2, FolderOpen, LayoutTemplate, MessagesSquare, Moon, Pause, Play, Plus, Sparkles, Sun,
 } from "lucide-react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Menu, MenuPopup, MenuItem, MenuSeparator, MenuTrigger,
+} from "@/components/ui/menu";
 import { Input } from "@/components/ui/input";
 import { useProjectsReady, useProjectStore } from "@/lib/project-store";
 import { editorHref, templates, type TemplateId } from "@/lib/templates";
+import { templateIcons, templateIds, useStartProject } from "@/components/dashboard/use-start-project";
 import { cn } from "@/lib/utils";
 
 import { springy, Waveform, Widget } from "./widget";
@@ -34,24 +34,6 @@ function useGreeting() {
 }
 
 /** Creates a project from a template (optionally named) and opens it in the editor. */
-export function useStartProject() {
-  const router = useRouter();
-  const ready = useProjectsReady();
-  const createProject = useProjectStore((state) => state.createProject);
-  const updateProject = useProjectStore((state) => state.updateProject);
-  const [starting, setStarting] = useState<TemplateId | null>(null);
-  return {
-    ready,
-    starting,
-    start(id: TemplateId, name?: string) {
-      if (!ready || starting) return;
-      setStarting(id);
-      const projectId = createProject(id);
-      if (name?.trim()) updateProject(projectId, (project) => ({ ...project, name: name.trim() }));
-      router.push(editorHref(projectId));
-    },
-  };
-}
 
 /** Section anchors for the rail; the ids live on each section heading. */
 const railLinks = [
@@ -123,14 +105,11 @@ function Rail() {
 /** Glossy "+" that opens a frosted menu (ref: glowing FAB with glass popover). */
 function NewMenu({ className }: { className?: string }) {
   const { start, ready } = useStartProject();
-  const items = [
-    { id: "fake-text" as const, icon: MessagesSquare },
-    { id: "would-you-rather" as const, icon: Columns2 },
-  ];
+  const items = templateIds.map(id => ({ id, icon: templateIcons[id] }));
   const item = "gap-3 rounded-2xl px-3 py-2.5 text-[15px]";
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
+    <Menu>
+      <MenuTrigger
         aria-label="Create new"
         className={cn(
           "capsule grid size-[3.6rem] place-items-center rounded-full outline-none transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:ring-3 focus-visible:ring-ring/50",
@@ -138,29 +117,30 @@ function NewMenu({ className }: { className?: string }) {
         )}
       >
         <Plus className="size-6" strokeWidth={1.6} aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" sideOffset={10} className="glass min-w-60 rounded-[1.6rem] bg-transparent p-2 ring-0">
+      </MenuTrigger>
+      <MenuPopup align="start" sideOffset={10} className="glass min-w-60 rounded-[1.6rem] bg-transparent p-2 ring-0">
         {items.map(({ id, icon: Icon }) => (
-          <DropdownMenuItem key={id} disabled={!ready} onClick={() => start(id)} className={item}>
+          <MenuItem key={id} disabled={!ready} onClick={() => start(id)} className={item}>
             <Icon className="size-5 text-muted-foreground" strokeWidth={1.6} aria-hidden="true" /> {templates[id].name}
-          </DropdownMenuItem>
+          </MenuItem>
         ))}
-        <DropdownMenuSeparator className="mx-2" />
-        <DropdownMenuItem render={<Link href="/templates" />} className={item}>
+        <MenuSeparator className="mx-2" />
+        <MenuItem render={<Link href="/templates" />} className={item}>
           <LayoutTemplate className="size-5 text-muted-foreground" strokeWidth={1.6} aria-hidden="true" /> All templates
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/projects" />} className={item}>
+        </MenuItem>
+        <MenuItem render={<Link href="/projects" />} className={item}>
           <FolderOpen className="size-5 text-muted-foreground" strokeWidth={1.6} aria-hidden="true" /> My projects
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </MenuItem>
+      </MenuPopup>
+    </Menu>
   );
 }
 
 /** Chunky tilted candy pills (ref: Earth / wind / fire chips). */
 const chips = [
-  { id: "fake-text", label: "Fake Text", icon: MessagesSquare, tilt: -4, c: "#1f7bff", edge: "#0b5ce0" },
-  { id: "would-you-rather", label: "Would You Rather", icon: Columns2, tilt: 3, c: "#5b8cff", edge: "#3a62e8" },
+  { id: "fake-text", label: "Fake Text", icon: MessagesSquare, tilt: -4, c: "#262626", edge: "#0f0f0f" },
+  { id: "would-you-rather", label: "Would You Rather", icon: Columns2, tilt: 3, c: "#4a4a4a", edge: "#2e2e2e" },
+  { id: "auto-captions", label: "Auto Captions", icon: Captions, tilt: -2, c: "#6b6b6b", edge: "#4a4a4a" },
 ] satisfies { id: TemplateId; label: string; icon: typeof Plus; tilt: number; c: string; edge: string }[];
 
 function Canvas({ playing }: { playing: boolean }) {
@@ -211,8 +191,8 @@ function Canvas({ playing }: { playing: boolean }) {
             <Link
               href="/templates"
               aria-label="All templates"
-              style={{ boxShadow: "inset 0 0 0 3px #7fb2ff, inset 0 3px 0 0 #ffffff80, 0 2px 4px -1px #00000033" }}
-              className="grid size-[3.4rem] place-items-center rounded-[1.2rem] bg-[#a9cbff] text-[#0b4fc4] transition-transform hover:-translate-y-0.5 hover:rotate-2"
+              style={{ boxShadow: "inset 0 0 0 3px #b5b5b5, inset 0 3px 0 0 #ffffff80, 0 2px 4px -1px #00000033" }}
+              className="grid size-[3.4rem] place-items-center rounded-[1.2rem] bg-[#d9d9d9] text-[#262626] transition-transform hover:-translate-y-0.5 hover:rotate-2"
             >
               <LayoutTemplate className="size-5" aria-hidden="true" />
             </Link>

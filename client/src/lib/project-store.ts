@@ -76,3 +76,27 @@ function subscribeToProjectHydration(listener: () => void) {
 export function useProjectsReady() {
   return useSyncExternalStore(subscribeToProjectHydration, () => ready, () => false);
 }
+
+let peeked: { raw: string | null; templates: Map<string, TemplateId> } | undefined;
+
+/** The template of a saved project, read straight from storage so it is known before the store hydrates. */
+function storedTemplateId(projectId: string): TemplateId | null {
+  const raw = localStorage.getItem("shorts-studio-projects");
+  if (peeked?.raw !== raw) {
+    const templateIds = new Map<string, TemplateId>();
+    try {
+      const records: ProjectRecord[] = JSON.parse(raw ?? "{}")?.state?.projects ?? [];
+      for (const record of records) if (record.templateId in templates) templateIds.set(record.project.id, record.templateId);
+    } catch { /* unreadable storage: the template stays unknown */ }
+    peeked = { raw, templates: templateIds };
+  }
+  return peeked.templates.get(projectId) ?? null;
+}
+
+/** The template of the project open in the editor (/editor/[projectId]); null on the server and while unknown. */
+export function useEditorTemplateId() {
+  return useSyncExternalStore(subscribeToProjectHydration, () => {
+    const projectId = decodeURIComponent(location.pathname.split("/")[2] ?? "");
+    return projectId ? storedTemplateId(projectId) : null;
+  }, () => null);
+}

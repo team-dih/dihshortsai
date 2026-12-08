@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { connectElevenLabs, disconnectElevenLabs, refreshElevenLabsSubscription, useElevenLabs } from "@/lib/elevenlabs";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Menu, MenuPopup, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,8 +67,8 @@ export function ElevenLabsSettings() {
   return (
     <>
       {connected ? (
-        <Card size="sm" aria-label="ElevenLabs connection" className="gap-0 bg-background/40 py-2.5">
-          <CardContent className="grid min-w-0 gap-2.5 px-3">
+        <Card aria-label="ElevenLabs connection" className="gap-3 py-3 text-sm gap-0 bg-background/40 py-2.5">
+          <CardContent className="px-3 py-0 grid min-w-0 gap-2.5 px-3">
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">ElevenLabs</p>
@@ -85,18 +85,18 @@ export function ElevenLabsSettings() {
                   )}
                 </div>
               </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" aria-label="ElevenLabs options" />}>
+              <Menu>
+                <MenuTrigger render={<Button size="icon-sm" variant="ghost" aria-label="ElevenLabs options" />}>
                   <MoreHorizontal aria-hidden="true" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-36">
-                  <DropdownMenuItem onClick={() => setDialogOpen(true)}>Replace key</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => {
+                </MenuTrigger>
+                <MenuPopup align="end" className="w-36">
+                  <MenuItem onClick={() => setDialogOpen(true)}>Replace key</MenuItem>
+                  <MenuItem onClick={() => {
                     setDisconnectError("");
                     void disconnectElevenLabs().catch(() => setDisconnectError("Could not disconnect ElevenLabs. Try again."));
-                  }}>Disconnect</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  }}>Disconnect</MenuItem>
+                </MenuPopup>
+              </Menu>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
               {loadingSubscription && <Skeleton aria-hidden="true" className="h-4 w-20" />}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowRight, Columns2, LayoutGrid, LayoutDashboard, Link2, Plus, Send } from "lucide-react";
+import { ArrowDown, ArrowRight, Captions, Columns2, LayoutGrid, LayoutDashboard, Link2, Plus, Send } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
@@ -12,7 +12,7 @@ import { useProjectsReady, useProjectStore } from "@/lib/project-store";
 import { editorHref, templates } from "@/lib/templates";
 import { cn } from "@/lib/utils";
 
-import { useStartProject } from "./hero";
+import { useStartProject } from "@/components/dashboard/use-start-project";
 import { Eyebrow, SectionHeader, springy, Waveform, Widget } from "./widget";
 
 export function StudioWidgets() {
@@ -84,7 +84,7 @@ function ContinueWidget() {
           <div className="glass relative z-10 flex flex-col gap-5 rounded-[1.75rem] p-5">
             <div className="flex items-center gap-4">
               <span className="capsule grid size-14 shrink-0 place-items-center rounded-2xl">
-                {latest?.templateId === "would-you-rather" ? <Columns2 className="size-6" aria-hidden="true" /> : <Send className="size-6" aria-hidden="true" />}
+                {latest?.templateId === "would-you-rather" ? <Columns2 className="size-6" aria-hidden="true" /> : latest?.templateId === "auto-captions" ? <Captions className="size-6" aria-hidden="true" /> : <Send className="size-6" aria-hidden="true" />}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xl font-semibold tracking-tight">{title}</p>

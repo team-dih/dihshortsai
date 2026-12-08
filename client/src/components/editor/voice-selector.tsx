@@ -104,7 +104,7 @@ export function VoiceSelector({ value, onChange, settings }: {
           <AudioLines aria-hidden="true" className="shrink-0 text-muted-foreground" />
           <span className="grid min-w-0 flex-1 gap-0.5">
             {loadingSelectedVoice ? <span aria-label="Loading ElevenLabs voice" className="block">
-              <Skeleton as="span" aria-hidden="true" className="block h-4 w-24 max-w-full" />
+              <Skeleton aria-hidden="true" className="h-4 w-24 max-w-full" />
             </span> : <span className="truncate">{selected?.name ?? (isElevenVoice(value) ? "ElevenLabs voice" : "Choose voice")}</span>}
             {selected && <span className="truncate text-xs font-normal text-muted-foreground">{selected.description}</span>}
           </span>

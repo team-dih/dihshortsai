@@ -10,8 +10,8 @@ import {
   Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Menu, MenuPopup, MenuItem, MenuSeparator, MenuTrigger,
+} from "@/components/ui/menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -83,29 +83,29 @@ export function ProjectList({ limit }: { limit?: number }) {
                   </Link>
                   <p className="text-sm text-muted-foreground">{templates[templateId].name}</p>
                 </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={`Actions for ${projectName}`} />}>
+                <Menu>
+                  <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={`Actions for ${projectName}`} />}>
                     <Ellipsis aria-hidden="true" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem render={<Link href={href} />}>
+                  </MenuTrigger>
+                  <MenuPopup align="end">
+                    <MenuItem render={<Link href={href} />}>
                       <ExternalLink aria-hidden="true" /> Open
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => {
+                    </MenuItem>
+                    <MenuItem onClick={() => {
                       setName(project.name);
                       setAction({ type: "rename", projectId: project.id });
                     }}>
                       <Pencil aria-hidden="true" /> Rename
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => duplicateProject(project.id)}>
+                    </MenuItem>
+                    <MenuItem onClick={() => duplicateProject(project.id)}>
                       <Copy aria-hidden="true" /> Duplicate
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" onClick={() => setAction({ type: "delete", projectId: project.id })}>
+                    </MenuItem>
+                    <MenuSeparator />
+                    <MenuItem variant="destructive" onClick={() => setAction({ type: "delete", projectId: project.id })}>
                       <Trash2 aria-hidden="true" /> Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    </MenuItem>
+                  </MenuPopup>
+                </Menu>
               </li>
             );
           })}

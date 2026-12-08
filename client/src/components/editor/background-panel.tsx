@@ -198,8 +198,8 @@ export function BackgroundPanel({ background, clips, libraryUnavailable, uploadI
   return (
     <div className="grid gap-3">
       {current && (
-        <Card size="sm" className="py-1.5">
-          <CardContent className="flex min-w-0 items-center gap-2 px-2">
+        <Card className="gap-3 py-3 text-sm py-1.5">
+          <CardContent className="px-3 py-0 flex min-w-0 items-center gap-2 px-2">
             <span className="relative grid h-10 w-8 shrink-0 place-items-center overflow-hidden rounded-md bg-muted">
               <BackgroundThumbnail key={current.source === "library" ? current.url : current.id} video={current} />
             </span>

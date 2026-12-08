@@ -1,10 +1,12 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, Moon, Sun, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ChevronRight, Moon, Search, Sun, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { Sidebar, SidebarProvider, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { AccountCard } from "@/components/account-card";
+import { Sidebar, SidebarInput, SidebarInset, SidebarProvider, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 export type SidebarItem = {
@@ -23,60 +25,73 @@ export type SidebarSection = {
 
 type AppSidebarProps = {
   title: string;
-  icon: LucideIcon;
   sections: readonly SidebarSection[];
   dashboardHref?: string;
   activeItem?: string;
   onSelect?: (id: string) => void;
-  action?: { label: string; href: string; icon: LucideIcon };
+  /** Primary action rendered above the navigation groups. */
+  action?: ReactNode;
+  /** Sections are not known yet: show placeholder rows. */
+  pending?: boolean;
 };
 
-function WorkspaceNavigation({ title, icon: Brand, sections, activeItem, onSelect, action, dashboardHref }: AppSidebarProps) {
+function WorkspaceNavigation({ title, sections, activeItem, onSelect, action, dashboardHref, pending }: AppSidebarProps) {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = !isMobile && state === "collapsed";
+  const [query, setQuery] = useState("");
   function select(id: string) {
     if (isMobile) setOpenMobile(false);
     onSelect?.(id);
   }
 
+  const term = query.trim().toLowerCase();
+  const visible = sections
+    .map(section => ({ ...section, items: section.items.filter(item => !term || item.label.toLowerCase().includes(term)) }))
+    .filter(section => section.items.length > 0);
+
+  const menu = (items: readonly SidebarItem[]) => (
+    <SidebarMenu>
+      {items.map(({ id, href, icon: Icon, label, showChevron }) => (
+        <SidebarMenuItem key={id}>
+          <SidebarMenuButton render={href ? <Link href={href} /> : undefined}
+            aria-label={label} tooltip={label} isActive={activeItem === id}
+            aria-current={activeItem === id ? (href ? "page" : "true") : undefined}
+            onClick={() => select(id)}>
+            <Icon /><span>{label}</span>{showChevron && !collapsed && <ChevronRight className="ml-auto" />}
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
+
   return (
-    <Sidebar variant="floating" collapsible="icon" aria-label={title}>
+    <Sidebar variant="inset" collapsible="icon" aria-label={title}>
       <SidebarHeader className="studio-brand">
-        <div className="flex items-center gap-2.5">
-          {!collapsed && <>
-            <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-sidebar-foreground text-sidebar"><Brand aria-hidden="true" className="size-5" strokeWidth={1.8} /></span>
-            <span className="flex-1 truncate text-base font-semibold tracking-tight">{title}</span>
-          </>}
-          <SidebarTrigger title={collapsed ? "Expand navigation" : "Close navigation"}
-            aria-label={collapsed ? "Expand navigation" : "Close navigation"} aria-expanded={!collapsed} />
-        </div>
+        <AccountCard />
+        {!collapsed && <label className="studio-search">
+          <Search aria-hidden="true" />
+          <SidebarInput type="search" placeholder="Search" aria-label="Search navigation" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>}
       </SidebarHeader>
       <SidebarContent>
+        {action && <SidebarGroup className="studio-action">{action}</SidebarGroup>}
         <nav aria-label="Workspace">
-          {action && <SidebarGroup>
-            <SidebarMenuButton tooltip={action.label} aria-label={action.label} render={<Link href={action.href} />}
-              onClick={() => select(action.href)} className="bg-sidebar-accent font-medium">
-              <action.icon /><span>{action.label}</span>
-            </SidebarMenuButton>
-          </SidebarGroup>}
-          {sections.map(section => <SidebarGroup key={section.id}>
-            {section.label && !collapsed && <SidebarGroupLabel>{section.label}</SidebarGroupLabel>}
-            <SidebarMenu>
-              {section.items.map(({ id, href, icon: Icon, label, showChevron }) => (
-                <SidebarMenuItem key={id}>
-                  <SidebarMenuButton render={href ? <Link href={href} /> : undefined}
-                    aria-label={label} tooltip={label} isActive={activeItem === id}
-                    aria-current={activeItem === id ? (href ? "page" : "true") : undefined}
-                    onClick={() => select(id)}>
-                    <Icon /><span>{label}</span>{showChevron && !collapsed && <ChevronRight className="ml-auto" />}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+          {visible.map(section => <SidebarGroup key={section.id}>
+            {section.label && !collapsed && <SidebarGroupLabel className="studio-group-label">{section.label}</SidebarGroupLabel>}
+            {menu(section.items)}
           </SidebarGroup>)}
+          {pending ? <SidebarGroup role="status" aria-label="Loading navigation">
+            {!collapsed && <Skeleton aria-hidden="true" className="mt-3 mb-2 ml-2 h-3 w-16" />}
+            {["w-24", "w-28", "w-20"].map(width => <div key={width} aria-hidden="true" className="flex h-[38px] items-center gap-3 px-2.5">
+              <Skeleton className="size-5 rounded-md" />{!collapsed && <Skeleton className={`h-3.5 ${width}`} />}
+            </div>)}
+          </SidebarGroup>
+            : visible.length === 0 && <p className="px-5 py-2 text-sm text-muted-foreground">No matches</p>}
         </nav>
       </SidebarContent>
       <SidebarFooter className="studio-utilities">
+        <SidebarTrigger title={collapsed ? "Expand navigation" : "Collapse navigation"}
+          aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!collapsed} />
         {dashboardHref && <SidebarMenuButton render={<Link href={dashboardHref} />} tooltip={{ children: "Back to dashboard", hidden: false }}
           aria-label="Back to dashboard" onClick={() => setOpenMobile(false)}>
           <ArrowLeft />
@@ -90,14 +105,15 @@ function WorkspaceNavigation({ title, icon: Brand, sections, activeItem, onSelec
 export function AppSidebar({ children, ...props }: AppSidebarProps & { children: ReactNode }) {
   return (
     <TooltipProvider>
-      <SidebarProvider>
+      <SidebarProvider className="app-shell">
         <WorkspaceNavigation {...props} />
-        <div className="flex min-w-0 flex-1 flex-col">
+        {/* Content panel: bordered, rounded, inset from the window edges; it scrolls on its own. */}
+        <SidebarInset className="min-w-0 md:peer-data-[variant=inset]:m-3 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-0 md:peer-data-[variant=inset]:h-[calc(100svh-1.5rem)] md:peer-data-[variant=inset]:overflow-y-auto md:peer-data-[variant=inset]:rounded-[20px] md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-border">
           <header className="flex h-12 items-center px-3 md:hidden">
             <SidebarTrigger aria-label="Open navigation" />
           </header>
           {children}
-        </div>
+        </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>
   );
