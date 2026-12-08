@@ -18,7 +18,6 @@ import { editorHref, templates, type TemplateId } from "@/lib/templates";
 import { templateIcons, templateIds, useStartProject } from "@/components/dashboard/use-start-project";
 import { cn } from "@/lib/utils";
 
-import { RefreshButton } from "./refresh-button";
 import { springy, Waveform, Widget } from "./widget";
 
 function greeting(hour: number) {
@@ -89,14 +88,11 @@ function Rail() {
             <span className="h-2.5 w-2.5 rounded-[4px] bg-foreground/25 transition-all duration-300 group-hover:h-5 group-hover:bg-primary" />
           </a>
         ))}
-        <div className="mt-auto">
-          <RefreshButton />
-        </div>
         <button
           type="button"
           onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
           aria-label="Toggle theme"
-          className="glass grid size-10 place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="glass mt-auto grid size-10 place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Sun className="size-4 dark:hidden" aria-hidden="true" />
           <Moon className="hidden size-4 dark:block" aria-hidden="true" />
