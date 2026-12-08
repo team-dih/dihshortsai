@@ -48,7 +48,7 @@ export function AccountCard({ account = demoAccount }: { account?: Account }) {
         <Menu>
           <MenuTrigger
             render={<SidebarMenuButton size="lg" tooltip={`${account.name} · ${plan}`} aria-label={`Account: ${account.name}, ${plan}`}
-              className="h-[60px] gap-2.5 rounded-xl border border-sidebar-border bg-(--studio-raised) px-2.5 hover:bg-sidebar-accent data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent" />}
+              className="h-[60px] gap-2.5 rounded-xl border border-sidebar-border bg-(--studio-raised) px-2.5 shadow-(--studio-lift) hover:bg-sidebar-accent data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent" />}
           >
             {identity}
             <ChevronsUpDown className="ml-auto text-muted-foreground" aria-hidden="true" />

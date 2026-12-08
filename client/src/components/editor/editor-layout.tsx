@@ -52,7 +52,7 @@ export function EditorLayout({
           {projectPending ? <Skeleton role="status" aria-label="Loading project name" className="ml-2 h-5 w-36" /> : <Input
             aria-label="Project name"
             placeholder="Untitled project"
-            className="h-9 min-w-0 max-w-72 border-transparent bg-transparent px-2 font-medium hover:border-input focus-visible:bg-card dark:bg-transparent"
+            className="h-9 min-w-0 max-w-72 border-transparent bg-transparent px-2 font-medium shadow-none before:shadow-none not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-none hover:border-input focus-visible:bg-card dark:bg-transparent"
             value={name}
             onChange={(event) => onRename(event.target.value)}
             onBlur={() => {

@@ -116,7 +116,7 @@ function VideoPanel({ settings, onChange, onUploaded }: PanelProps & { onUploade
       if (file) void upload(file);
     }} />
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {video ? <Card className="bg-background/40">
+    {video ? <Card className="bg-card">
       <CardHeader>
         <CardTitle className="truncate">{video.name}</CardTitle>
         <CardDescription>{formatTimestamp(video.durationSeconds * 1000)} · {video.width} × {video.height}</CardDescription>
@@ -142,7 +142,7 @@ function VideoPanel({ settings, onChange, onUploaded }: PanelProps & { onUploade
         const file = event.dataTransfer.files[0];
         if (file) void upload(file);
       }}
-      className="grid cursor-pointer place-items-center gap-3 rounded-xl border border-dashed border-border bg-background/40 px-6 py-14 text-center outline-none transition-colors hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-wait">
+      className="grid cursor-pointer place-items-center gap-3 rounded-xl border border-dashed border-border bg-card px-6 py-14 text-center outline-none transition-colors hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-wait">
       <span className="grid size-11 place-items-center rounded-full bg-muted"><Upload className="size-5" aria-hidden="true" /></span>
       <span className="grid gap-1">
         <span className="font-medium">{busy ? "Saving video…" : "Upload a video"}</span>
@@ -205,7 +205,7 @@ function TranscriptPanel({ settings, onChange, onUpload }: PanelProps & { onUplo
   }
 
   if (!video) {
-    return <Card className="bg-background/40">
+    return <Card className="bg-card">
       <CardHeader><CardTitle>No video yet</CardTitle><CardDescription>Upload a video first, then generate its captions here.</CardDescription></CardHeader>
       <CardContent><Button onClick={onUpload}><Upload aria-hidden="true" />Upload a video</Button></CardContent>
     </Card>;
@@ -276,7 +276,7 @@ function LineRow({ line, index, onEdit, onRemove, onInsert }: {
     setDraft(line.text);
   }
   const commit = () => { if (draft !== line.text) onEdit(draft); };
-  return <div className="group flex items-center gap-2 rounded-lg border border-border bg-background/40 py-1.5 pr-1.5 pl-3">
+  return <div className="group flex items-center gap-2 rounded-lg border border-border bg-card py-1.5 pr-1.5 pl-3">
     <span className="w-24 shrink-0 text-xs tabular-nums text-muted-foreground">{formatTimestamp(line.startMs)} – {formatTimestamp(line.endMs)}</span>
     <Input aria-label={`Caption ${index + 1}`} className="min-w-0 flex-1" value={draft}
       onChange={event => setDraft(event.target.value)} onBlur={commit}
@@ -308,7 +308,7 @@ function StylePanel({ settings, onChange }: PanelProps) {
         const selected = settings.preset === id;
         return <button key={id} type="button" role="radio" aria-checked={selected}
           onClick={() => onChange({ preset: id, style: undefined })}
-          className="grid gap-2 rounded-xl border border-border bg-background/40 p-2 text-left outline-none transition-colors hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:border-foreground aria-checked:ring-1 aria-checked:ring-foreground">
+          className="grid gap-2 rounded-xl border border-border bg-card p-2 text-left outline-none transition-colors hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:border-foreground aria-checked:ring-1 aria-checked:ring-foreground">
           <PresetSwatch style={captionPresets[id].style} />
           <span className="grid gap-0.5 px-1 pb-1">
             <span className="text-sm font-medium">{captionPresets[id].name}{selected && settings.style ? " (edited)" : ""}</span>

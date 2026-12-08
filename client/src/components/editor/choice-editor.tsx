@@ -84,7 +84,7 @@ function RoundsPanel({ project, update }: EditorProps) {
   const appearance = { ...defaultChoiceAppearance, ...project.choiceSettings?.appearance };
   return <>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {rounds.map((round, n) => <Card key={round.id} className="bg-background/40">
+    {rounds.map((round, n) => <Card key={round.id} className="bg-card">
       <CardHeader className="flex items-center justify-between"><CardTitle>Round {n + 1}</CardTitle>
         <Button variant="ghost" size="icon-sm" aria-label={`Remove round ${n + 1}`} disabled={rounds.length === 1}
           onClick={() => changeRounds(list => list.filter(item => item.id !== round.id))}><Trash2 /></Button>

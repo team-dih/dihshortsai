@@ -140,12 +140,14 @@ function NewMenu({ className }: { className?: string }) {
   );
 }
 
-/** Chunky tilted candy pills (ref: Earth / wind / fire chips). */
+/** Chunky tilted candy pills (ref: Earth / wind / fire chips).
+ * Dark theme: graded grays that stand off the dark canvas. Light theme: near-blacks, so
+* white labels keep strong contrast and the three read as one family on a light card. */
 const chips = [
-  { id: "fake-text", label: "Fake Text", icon: MessagesSquare, tilt: -4, c: "#262626", edge: "#0f0f0f" },
-  { id: "would-you-rather", label: "Would You Rather", icon: Columns2, tilt: 3, c: "#4a4a4a", edge: "#2e2e2e" },
-  { id: "auto-captions", label: "Auto Captions", icon: Captions, tilt: -2, c: "#6b6b6b", edge: "#4a4a4a" },
-] satisfies { id: TemplateId; label: string; icon: typeof Plus; tilt: number; c: string; edge: string }[];
+  { id: "fake-text", label: "Fake Text", icon: MessagesSquare, tilt: -4, dark: ["#262626", "#0f0f0f"], light: ["#1a1a1a", "#000000"] },
+  { id: "would-you-rather", label: "Would You Rather", icon: Columns2, tilt: 3, dark: ["#4a4a4a", "#2e2e2e"], light: ["#2e2e2e", "#141414"] },
+  { id: "auto-captions", label: "Auto Captions", icon: Captions, tilt: -2, dark: ["#6b6b6b", "#4a4a4a"], light: ["#434343", "#262626"] },
+] satisfies { id: TemplateId; label: string; icon: typeof Plus; tilt: number; dark: [string, string]; light: [string, string] }[];
 
 function Canvas({ playing }: { playing: boolean }) {
   const hello = useGreeting();
@@ -171,7 +173,7 @@ function Canvas({ playing }: { playing: boolean }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          {chips.map(({ id, label, icon: Icon, tilt, c, edge }, i) => (
+          {chips.map(({ id, label, icon: Icon, tilt, dark, light }, i) => (
             <motion.button
               key={id}
               type="button"
@@ -182,10 +184,13 @@ function Canvas({ playing }: { playing: boolean }) {
               whileHover={reduce ? undefined : { rotate: 0, y: -3, scale: 1.04 }}
               whileTap={reduce ? undefined : { scale: 0.94 }}
               transition={{ ...springy, delay: reduce ? 0 : 0.3 + i * 0.08 }}
-              style={{ backgroundColor: c, boxShadow: `inset 0 0 0 3px ${edge}, inset 0 3px 0 0 #ffffff59, inset 0 -6px 10px 0 ${edge}99, 0 2px 4px -1px #00000033` }}
-              className="flex items-center gap-2.5 rounded-[1.4rem] py-3 pr-5 pl-3 text-lg font-semibold tracking-tight text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-70"
+              style={{
+                "--chip-light": light[0], "--edge-light": light[1], "--chip-dark": dark[0], "--edge-dark": dark[1],
+                boxShadow: "inset 0 0 0 3px var(--edge), inset 0 3px 0 0 #ffffff59, inset 0 -6px 10px 0 color-mix(in oklab, var(--edge) 60%, transparent), 0 2px 4px -1px #00000033",
+              } as React.CSSProperties}
+              className="[--chip:var(--chip-light)] [--edge:var(--edge-light)] dark:[--chip:var(--chip-dark)] dark:[--edge:var(--edge-dark)] bg-(--chip) flex items-center gap-2.5 rounded-[1.4rem] py-3 pr-5 pl-3 text-lg font-semibold tracking-tight text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-70"
             >
-              <span className="grid size-8 place-items-center rounded-full" style={{ backgroundColor: edge }}>
+              <span className="grid size-8 place-items-center rounded-full bg-(--edge)">
                 <Icon className="size-4.5" aria-hidden="true" />
               </span>
               {starting === id ? "Opening…" : label}
@@ -195,8 +200,7 @@ function Canvas({ playing }: { playing: boolean }) {
             <Link
               href="/templates"
               aria-label="All templates"
-              style={{ boxShadow: "inset 0 0 0 3px #b5b5b5, inset 0 3px 0 0 #ffffff80, 0 2px 4px -1px #00000033" }}
-              className="grid size-[3.4rem] place-items-center rounded-[1.2rem] bg-[#d9d9d9] text-[#262626] transition-transform hover:-translate-y-0.5 hover:rotate-2"
+              className="grid size-[3.4rem] place-items-center rounded-[1.2rem] bg-[#ececec] text-[#1a1a1a] shadow-[inset_0_0_0_3px_#d0d0d0,inset_0_3px_0_0_#ffffffb3,0_2px_4px_-1px_#00000026] dark:bg-[#d9d9d9] dark:text-[#262626] dark:shadow-[inset_0_0_0_3px_#b5b5b5,inset_0_3px_0_0_#ffffff80,0_2px_4px_-1px_#00000033] transition-transform hover:-translate-y-0.5 hover:rotate-2"
             >
               <LayoutTemplate className="size-5" aria-hidden="true" />
             </Link>

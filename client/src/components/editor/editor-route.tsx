@@ -46,7 +46,7 @@ function MessagesSkeleton() {
   return (
     <div role="status" aria-label="Loading saved conversation" className="grid gap-3">
       {[0, 1].map(row => (
-        <Card key={row} className="gap-0 bg-background/40 py-0 text-sm">
+        <Card key={row} className="gap-0 bg-card py-0 text-sm">
           <CardContent className="grid gap-2 px-2 py-1.5">
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="icon-sm" disabled aria-label="Reorder message"><GripVertical aria-hidden="true" /></Button>
@@ -66,7 +66,7 @@ function MessagesSkeleton() {
 function RoundSkeleton() {
   return (
     <div role="status" aria-label="Loading saved rounds" className="grid gap-5">
-      <Card className="bg-background/40">
+      <Card className="bg-card">
         <CardHeader className="flex items-center justify-between">
           <Skeleton aria-hidden="true" className="h-4.5 w-20" />
           <Button variant="ghost" size="icon-sm" disabled aria-label="Remove round"><Trash2 aria-hidden="true" /></Button>
@@ -92,7 +92,7 @@ function RoundSkeleton() {
 
 function PanelSkeleton() {
   return (
-    <Card role="status" aria-label="Loading project" className="bg-background/40">
+    <Card role="status" aria-label="Loading project" className="bg-card">
       <CardHeader><Skeleton aria-hidden="true" className="h-4.5 w-40" /></CardHeader>
       <CardContent aria-hidden="true" className="grid gap-4">
         <Skeleton className="h-9 w-full" />

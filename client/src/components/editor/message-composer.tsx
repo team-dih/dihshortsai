@@ -84,7 +84,7 @@ export function MessageComposer({ message, index, participants, settings, batchB
   const number = index + 1;
   const trimMs = Math.min(maxVoiceEndTrimMs, message.trimVoiceEndMs ?? defaultTrimMs);
   return (
-    <Card className="gap-3 py-3 text-sm gap-0 bg-background/40 py-0">
+    <Card className="gap-3 py-3 text-sm gap-0 bg-card py-0">
       <CardContent className="px-3 py-0 px-0">
         <div className="flex min-w-0 items-center gap-1 px-1.5 pt-1.5">
           <SortableItemHandle variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label={`Reorder message ${number}`}>

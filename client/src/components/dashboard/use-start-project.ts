@@ -2,7 +2,7 @@
 
 import { Captions, Columns2, MessagesSquare, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useProjectsReady, useProjectStore } from "@/lib/project-store";
 import { editorHref, templates, type TemplateId } from "@/lib/templates";
@@ -17,6 +17,9 @@ export function useStartProject() {
   const createProject = useProjectStore((state) => state.createProject);
   const updateProject = useProjectStore((state) => state.updateProject);
   const [starting, setStarting] = useState<TemplateId | null>(null);
+  // Next keeps a page you leave mounted (hidden in <Activity>), state included. Effects are
+  // cleaned up when it hides, so clear "starting" then: coming back finds the buttons enabled.
+  useEffect(() => () => setStarting(null), []);
   return {
     ready,
     starting,

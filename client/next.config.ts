@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/whisper/*": [
+      "./node_modules/@remotion/whisper-web/dist/esm/index.mjs",
+      "./node_modules/@remotion/whisper-web/main.js",
+    ],
+  },
   // /public media isn't content-hashed, so cache it for a day and revalidate in the background
   // for a week, instead of the default of re-checking on every visit.
   async headers() {

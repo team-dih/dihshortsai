@@ -108,7 +108,7 @@ export function AppSidebar({ children, ...props }: AppSidebarProps & { children:
       <SidebarProvider className="app-shell">
         <WorkspaceNavigation {...props} />
         {/* Content panel: bordered, rounded, inset from the window edges; it scrolls on its own. */}
-        <SidebarInset className="min-w-0 md:peer-data-[variant=inset]:m-3 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-0 md:peer-data-[variant=inset]:h-[calc(100svh-1.5rem)] md:peer-data-[variant=inset]:overflow-y-auto md:peer-data-[variant=inset]:rounded-[20px] md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-border">
+        <SidebarInset className="min-w-0 md:peer-data-[variant=inset]:m-3 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-0 md:peer-data-[variant=inset]:h-[calc(100svh-1.5rem)] md:peer-data-[variant=inset]:overflow-y-auto md:peer-data-[variant=inset]:rounded-[20px] md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-border md:peer-data-[variant=inset]:shadow-[0_1px_3px_0_#0000000d] dark:md:peer-data-[variant=inset]:shadow-none">
           <header className="flex h-12 items-center px-3 md:hidden">
             <SidebarTrigger aria-label="Open navigation" />
           </header>

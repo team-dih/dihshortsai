@@ -409,7 +409,7 @@ function TimingPanel({ project, update }: EditorProps) {
   const easing = project.appearence.messageEasing ?? defaultMessageEasing;
   return (
     <div className="grid max-w-md gap-4">
-      <Card className="gap-3 py-3 text-sm bg-background/40">
+      <Card className="gap-3 py-3 text-sm bg-card">
         <CardContent className="px-3 py-0 grid gap-3">
           <div className="flex items-center justify-between gap-2 text-sm font-medium">
             <span>Message animation</span>
@@ -458,7 +458,7 @@ function TimingPanel({ project, update }: EditorProps) {
           </div>
         </CardContent>
       </Card>
-      <Card className="gap-3 py-3 text-sm bg-background/40">
+      <Card className="gap-3 py-3 text-sm bg-card">
         <CardContent className="px-3 py-0 grid gap-4">
           <div className="grid gap-2">
             <div className="flex items-center justify-between gap-2 text-sm font-medium">

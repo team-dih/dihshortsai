@@ -12,7 +12,7 @@ import { reelFps } from "@/lib/reel-timeline";
 import type { ChoiceRound } from "@/types/fake_text";
 
 export function SettingsCard({ title, children }: { title: string; children: ReactNode }) {
-  return <Card className="bg-background/40"><CardHeader><CardTitle>{title}</CardTitle></CardHeader>
+  return <Card className="bg-card"><CardHeader><CardTitle>{title}</CardTitle></CardHeader>
     <CardContent className="grid gap-5">{children}</CardContent></Card>;
 }
 

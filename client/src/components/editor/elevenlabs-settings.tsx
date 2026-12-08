@@ -67,7 +67,7 @@ export function ElevenLabsSettings() {
   return (
     <>
       {connected ? (
-        <Card aria-label="ElevenLabs connection" className="gap-3 py-3 text-sm gap-0 bg-background/40 py-2.5">
+        <Card aria-label="ElevenLabs connection" className="gap-3 py-3 text-sm gap-0 bg-card py-2.5">
           <CardContent className="px-3 py-0 grid min-w-0 gap-2.5 px-3">
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">

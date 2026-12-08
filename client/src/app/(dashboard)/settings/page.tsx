@@ -5,7 +5,7 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeading title="Settings" description="Workspace information." />
-      <Card className="bg-sidebar">
+      <Card>
         <CardHeader>
           <CardTitle>Project storage</CardTitle>
           <CardDescription>Projects are saved in this browser. Clearing site data removes your projects.</CardDescription>

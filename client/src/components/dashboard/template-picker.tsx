@@ -21,9 +21,9 @@ export function TemplatePicker() {
       {templateOptions.map((id) => {
         const Icon = templateIcons[id];
         return (
-          <Card key={id} className="bg-sidebar">
-            <div className="mx-4 mt-4 grid aspect-video place-items-center rounded-lg border bg-background/60">
-              <span className="grid size-16 place-items-center rounded-xl border bg-muted/40">
+          <Card key={id}>
+            <div className="mx-4 mt-4 grid aspect-video place-items-center rounded-lg border bg-muted/60">
+              <span className="grid size-16 place-items-center rounded-xl border bg-card shadow-xs">
                 <Icon className="size-7 text-foreground/80" strokeWidth={1.5} aria-hidden="true" />
               </span>
             </div>

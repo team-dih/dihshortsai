@@ -44,9 +44,16 @@ function modelFor(quality: TranscriptionQuality, language: WhisperWebLanguage): 
   return language === "en" ? `${model}.en` : model;
 }
 
+function loadWhisper(): Promise<typeof import("@remotion/whisper-web")> {
+  // The Emscripten runtime starts a worker from its own file. Let the browser
+  // load the original modules so the bundler never follows that worker cycle.
+  const url = "/whisper/dist/esm/index.mjs";
+  return import(/* webpackIgnore: true */ url);
+}
+
 /** Resolves with a reason when transcription cannot run in this browser. */
 export async function transcriptionUnavailable(quality: TranscriptionQuality, language: WhisperWebLanguage) {
-  const { canUseWhisperWeb } = await import("@remotion/whisper-web");
+  const { canUseWhisperWeb } = await loadWhisper();
   const result = await canUseWhisperWeb(modelFor(quality, language));
   if (result.supported) return null;
   if (result.reason === "not-cross-origin-isolated") {
@@ -62,7 +69,7 @@ export async function transcribeMedia({ file, quality, language, onProgress }: {
   language: WhisperWebLanguage;
   onProgress: (stage: TranscriptionStage, progress: number) => void;
 }): Promise<Caption[]> {
-  const whisper = await import("@remotion/whisper-web");
+  const whisper = await loadWhisper();
   const model = modelFor(quality, language);
   const unavailable = await transcriptionUnavailable(quality, language);
   if (unavailable) throw new Error(unavailable);

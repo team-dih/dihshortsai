@@ -226,9 +226,9 @@ function KitTray() {
           disabled={!ready || Boolean(starting)}
           onClick={() => start("fake-text")}
           aria-label="Assemble a new Fake Text"
-          className="group/slot grid h-36 w-28 shrink-0 place-items-center rounded-[1.5rem] bg-[#dfe4ef] shadow-[inset_0_2px_6px_#0b122222,inset_0_0_0_1px_#0b12220d] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-40"
+          className="group/slot grid h-36 w-28 shrink-0 place-items-center rounded-[1.5rem] bg-(--panel-2) recess outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-40"
         >
-          <span className="grid size-16 place-items-center rounded-full bg-white text-[#0b1222]/60 shadow-[0_8px_18px_-8px_#0b122255,inset_0_1px_0_#fff] transition-transform duration-300 group-hover/slot:scale-110">
+          <span className="grid size-16 place-items-center rounded-full bg-card text-muted-foreground shadow-[0_8px_18px_-8px_#00000040,0_0_0_1px_#0000000d] transition-transform duration-300 group-hover/slot:scale-110">
             <Plus className="size-7" strokeWidth={1.4} aria-hidden="true" />
           </span>
         </button>

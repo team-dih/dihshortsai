@@ -306,9 +306,10 @@
  * active row is a raised pill with a hairline border instead of an indicator bar. */
 [data-sidebar="sidebar"]:has(.studio-brand) {
   --studio-surface: var(--sidebar);
-  --studio-raised: var(--background);
+  --studio-raised: var(--card);
+  --studio-lift: 0 1px 2px 0 #0000000f;
 }
-.dark [data-sidebar="sidebar"]:has(.studio-brand) { --studio-raised: var(--card); }
+.dark [data-sidebar="sidebar"]:has(.studio-brand) { --studio-lift: none; }
 [data-mobile="true"]:has(.studio-brand) {
   width: min(17rem, calc(100vw - 24px));
 }
@@ -320,9 +321,10 @@
 }
 /* coss Input: the styled box is the input-control wrapper, the <input> sits inside it. */
 .studio-search [data-slot="input-control"] {
-  height: 40px; border-radius: 10px; border-color: transparent; box-shadow: none;
+  height: 40px; border-radius: 10px; border-color: var(--sidebar-border); box-shadow: var(--studio-lift);
   background: var(--studio-raised);
 }
+.dark .studio-search [data-slot="input-control"] { border-color: transparent; }
 .studio-search [data-slot="input-control"]::before { box-shadow: none; }
 .studio-search [data-sidebar="input"] { height: 100%; padding-inline-start: 42px; font-size: 16px; line-height: normal; }
 .studio-search [data-sidebar="input"]::placeholder { color: var(--muted-foreground); }
@@ -349,8 +351,9 @@
 }
 [data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="menu-button"][data-active] {
   color: var(--sidebar-foreground);
+  font-weight: 500;
   background: var(--studio-raised);
-  box-shadow: inset 0 0 0 1px var(--sidebar-border);
+  box-shadow: inset 0 0 0 1px var(--sidebar-border), var(--studio-lift);
 }
 /* Primary "Create Video" action: solid, sits above the navigation groups. */
 [data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="group"].studio-action { padding: 2px 0 4px; }
@@ -427,41 +430,49 @@
  * `.app-shell`, which switches the document (portals included) to these grays.
  * Hue-free on purpose: primary actions are solid black / white, not blue.
  * ------------------------------------------------------------------------- */
+/* Light studio: three clear layers. Window chrome (sidebar) #f0f0f0, the content canvas
+ * #fafafa, and crisp white cards that carry a visible ring and a soft shadow. Text and
+ * borders are dark enough to read at a glance: secondary text is 6.6:1 on the canvas,
+ * input borders 1.5:1 so fields read as fields. */
 :root:has(.app-shell) {
-  --background: #ffffff;
-  --foreground: #171717;
-  --card: #fafafa;
-  --card-foreground: #171717;
+  --background: #fafafa;
+  --foreground: #0d0d0d;
+  --card: #ffffff;
+  --card-foreground: #0d0d0d;
   --popover: #ffffff;
-  --popover-foreground: #171717;
-  --primary: #171717;
+  --popover-foreground: #0d0d0d;
+  --primary: #141414;
   --primary-foreground: #fafafa;
-  --secondary: #f0f0f0;
-  --secondary-foreground: #171717;
-  --muted: #f4f4f4;
-  --muted-foreground: #737373;
-  --accent: #efefef;
-  --accent-foreground: #171717;
-  --border: #e6e6e6;
-  --input: #e2e2e2;
-  --ring: #a3a3a3;
-  --chart-1: #171717;
-  --chart-2: #525252;
-  --chart-3: #8a8a8a;
-  --chart-4: #b5b5b5;
-  --chart-5: #dcdcdc;
-  --sidebar: #f4f4f4;
-  --sidebar-foreground: #171717;
-  --sidebar-primary: #171717;
+  --secondary: #ececec;
+  --secondary-foreground: #141414;
+  --muted: #f0f0f0;
+  --muted-foreground: #595959;
+  --accent: #eeeeee;
+  --accent-foreground: #141414;
+  --border: #e0e0e0;
+  --input: #d2d2d2;
+  --ring: #8a8a8a;
+  --chart-1: #141414;
+  --chart-2: #4d4d4d;
+  --chart-3: #858585;
+  --chart-4: #b3b3b3;
+  --chart-5: #d9d9d9;
+  --sidebar: #f0f0f0;
+  --sidebar-foreground: #141414;
+  --sidebar-primary: #141414;
   --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #e9e9e9;
-  --sidebar-accent-foreground: #171717;
-  --sidebar-border: #e3e3e3;
-  --sidebar-ring: #a3a3a3;
-  --shell: #f4f4f4;
+  --sidebar-accent: #e4e4e4;
+  --sidebar-accent-foreground: #141414;
+  --sidebar-border: #dadada;
+  --sidebar-ring: #8a8a8a;
+  --shell: #f2f2f2;
   --panel: #ffffff;
-  --panel-2: #f4f4f4;
-  --widget-ring: #e6e6e6;
+  --panel-2: #f2f2f2;
+  --widget-ring: #e2e2e2;
+  --widget-shadow: 0 1px 2px 0 #0000000a, 0 4px 12px -4px #0000000d;
+  --glass-bg: #ffffffeb;
+  --glass-shadow: 0 1px 2px 0 #00000012, inset 0 0 0 1px #00000014;
+  --recess: inset 0 1px 2px 0 #00000012, inset 0 0 0 1px #0000000d;
 }
 
 :root.dark:has(.app-shell) {
