@@ -7,7 +7,7 @@ import { useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import {
-  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle,
 } from "@/components/ui/dialog";
 import {
   Menu, MenuPopup, MenuItem, MenuSeparator, MenuTrigger,
@@ -117,16 +117,16 @@ export function ProjectList({ limit }: { limit?: number }) {
             <DialogTitle>Rename project</DialogTitle>
             <DialogDescription>Give this project a new name.</DialogDescription>
           </DialogHeader>
-          <form className="grid gap-4" onSubmit={(event) => {
+          <form className="flex min-h-0 flex-col" onSubmit={(event) => {
             event.preventDefault();
             if (!selected || !name.trim()) return;
             updateProject(selected.id, (project) => ({ ...project, name: name.trim() }));
             setAction(null);
           }}>
-            <div className="grid gap-2">
+            <DialogPanel className="grid gap-2">
               <Label htmlFor="rename-project">Project name</Label>
               <Input id="rename-project" ref={renameInput} value={name} onChange={(event) => setName(event.target.value)} required />
-            </div>
+            </DialogPanel>
             <DialogFooter>
               <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
               <Button type="submit" disabled={!name.trim()}>Save name</Button>

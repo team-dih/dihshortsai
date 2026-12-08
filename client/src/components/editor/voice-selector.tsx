@@ -64,7 +64,7 @@ export function VoiceSelector({ value, onChange, settings }: {
     return results.map(voice => (
       <div key={voice.id} className="flex min-w-0 items-center gap-1 rounded-lg hover:bg-muted/50">
         <Button variant={value === voice.id ? "secondary" : "ghost"} aria-pressed={value === voice.id}
-          aria-label={voice.name} className="h-auto min-w-0 flex-1 flex-col items-start gap-0.5 py-2 whitespace-normal text-left"
+          aria-label={voice.name} className="h-auto sm:h-auto min-w-0 flex-1 flex-col items-start gap-0.5 py-2 whitespace-normal text-left"
           onClick={() => { stopPreview(); onChange(voice.id); setOpen(false); }}>
           <span className="wrap-anywhere">{voice.name}</span>
           <span className="line-clamp-2 wrap-anywhere text-xs font-normal text-muted-foreground">{voice.description}</span>
@@ -100,7 +100,7 @@ export function VoiceSelector({ value, onChange, settings }: {
         }
         setOpen(nextOpen);
       }}>
-        <DialogTrigger render={<Button variant="outline" className="h-auto min-h-14 w-full justify-start gap-3 rounded-xl px-3 py-2 text-left" />}>
+        <DialogTrigger render={<Button variant="outline" className="h-auto sm:h-auto min-h-14 w-full justify-start gap-3 rounded-xl px-3 py-2 text-left" />}>
           <AudioLines aria-hidden="true" className="shrink-0 text-muted-foreground" />
           <span className="grid min-w-0 flex-1 gap-0.5">
             {loadingSelectedVoice ? <span aria-label="Loading ElevenLabs voice" className="block">
@@ -110,8 +110,9 @@ export function VoiceSelector({ value, onChange, settings }: {
           </span>
           <ChevronsUpDown aria-hidden="true" className="size-3 shrink-0 text-muted-foreground" />
         </DialogTrigger>
-        <DialogContent className="flex max-h-[85dvh] flex-col gap-3 sm:max-w-md">
-          <DialogHeader className="pr-8"><DialogTitle>Choose a voice</DialogTitle></DialogHeader>
+        <DialogContent className="max-h-[85dvh] sm:max-w-md">
+          <DialogHeader className="pr-12"><DialogTitle>Choose a voice</DialogTitle></DialogHeader>
+          <div className="flex min-h-0 flex-col gap-3 px-6 pt-1 pb-6">
           <Input aria-label="Search voices" placeholder="Search voices…" type="search" value={query}
             onChange={event => { stopPreview(); setQuery(event.target.value); }} />
           {search ? (
@@ -149,6 +150,7 @@ export function VoiceSelector({ value, onChange, settings }: {
             </Tabs>
           )}
           {previewError && <p role="status" className="text-xs text-muted-foreground">Couldn’t play this preview.</p>}
+          </div>
         </DialogContent>
       </Dialog>
       <audio ref={audio} onEnded={() => setPlaying(undefined)} />

@@ -325,7 +325,7 @@ function AppearancePanel({ project, update }: EditorProps) {
         <div className="grid grid-cols-3 gap-2">
           {(["top", "center", "bottom"] as const).map(position => (
             <Button key={position} variant="outline" aria-pressed={selected === position}
-              className="h-auto min-w-0 flex-col gap-2 rounded-xl py-3 aria-pressed:border-primary dark:aria-pressed:border-primary"
+              className="h-auto sm:h-auto min-w-0 flex-col gap-2 rounded-xl py-3 aria-pressed:border-primary dark:aria-pressed:border-primary"
               onClick={() => update(current => ({ ...current, appearence: { ...current.appearence, chatPosition: position } }))}>
               <span aria-hidden="true" className="relative flex aspect-[9/16] w-full max-w-14 overflow-hidden rounded-md bg-accent px-1 py-2 ring-1 ring-border"
                 style={{ alignItems: { top: "flex-start", center: "center", bottom: "flex-end" }[position] }}>
@@ -346,7 +346,7 @@ function AppearancePanel({ project, update }: EditorProps) {
         <div className="grid grid-cols-2 gap-2">
           {(["first", "always"] as const).map(mode => (
             <Button key={mode} variant="outline" aria-pressed={header === mode}
-              className="h-auto min-w-0 flex-col gap-2 rounded-xl py-3 whitespace-normal aria-pressed:border-primary dark:aria-pressed:border-primary"
+              className="h-auto sm:h-auto min-w-0 flex-col gap-2 rounded-xl py-3 whitespace-normal aria-pressed:border-primary dark:aria-pressed:border-primary"
               onClick={() => update(current => ({ ...current, appearence: { ...current.appearence, contactHeader: mode } }))}>
               <span aria-hidden="true" className="grid w-full max-w-36 grid-cols-2 items-end gap-1.5">
                 {[0, 1].map(group => (
@@ -440,7 +440,7 @@ function TimingPanel({ project, update }: EditorProps) {
                 const { label, points: [x1, y1, x2, y2] } = messageEasings[value];
                 return (
                   <Button key={value} variant="outline" aria-pressed={easing === value}
-                    className="h-auto flex-col gap-1.5 py-2 aria-pressed:border-primary dark:aria-pressed:border-primary"
+                    className="h-auto sm:h-auto flex-col gap-1.5 py-2 aria-pressed:border-primary dark:aria-pressed:border-primary"
                     onClick={() => update(current => ({ ...current, appearence: { ...current.appearence, messageEasing: value } }))}>
                     <svg aria-hidden="true" viewBox="0 0 56 40" className="size-12" fill="none">
                       <path d="M4 4V36H52" stroke="currentColor" className="text-muted-foreground/50" />

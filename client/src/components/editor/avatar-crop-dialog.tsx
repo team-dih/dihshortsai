@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -31,11 +31,12 @@ export function AvatarCropDialog({ image, onCancel, onSave }: {
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Crop profile picture</DialogTitle>
           <DialogDescription>Adjust the zoom and position within the square preview.</DialogDescription>
         </DialogHeader>
+        <DialogPanel className="grid gap-4">
         <canvas
           ref={preview}
           width={size}
@@ -52,6 +53,7 @@ export function AvatarCropDialog({ image, onCancel, onSave }: {
           <Label htmlFor="avatar-vertical">Vertical position</Label>
           <Input id="avatar-vertical" type="range" min={0} max={100} value={vertical} disabled={image.naturalHeight === cropSize} onChange={(event) => setVertical(event.currentTarget.valueAsNumber)} />
         </div>
+        </DialogPanel>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
           <Button type="button" onClick={() => {

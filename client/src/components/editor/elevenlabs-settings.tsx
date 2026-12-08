@@ -2,7 +2,7 @@ import { CalendarDays, ChevronRight, CircleCheck, ExternalLink, Eye, EyeOff, Key
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { connectElevenLabs, disconnectElevenLabs, refreshElevenLabsSubscription, useElevenLabs } from "@/lib/elevenlabs";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle } from "@/components/ui/dialog";
 import { Menu, MenuPopup, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -154,11 +154,13 @@ export function ElevenLabsSettings() {
       )}
       {disconnectError && <p role="alert" className="text-sm text-destructive">{disconnectError}</p>}
       <Dialog open={open} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{connected ? "Replace ElevenLabs API key" : "Connect ElevenLabs"}</DialogTitle>
             <DialogDescription>An encrypted browser session keeps you connected when you reload. Disconnect removes the session.</DialogDescription>
           </DialogHeader>
+          <form className="flex min-h-0 flex-col" onSubmit={connect}>
+          <DialogPanel className="grid gap-3">
           <ol className="grid list-decimal gap-1.5 pl-5 text-sm text-muted-foreground">
             <li>Create an ElevenLabs account and sign in.</li>
             <li>Open <strong className="inline-flex flex-wrap items-center gap-1">Developers <ChevronRight aria-hidden="true" className="size-3" /> API Keys</strong>.</li>
@@ -169,7 +171,6 @@ export function ElevenLabsSettings() {
             href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener noreferrer">
             Open ElevenLabs <ExternalLink aria-hidden="true" />
           </a>
-          <form className="grid gap-3" onSubmit={connect}>
             <div className="grid gap-1.5">
               <Label htmlFor="elevenlabs-key">ElevenLabs API key</Label>
               <div className="flex gap-1">
@@ -181,6 +182,7 @@ export function ElevenLabsSettings() {
               </div>
               {error && <p id="elevenlabs-key-error" role="alert" className="text-sm text-destructive">{error}</p>}
             </div>
+          </DialogPanel>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={busy}>{busy && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
