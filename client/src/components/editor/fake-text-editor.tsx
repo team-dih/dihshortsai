@@ -12,7 +12,11 @@ import { centeredBackgroundCrop } from "@/components/editor/background-preview";
 import { useReel } from "@/components/editor/use-reel";
 import { defaultMessageEasing, defaultMessageTransitionMs, defaultVoiceEndTrimMs, maxMessageDelayMs, maxMessageTransitionMs, maxVoiceEndTrimMs, messageEasings, type MessageEasing } from "@/lib/reel-timeline";
 import { EditorLayout } from "@/components/editor/editor-layout";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const messageWeightOptions = [
+  { value: 400, label: "Regular" }, { value: 500, label: "Medium" }, { value: 600, label: "Semibold" }, { value: 700, label: "Bold" },
+];
 import { defaultChatBorderRadius, defaultChatWidth, defaultMessageFontWeight, defaultMessageTextSize } from "@/lib/reel-timeline";
 import { isElevenVoice, restoreElevenLabs, useElevenLabs } from "@/lib/elevenlabs";
 import { DeliverySettings } from "./delivery-settings";
@@ -123,8 +127,8 @@ function ParticipantsPanel({ project, update }: EditorProps) {
           const role = participantLabel(participant);
           const avatarAction = participant.avater ? "Change picture" : "Upload picture";
           return (
-            <Card key={participant.role} size="sm" className="min-w-0 rounded-2xl bg-card ring-1 ring-border">
-              <CardContent className="grid min-w-0 gap-4">
+            <Card key={participant.role} className="gap-3 py-3 text-sm min-w-0 rounded-2xl bg-card ring-1 ring-border">
+              <CardContent className="px-3 py-0 grid min-w-0 gap-4">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="flex items-center gap-2 text-xs font-semibold">
                     <span aria-hidden="true" className={`size-1.5 rounded-full ${role === "Incoming" ? "bg-muted-foreground" : "bg-blue-400"}`} />
@@ -321,7 +325,7 @@ function AppearancePanel({ project, update }: EditorProps) {
         <div className="grid grid-cols-3 gap-2">
           {(["top", "center", "bottom"] as const).map(position => (
             <Button key={position} variant="outline" aria-pressed={selected === position}
-              className="h-auto min-w-0 flex-col gap-2 rounded-xl py-3 aria-pressed:border-primary dark:aria-pressed:border-primary"
+              className="h-auto sm:h-auto min-w-0 flex-col gap-2 rounded-xl py-3 aria-pressed:border-primary dark:aria-pressed:border-primary"
               onClick={() => update(current => ({ ...current, appearence: { ...current.appearence, chatPosition: position } }))}>
               <span aria-hidden="true" className="relative flex aspect-[9/16] w-full max-w-14 overflow-hidden rounded-md bg-accent px-1 py-2 ring-1 ring-border"
                 style={{ alignItems: { top: "flex-start", center: "center", bottom: "flex-end" }[position] }}>
@@ -342,7 +346,7 @@ function AppearancePanel({ project, update }: EditorProps) {
         <div className="grid grid-cols-2 gap-2">
           {(["first", "always"] as const).map(mode => (
             <Button key={mode} variant="outline" aria-pressed={header === mode}
-              className="h-auto min-w-0 flex-col gap-2 rounded-xl py-3 whitespace-normal aria-pressed:border-primary dark:aria-pressed:border-primary"
+              className="h-auto sm:h-auto min-w-0 flex-col gap-2 rounded-xl py-3 whitespace-normal aria-pressed:border-primary dark:aria-pressed:border-primary"
               onClick={() => update(current => ({ ...current, appearence: { ...current.appearence, contactHeader: mode } }))}>
               <span aria-hidden="true" className="grid w-full max-w-36 grid-cols-2 items-end gap-1.5">
                 {[0, 1].map(group => (
@@ -386,16 +390,13 @@ function AppearancePanel({ project, update }: EditorProps) {
       })}
       <div className="grid gap-2">
         <label htmlFor="message-font-weight" className="text-sm font-medium">Message font weight</label>
-        <NativeSelect id="message-font-weight" value={project.appearence.textWeight ?? defaultMessageFontWeight}
-          onChange={event => {
-            const textWeight = Number(event.target.value);
+        <Select items={messageWeightOptions} value={project.appearence.textWeight ?? defaultMessageFontWeight} onValueChange={value => {
+            const textWeight = Number(value);
             update(current => ({ ...current, appearence: { ...current.appearence, textWeight } }));
           }}>
-          <NativeSelectOption value={400}>Regular</NativeSelectOption>
-          <NativeSelectOption value={500}>Medium</NativeSelectOption>
-          <NativeSelectOption value={600}>Semibold</NativeSelectOption>
-          <NativeSelectOption value={700}>Bold</NativeSelectOption>
-        </NativeSelect>
+          <SelectTrigger id="message-font-weight" className="w-full"><SelectValue /></SelectTrigger>
+          <SelectPopup>{messageWeightOptions.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectPopup>
+        </Select>
       </div>
     </div>
   );
@@ -408,8 +409,8 @@ function TimingPanel({ project, update }: EditorProps) {
   const easing = project.appearence.messageEasing ?? defaultMessageEasing;
   return (
     <div className="grid max-w-md gap-4">
-      <Card size="sm" className="bg-background/40">
-        <CardContent className="grid gap-3">
+      <Card className="gap-3 py-3 text-sm bg-background/40">
+        <CardContent className="px-3 py-0 grid gap-3">
           <div className="flex items-center justify-between gap-2 text-sm font-medium">
             <span>Message animation</span>
             <span className="tabular-nums text-muted-foreground">{transitionMs} ms</span>
@@ -439,7 +440,7 @@ function TimingPanel({ project, update }: EditorProps) {
                 const { label, points: [x1, y1, x2, y2] } = messageEasings[value];
                 return (
                   <Button key={value} variant="outline" aria-pressed={easing === value}
-                    className="h-auto flex-col gap-1.5 py-2 aria-pressed:border-primary dark:aria-pressed:border-primary"
+                    className="h-auto sm:h-auto flex-col gap-1.5 py-2 aria-pressed:border-primary dark:aria-pressed:border-primary"
                     onClick={() => update(current => ({ ...current, appearence: { ...current.appearence, messageEasing: value } }))}>
                     <svg aria-hidden="true" viewBox="0 0 56 40" className="size-12" fill="none">
                       <path d="M4 4V36H52" stroke="currentColor" className="text-muted-foreground/50" />
@@ -457,8 +458,8 @@ function TimingPanel({ project, update }: EditorProps) {
           </div>
         </CardContent>
       </Card>
-      <Card size="sm" className="bg-background/40">
-        <CardContent className="grid gap-4">
+      <Card className="gap-3 py-3 text-sm bg-background/40">
+        <CardContent className="px-3 py-0 grid gap-4">
           <div className="grid gap-2">
             <div className="flex items-center justify-between gap-2 text-sm font-medium">
               <span>Default voice end trim</span>

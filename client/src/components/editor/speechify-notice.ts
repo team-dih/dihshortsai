@@ -1,8 +1,10 @@
-import { toast } from "sonner";
+import { toastManager } from "@/components/ui/toast";
 
 export function showSpeechifyNotice(action?: { label: string; onClick: () => void }) {
-  toast.warning("Speechify is deprecated", {
+  toastManager.add({
+    type: "warning",
+    title: "Speechify is deprecated",
     description: "Use ElevenLabs for new voiceovers.",
-    action,
+    actionProps: action && { children: action.label, onClick: action.onClick },
   });
 }

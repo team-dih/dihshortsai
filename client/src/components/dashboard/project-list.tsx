@@ -7,11 +7,11 @@ import { useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import {
-  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Menu, MenuPopup, MenuItem, MenuSeparator, MenuTrigger,
+} from "@/components/ui/menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -83,29 +83,29 @@ export function ProjectList({ limit }: { limit?: number }) {
                   </Link>
                   <p className="text-sm text-muted-foreground">{templates[templateId].name}</p>
                 </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={`Actions for ${projectName}`} />}>
+                <Menu>
+                  <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={`Actions for ${projectName}`} />}>
                     <Ellipsis aria-hidden="true" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem render={<Link href={href} />}>
+                  </MenuTrigger>
+                  <MenuPopup align="end">
+                    <MenuItem render={<Link href={href} />}>
                       <ExternalLink aria-hidden="true" /> Open
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => {
+                    </MenuItem>
+                    <MenuItem onClick={() => {
                       setName(project.name);
                       setAction({ type: "rename", projectId: project.id });
                     }}>
                       <Pencil aria-hidden="true" /> Rename
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => duplicateProject(project.id)}>
+                    </MenuItem>
+                    <MenuItem onClick={() => duplicateProject(project.id)}>
                       <Copy aria-hidden="true" /> Duplicate
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" onClick={() => setAction({ type: "delete", projectId: project.id })}>
+                    </MenuItem>
+                    <MenuSeparator />
+                    <MenuItem variant="destructive" onClick={() => setAction({ type: "delete", projectId: project.id })}>
                       <Trash2 aria-hidden="true" /> Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    </MenuItem>
+                  </MenuPopup>
+                </Menu>
               </li>
             );
           })}
@@ -117,16 +117,16 @@ export function ProjectList({ limit }: { limit?: number }) {
             <DialogTitle>Rename project</DialogTitle>
             <DialogDescription>Give this project a new name.</DialogDescription>
           </DialogHeader>
-          <form className="grid gap-4" onSubmit={(event) => {
+          <form className="flex min-h-0 flex-col" onSubmit={(event) => {
             event.preventDefault();
             if (!selected || !name.trim()) return;
             updateProject(selected.id, (project) => ({ ...project, name: name.trim() }));
             setAction(null);
           }}>
-            <div className="grid gap-2">
+            <DialogPanel className="grid gap-2">
               <Label htmlFor="rename-project">Project name</Label>
               <Input id="rename-project" ref={renameInput} value={name} onChange={(event) => setName(event.target.value)} required />
-            </div>
+            </DialogPanel>
             <DialogFooter>
               <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
               <Button type="submit" disabled={!name.trim()}>Save name</Button>

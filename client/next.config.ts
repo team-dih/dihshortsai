@@ -8,10 +8,22 @@ const nextConfig: NextConfig = {
   // for a week, instead of the default of re-checking on every visit.
   async headers() {
     const cacheControl = { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" };
-    return ["/demos/:path*", "/backgrounds/:path*", "/audio/:path*", "/wyr/:path*"].map((source) => ({
-      source,
-      headers: [cacheControl],
-    }));
+    return [
+      ...["/demos/:path*", "/backgrounds/:path*", "/audio/:path*", "/wyr/:path*"].map((source) => ({
+        source,
+        headers: [cacheControl],
+      })),
+      // Cross-origin isolation, set on every page so client-side navigation keeps it. Auto Captions
+      // transcribes on-device with @remotion/whisper-web, which needs SharedArrayBuffer.
+      // "credentialless" still lets cross-origin media (voice previews) load, without cookies.
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },
+        ],
+      },
+    ];
   },
   partialPrefetching: true,
   turbopack: {

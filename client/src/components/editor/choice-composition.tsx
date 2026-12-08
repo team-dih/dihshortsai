@@ -2,9 +2,16 @@ import type { CSSProperties } from "react";
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Img, Sequence, useCurrentFrame } from "remotion";
 import { choiceFonts, defaultChoiceAppearance, type buildChoiceTimeline, type ChoiceSettings } from "@/lib/choice-reel";
+import { textOutline } from "@/lib/text-outline";
 import type { ChoiceRound } from "@/types/fake_text";
 
 type ChoiceTimeline = ReturnType<typeof buildChoiceTimeline>;
+
+/**
+ * Hidden-but-measured text. The MP4 renderer ignores `visibility`, so a layer that only
+ * reserves space must also paint nothing: transparent fill, no outline.
+ */
+const reserveOnly: CSSProperties = { visibility: "hidden", color: "transparent", textShadow: "none" };
 export type ChoiceReelProps = {
   rounds: ChoiceRound[];
   settings: ChoiceSettings;
@@ -18,11 +25,11 @@ function RoundVisual({ round, images, appearance, reveal }: {
   const showResult = useCurrentFrame() >= reveal;
   const badgeSize = 152;
   const captionInset = badgeSize / 2 + 30;
+  // Keeps the old look: the stroke was centred on the glyph edge, so half of it showed.
   const lettering: CSSProperties = {
     gridArea: "1 / 1",
     lineHeight: 1.08,
-    WebkitTextStroke: `${appearance.textBorderWidth}px ${appearance.borderColor}`,
-    paintOrder: "stroke fill",
+    textShadow: textOutline(appearance.textBorderWidth / 2, appearance.borderColor),
   };
   const artwork: CSSProperties = {
     display: "grid", gridTemplate: "minmax(0, 1fr) / minmax(0, 1fr)", placeItems: "center",
@@ -59,11 +66,13 @@ function RoundVisual({ round, images, appearance, reveal }: {
         </div>
         <div style={{ gridArea: "caption", width: "86%", justifySelf: "center", display: "grid",
           gridTemplateColumns: "minmax(0, 1fr)", alignItems: index ? "start" : "end" }}>
-          <div style={{ ...lettering, visibility: showResult ? "hidden" : "visible", overflowWrap: "anywhere",
+          <div style={{ ...lettering, overflowWrap: "anywhere",
             textTransform: "uppercase", color: appearance.textColor,
-            fontSize: appearance.size * (choice.text.length > 28 ? 0.76 : 1) }}>{choice.text}</div>
-          <div style={{ ...lettering, visibility: showResult ? "visible" : "hidden", fontSize: appearance.size * 1.52,
-            color: share >= 50 ? appearance.winningColor : appearance.losingColor }}>{share}%</div>
+            fontSize: appearance.size * (choice.text.length > 28 ? 0.76 : 1), ...(showResult && reserveOnly) }}
+            aria-hidden={showResult || undefined}>{choice.text}</div>
+          <div style={{ ...lettering, fontSize: appearance.size * 1.52,
+            color: share >= 50 ? appearance.winningColor : appearance.losingColor, ...(!showResult && reserveOnly) }}
+            aria-hidden={!showResult || undefined}>{share}%</div>
         </div>
       </div>;
     })}

@@ -1,10 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Clapperboard, CreditCard, FolderOpen, LayoutGrid, PanelsTopLeft, Plus, Settings } from "lucide-react";
+import { CreditCard, FolderOpen, LayoutGrid, PanelsTopLeft, Settings } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { AppSidebar, type SidebarSection } from "@/components/app-sidebar";
+import { CreateVideoMenu } from "@/components/dashboard/create-video-menu";
 
 const sections = [
   {
@@ -18,6 +19,7 @@ const sections = [
   },
   {
     id: "account",
+    label: "Account",
     items: [
       { id: "/billing", href: "/billing", label: "Billing", icon: CreditCard },
       { id: "/settings", href: "/settings", label: "Settings", icon: Settings },
@@ -31,14 +33,13 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <AppSidebar
       title="Cliploom"
-      icon={Clapperboard}
       sections={sections}
       activeItem={pathname}
-      action={{ label: "Create Video", href: "/templates", icon: Plus }}
+      action={<CreateVideoMenu />}
     >
-      <main className="studio mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-[clamp(1.25rem,5.5%,4rem)] pt-8 pb-14 md:pt-14">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-[clamp(1.25rem,5.5%,4rem)] pt-8 pb-14 md:pt-14">
         {children}
-      </main>
+      </div>
     </AppSidebar>
   );
 }

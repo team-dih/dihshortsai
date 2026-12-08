@@ -2,43 +2,61 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Base palette: shadcn Neutral. The marketing site uses it as is; app pages
+ * (dashboard + editor) switch to the grayscale studio palette below. */
 :root {
-  --background: oklch(0.9195 0.0169 88.0030);
-  --foreground: oklch(0.2350 0 0);
-  --card: oklch(0.9530 0.0156 86.4257);
-  --card-foreground: oklch(0.2350 0 0);
-  --popover: oklch(0.9530 0.0156 86.4257);
-  --popover-foreground: oklch(0.2350 0 0);
-  --primary: oklch(0.3012 0 0);
-  --primary-foreground: oklch(0.9169 0.0175 99.6160);
-  --secondary: oklch(0.8647 0.0201 87.5232);
-  --secondary-foreground: oklch(0.3012 0 0);
-  --muted: oklch(0.8340 0.0232 87.1630);
-  --muted-foreground: oklch(0.4688 0.0136 84.5932);
-  --accent: oklch(0.9169 0.0175 99.6160);
-  --accent-foreground: oklch(0.3012 0 0);
-  --destructive: oklch(0.5771 0.2152 27.3250);
-  --destructive-foreground: oklch(1.0000 0 0);
-  --border: oklch(0.8434 0.0231 87.1621);
-  --input: oklch(0.8434 0.0231 87.1621);
-  --ring: oklch(0.3012 0 0);
-  --chart-1: oklch(0.6863 0.1743 34.2614);
-  --chart-2: oklch(0.2350 0 0);
-  --chart-3: oklch(0.4688 0.0136 84.5932);
-  --chart-4: oklch(0.7057 0.0250 82.0932);
-  --chart-5: oklch(0.8340 0.0232 87.1630);
-  --sidebar: oklch(0.8985 0.0199 87.5195);
-  --sidebar-foreground: oklch(0.2350 0 0);
-  --sidebar-primary: oklch(0.3012 0 0);
-  --sidebar-primary-foreground: oklch(0.9169 0.0175 99.6160);
-  --sidebar-accent: oklch(0.9169 0.0175 99.6160);
-  --sidebar-accent-foreground: oklch(0.3012 0 0);
-  --sidebar-border: oklch(0.8434 0.0231 87.1621);
-  --sidebar-ring: oklch(0.3012 0 0);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --color-1: oklch(66.2% 0.225 25.9);
+  --color-2: oklch(60.4% 0.26 302);
+  --color-3: oklch(69.6% 0.165 251);
+  --color-4: oklch(80.2% 0.134 225);
+  --color-5: oklch(90.7% 0.231 133);
+
+  --shell: oklch(0.97 0 0);
+  --panel: oklch(1 0 0);
+  --panel-2: oklch(0.97 0 0);
+  --widget-shadow: 0 1px 2px 0 #0000000a;
+  --widget-ring: oklch(0.922 0 0);
+  --glass-bg: #ffffffe6;
+  --glass-shadow: 0 1px 2px 0 #0000000d, inset 0 0 0 1px #0000000f;
+  --glass-ring: #0000000f;
+  --recess: inset 0 1px 2px 0 #00000014, inset 0 0 0 1px #0000000a;
+
   --font-sans: "Inter", sans-serif;
   --font-serif: "Playfair Display", serif;
   --font-mono: "JetBrains Mono", monospace;
-  --radius: 0.5rem;
+  --radius: 0.75rem;
   --shadow-x: 0px;
   --shadow-y: 4px;
   --shadow-blur: 10px;
@@ -53,47 +71,64 @@
   --shadow-lg: 0px 4px 10px 0px hsl(0 0% 0% / 0.10), 0px 4px 6px -1px hsl(0 0% 0% / 0.10);
   --shadow-xl: 0px 4px 10px 0px hsl(0 0% 0% / 0.10), 0px 8px 10px -1px hsl(0 0% 0% / 0.10);
   --shadow-2xl: 0px 4px 10px 0px hsl(0 0% 0% / 0.25);
-  --tracking-normal: 0.01em;
+  --tracking-normal: -0.005em;
   --spacing: 0.25rem;
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-700);
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-700);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-700);
 }
 
 .dark {
-  --background: oklch(0.1913 0 0);
-  --foreground: oklch(0.9173 0.0133 82.4015);
-  --card: oklch(0.2264 0 0);
-  --card-foreground: oklch(0.9173 0.0133 82.4015);
-  --popover: oklch(0.2264 0 0);
-  --popover-foreground: oklch(0.9173 0.0133 82.4015);
-  --primary: oklch(0.8520 0.0205 100.6306);
-  --primary-foreground: oklch(0.3329 0 0);
-  --secondary: oklch(0.2520 0 0);
-  --secondary-foreground: oklch(0.8520 0.0205 100.6306);
-  --muted: oklch(0.2850 0 0);
-  --muted-foreground: oklch(0.6348 0.0113 81.7875);
-  --accent: oklch(0.3329 0 0);
-  --accent-foreground: oklch(0.8520 0.0205 100.6306);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground: oklch(1.0000 0 0);
-  --border: oklch(0.2931 0 0);
-  --input: oklch(0.2931 0 0);
-  --ring: oklch(0.8520 0.0205 100.6306);
-  --chart-1: oklch(0.6863 0.1743 34.2614);
-  --chart-2: oklch(0.8590 0.0209 74.6369);
-  --chart-3: oklch(0.6348 0.0113 81.7875);
-  --chart-4: oklch(0.4681 0.0069 84.5829);
-  --chart-5: oklch(0.3523 0 0);
-  --sidebar: oklch(0.1730 0 0);
-  --sidebar-foreground: oklch(0.9173 0.0133 82.4015);
-  --sidebar-primary: oklch(0.8520 0.0205 100.6306);
-  --sidebar-primary-foreground: oklch(0.3329 0 0);
-  --sidebar-accent: oklch(0.3329 0 0);
-  --sidebar-accent-foreground: oklch(0.8520 0.0205 100.6306);
-  --sidebar-border: oklch(0.2931 0 0);
-  --sidebar-ring: oklch(0.8520 0.0205 100.6306);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+
+  --shell: oklch(0.145 0 0);
+  --panel: oklch(0.205 0 0);
+  --panel-2: oklch(0.269 0 0);
+  --widget-shadow: none;
+  --widget-ring: oklch(1 0 0 / 10%);
+  --glass-bg: #ffffff0f;
+  --glass-shadow: inset 0 0 0 1px #ffffff14;
+  --glass-ring: #ffffff14;
+  --recess: inset 0 1px 2px 0 #00000066, inset 0 0 0 1px #ffffff0a;
+
   --font-sans: "Inter", sans-serif;
   --font-serif: "Playfair Display", serif;
   --font-mono: "JetBrains Mono", monospace;
-  --radius: 0.5rem;
+  --radius: 0.75rem;
   --shadow-x: 0px;
   --shadow-y: 6px;
   --shadow-blur: 15px;
@@ -108,6 +143,12 @@
   --shadow-lg: 0px 6px 15px 0px hsl(0 0% 0% / 0.30), 0px 4px 6px -1px hsl(0 0% 0% / 0.30);
   --shadow-xl: 0px 6px 15px 0px hsl(0 0% 0% / 0.30), 0px 8px 10px -1px hsl(0 0% 0% / 0.30);
   --shadow-2xl: 0px 6px 15px 0px hsl(0 0% 0% / 0.75);
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-400);
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-400);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-400);
 }
 
 @theme inline {
@@ -168,6 +209,84 @@
   --tracking-wide: calc(var(--tracking-normal) + 0.025em);
   --tracking-wider: calc(var(--tracking-normal) + 0.05em);
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
+  --animate-skeleton: skeleton 2s -1s infinite linear;
+  --animate-toast-success-odd: toast-success-odd 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-success-even: toast-success-even 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-odd: toast-error-odd 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-even: toast-error-even 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning: var(--warning);
+  --color-success-foreground: var(--success-foreground);
+  --color-success: var(--success);
+  --color-info-foreground: var(--info-foreground);
+  --color-info: var(--info);
+  @keyframes skeleton {
+  to {
+    background-position: -200% 0;
+    }
+  }
+  @keyframes toast-success-odd {
+  0% {
+    scale: 1;
+    }
+  30% {
+    scale: 1.025;
+    }
+  60% {
+    scale: 0.99;
+    }
+  100% {
+    scale: 1;
+    }
+  }
+  @keyframes toast-error-odd {
+  0% {
+    translate: 0 0;
+    }
+  25% {
+    translate: -3px 0;
+    }
+  50% {
+    translate: 3px 0;
+    }
+  75% {
+    translate: -3px 0;
+    }
+  100% {
+    translate: 0 0;
+    }
+  }
+  @keyframes toast-success-even {
+  0% {
+    scale: 1;
+    }
+  30% {
+    scale: 1.025;
+    }
+  60% {
+    scale: 0.99;
+    }
+  100% {
+    scale: 1;
+    }
+  }
+  @keyframes toast-error-even {
+  0% {
+    translate: 0 0;
+    }
+  25% {
+    translate: -3px 0;
+    }
+  50% {
+    translate: 3px 0;
+    }
+  75% {
+    translate: -3px 0;
+    }
+  100% {
+    translate: 0 0;
+    }
+  }
 }
 
 @layer base {
@@ -182,126 +301,221 @@
 [data-slot="sidebar-container"]:has(.studio-brand) {
   height: 100dvh;
 }
+/* Inset layout (ref: task-board sidebar): the sidebar sits flat on the page, the
+ * content panel carries the border. Rows are 38px pills with 20px icons; the
+ * active row is a raised pill with a hairline border instead of an indicator bar. */
 [data-sidebar="sidebar"]:has(.studio-brand) {
-  --studio-surface: color-mix(in oklab, var(--background), white 58%);
-  background: var(--studio-surface);
-  height: calc(100dvh - 24px);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent);
+  --studio-surface: var(--sidebar);
+  --studio-raised: var(--background);
 }
-.dark [data-sidebar="sidebar"]:has(.studio-brand) {
-  --studio-surface: color-mix(in oklab, var(--background), white 9%);
-}
+.dark [data-sidebar="sidebar"]:has(.studio-brand) { --studio-raised: var(--card); }
 [data-mobile="true"]:has(.studio-brand) {
   width: min(17rem, calc(100vw - 24px));
 }
-.studio-brand { padding: 16px 12px 12px 16px; }
-.studio-brand [data-sidebar="trigger"] { color: var(--muted-foreground); }
-[data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="group"] { padding: 4px 10px 8px; }
-[data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="group-label"] {
-  height: 27px;
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
+.studio-brand { padding: 0 0 6px; gap: 14px; }
+.studio-search { position: relative; display: block; }
+.studio-search > svg {
+  position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 12px; margin-block: auto;
+  width: 20px; height: 20px; color: var(--muted-foreground); pointer-events: none;
+}
+/* coss Input: the styled box is the input-control wrapper, the <input> sits inside it. */
+.studio-search [data-slot="input-control"] {
+  height: 40px; border-radius: 10px; border-color: transparent; box-shadow: none;
+  background: var(--studio-raised);
+}
+.studio-search [data-slot="input-control"]::before { box-shadow: none; }
+.studio-search [data-sidebar="input"] { height: 100%; padding-inline-start: 42px; font-size: 16px; line-height: normal; }
+.studio-search [data-sidebar="input"]::placeholder { color: var(--muted-foreground); }
+[data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="group"] { padding: 6px 0; }
+[data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="menu"] { gap: 3px; }
+[data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="group-label"].studio-group-label {
+  height: 32px; margin-top: 10px; padding: 0 10px; font-size: 13px; font-weight: 400; color: var(--muted-foreground);
 }
 [data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="menu-button"] {
   position: relative;
   min-height: 38px;
+  padding-inline: 10px;
   font-size: 15px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-weight: 400;
-  gap: 10px;
+  gap: 12px;
+  color: color-mix(in oklab, var(--sidebar-foreground) 82%, transparent);
+  box-shadow: inset 0 0 0 1px transparent;
 }
-.studio-brand [data-sidebar="trigger"] svg,
+.studio-utilities [data-sidebar="trigger"] svg,
 [data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="menu-button"] svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 [data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="menu-button"][data-active] {
-  background: color-mix(in oklab, var(--foreground) 9%, var(--studio-surface));
+  color: var(--sidebar-foreground);
+  background: var(--studio-raised);
+  box-shadow: inset 0 0 0 1px var(--sidebar-border);
 }
-[data-sidebar="sidebar"]:has(.studio-brand) [data-active]::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 0;
-  width: 2px;
-  height: 12px;
-  border-radius: 2px;
-  background: currentColor;
+/* Primary "Create Video" action: solid, sits above the navigation groups. */
+[data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="group"].studio-action { padding: 2px 0 4px; }
+[data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="menu-button"].studio-create {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  font-weight: 500;
 }
+[data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="menu-button"].studio-create:hover,
+[data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="menu-button"].studio-create[data-popup-open] {
+  background: color-mix(in oklab, var(--primary) 88%, var(--sidebar));
+}
+.studio-create svg:last-child { opacity: .6; }
+
+/* Frosted menu: translucent fill, heavy blur, hairline border with a lit top edge. */
+[data-slot="menu-popup"].studio-glass-menu {
+  border-radius: 14px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  background: color-mix(in oklab, var(--popover) 62%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: inset 0 1px 0 0 color-mix(in oklab, white 10%, transparent), 0 16px 40px -12px #00000066;
+}
+[data-slot="menu-popup"].studio-glass-menu::before { display: none; }
+/* Grows out of the trigger: Base UI sets these attributes on open/close and waits for the transition. */
+[data-slot="menu-popup"].studio-glass-menu {
+  transition: opacity 160ms ease-out, transform 260ms cubic-bezier(0.22, 1.2, 0.36, 1), filter 200ms ease-out;
+}
+[data-slot="menu-popup"].studio-glass-menu[data-starting-style],
+[data-slot="menu-popup"].studio-glass-menu[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.94) translateX(-8px);
+  filter: blur(4px);
+}
+[data-slot="menu-popup"].studio-glass-menu[data-ending-style] {
+  transition-duration: 120ms;
+  transition-timing-function: ease-in;
+}
+[data-side="bottom"] > [data-slot="menu-popup"].studio-glass-menu[data-starting-style],
+[data-side="bottom"] > [data-slot="menu-popup"].studio-glass-menu[data-ending-style] {
+  transform: scale(0.94) translateY(-8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="menu-popup"].studio-glass-menu { transition: opacity 120ms ease-out; }
+  [data-slot="menu-popup"].studio-glass-menu[data-starting-style],
+  [data-slot="menu-popup"].studio-glass-menu[data-ending-style] { transform: none; filter: none; }
+}
+[data-slot="menu-popup"].studio-glass-menu [data-slot="menu-item"][data-highlighted] {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
 .studio-utilities {
   flex-direction: row;
   align-items: center;
-  margin: 2px 10px 0;
-  padding: 6px 0;
+  margin: 2px 0 0;
+  padding: 8px 0 0;
   gap: 2px;
-  border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-top: 1px solid var(--sidebar-border);
 }
-.studio-utilities [data-sidebar="menu-button"] { width: 38px; justify-content: center; color: var(--muted-foreground); }
-[data-collapsible="icon"] .studio-brand { padding: 10px 8px; align-items: center; }
+.studio-utilities [data-sidebar="menu-button"],
+.studio-utilities [data-sidebar="trigger"] { width: 38px; height: 38px; justify-content: center; color: var(--muted-foreground); }
+.studio-utilities > [data-sidebar="trigger"] { margin-inline-end: auto; }
+[data-collapsible="icon"] .studio-brand { align-items: center; }
 [data-collapsible="icon"] [data-sidebar="group"] { align-items: center; }
 [data-collapsible="icon"] [data-sidebar="menu"] { width: auto; }
-[data-collapsible="icon"] .studio-utilities { flex-direction: column; margin-inline: 6px; }
-.studio-utilities > a { margin-inline-end: auto; }
-[data-collapsible="icon"] .studio-utilities > a { margin-inline-end: 0; }
+[data-collapsible="icon"] .studio-utilities { flex-direction: column; }
+[data-collapsible="icon"] .studio-utilities > [data-sidebar="trigger"] { margin-inline-end: 0; }
 [data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="content"] { overflow-y: auto; }
 [data-mobile="true"]:has(.studio-brand) [data-sidebar="menu-button"] { min-height: 40px; }
 [data-mobile="true"]:has(.studio-brand) .studio-utilities [data-sidebar="menu-button"] { width: 40px; }
 
 /* ---------------------------------------------------------------------------
+ * App pages (dashboard + editor): monochrome grayscale. AppSidebar renders
+ * `.app-shell`, which switches the document (portals included) to these grays.
+ * Hue-free on purpose: primary actions are solid black / white, not blue.
+ * ------------------------------------------------------------------------- */
+:root:has(.app-shell) {
+  --background: #ffffff;
+  --foreground: #171717;
+  --card: #fafafa;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #171717;
+  --muted: #f4f4f4;
+  --muted-foreground: #737373;
+  --accent: #efefef;
+  --accent-foreground: #171717;
+  --border: #e6e6e6;
+  --input: #e2e2e2;
+  --ring: #a3a3a3;
+  --chart-1: #171717;
+  --chart-2: #525252;
+  --chart-3: #8a8a8a;
+  --chart-4: #b5b5b5;
+  --chart-5: #dcdcdc;
+  --sidebar: #f4f4f4;
+  --sidebar-foreground: #171717;
+  --sidebar-primary: #171717;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #e9e9e9;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #e3e3e3;
+  --sidebar-ring: #a3a3a3;
+  --shell: #f4f4f4;
+  --panel: #ffffff;
+  --panel-2: #f4f4f4;
+  --widget-ring: #e6e6e6;
+}
+
+:root.dark:has(.app-shell) {
+  --background: #161616;
+  --foreground: #f2f2f2;
+  --card: #1b1b1b;
+  --card-foreground: #f2f2f2;
+  --popover: #1d1d1d;
+  --popover-foreground: #f2f2f2;
+  --primary: #f2f2f2;
+  --primary-foreground: #161616;
+  --secondary: #2b2b2b;
+  --secondary-foreground: #f2f2f2;
+  --muted: #1b1b1b;
+  --muted-foreground: #8c8c8c;
+  --accent: #232323;
+  --accent-foreground: #f2f2f2;
+  --border: #262626;
+  --input: #2a2a2a;
+  --ring: #737373;
+  --chart-1: #f2f2f2;
+  --chart-2: #b5b5b5;
+  --chart-3: #8c8c8c;
+  --chart-4: #5c5c5c;
+  --chart-5: #3a3a3a;
+  --sidebar: #121212;
+  --sidebar-foreground: #f2f2f2;
+  --sidebar-primary: #f2f2f2;
+  --sidebar-primary-foreground: #161616;
+  --sidebar-accent: #1b1b1b;
+  --sidebar-accent-foreground: #f2f2f2;
+  --sidebar-border: #232323;
+  --sidebar-ring: #737373;
+  --shell: #121212;
+  --panel: #161616;
+  --panel-2: #1b1b1b;
+  --widget-ring: #262626;
+}
+
+/* ---------------------------------------------------------------------------
  * Marketing site (app/(marketing)). Its layout renders a `.marketing` wrapper,
- * which switches the whole document to the landing palette so the app's own
- * theme above stays untouched.
+ * which keeps its own radius, type tracking and glass effect. Colours come from
+ * the shared palette at the top of this file.
  * ------------------------------------------------------------------------- */
 :root:has(.marketing) {
-  --background: #fff;
-  --foreground: #282a30;
-  --card: #f4f5f8;
-  --card-foreground: #282a30;
-  --popover: #fff;
-  --popover-foreground: #282a30;
-  --primary: #3884ff;
-  --primary-foreground: #fff;
-  --secondary: #f4f2f4;
-  --secondary-foreground: #3c4149;
-  --muted: #f4f4f5;
-  --muted-foreground: #6f6e77;
-  --accent: #eeedef;
-  --accent-foreground: #282a30;
-  --destructive: #eb5757;
-  --destructive-foreground: #fff;
-  --border: #e9e8ea;
-  --input: #e9e8ea;
-  --ring: #3884ff;
   --radius: .375rem;
   --tracking-normal: 0em;
   --shadow-sm: 0 1px 3px 0px #0000001a, 0 1px 2px -1px #0000001a;
   --glass-bg: #ffffffb3;
   --glass-border: #00000014;
   --glass-shadow: 0 16px 36px -10px #0000001a, 0 6px 16px -6px #0000000f, inset 0 1px 1px 0 #ffffffe6, inset 0 0 0 1px #fff6, inset 0 -1px 2px 0 #0000000a;
-  --color-1: oklch(66.2% 0.225 25.9);
-  --color-2: oklch(60.4% 0.26 302);
-  --color-3: oklch(69.6% 0.165 251);
-  --color-4: oklch(80.2% 0.134 225);
-  --color-5: oklch(90.7% 0.231 133);
 }
 
 :root.dark:has(.marketing) {
-  --background: #08090a;
-  --foreground: #f7f8f8;
-  --card: #0f1011;
-  --card-foreground: #f7f8f8;
-  --popover: #141516;
-  --popover-foreground: #f7f8f8;
-  --secondary: #1c1c1f;
-  --secondary-foreground: #d0d6e0;
-  --muted: #141516;
-  --muted-foreground: #8a8f98;
-  --accent: #232326;
-  --accent-foreground: #f7f8f8;
-  --border: #23252a;
-  --input: #23252a;
   --glass-bg: #0f101172;
   --glass-border: #ffffff14;
   --glass-shadow: 0 20px 50px -10px #00000080, 0 10px 20px -5px #0000004d, inset 0 1px 1px 0 #ffffff59, inset 0 0 0 1px #ffffff0f, inset 0 -1px 2px 0 #0006;
@@ -392,89 +606,6 @@
   ::view-transition-new(root) {
     animation: none;
   }
-}
-
-/* ---------------------------------------------------------------------------
- * Dashboard (app/(dashboard)). DashboardLayout renders `main.studio`, which
- * switches the document to the studio palette (portals included).
- * ------------------------------------------------------------------------- */
-/* Neutral studio palette: plain light and dark surfaces; blue lives only on buttons. */
-:root:has(main.studio) {
-  --background: #f5f5f7;
-  --foreground: #111113;
-  --card: #ffffff;
-  --card-foreground: #111113;
-  --popover: #ffffff;
-  --popover-foreground: #111113;
-  --primary: #0a6cff;
-  --primary-foreground: #ffffff;
-  --secondary: #f0f0f2;
-  --secondary-foreground: #111113;
-  --muted: #f0f0f2;
-  --muted-foreground: #6e6e73;
-  --accent: #ececee;
-  --accent-foreground: #111113;
-  --border: #e5e5e8;
-  --input: #dcdce0;
-  --ring: #0a6cff;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #111113;
-  --sidebar-primary: #0a6cff;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ececee;
-  --sidebar-accent-foreground: #111113;
-  --sidebar-border: #e5e5e8;
-  --sidebar-ring: #0a6cff;
-  --radius: 0.75rem;
-  --tracking-normal: -0.005em;
-
-  --shell: #ebebee;
-  --panel: #ffffff;
-  --panel-2: #f2f2f4;
-  --widget-shadow: 0 1px 2px 0 #0000000a;
-  --widget-ring: #0000000f;
-  --glass-bg: #ffffffe6;
-  --glass-shadow: 0 1px 2px 0 #0000000d, inset 0 0 0 1px #0000000f;
-  --glass-ring: #0000000f;
-  --recess: inset 0 1px 2px 0 #00000014, inset 0 0 0 1px #0000000a;
-}
-
-:root.dark:has(main.studio) {
-  --background: #0a0a0b;
-  --foreground: #f5f5f7;
-  --card: #161618;
-  --card-foreground: #f5f5f7;
-  --popover: #1c1c1f;
-  --popover-foreground: #f5f5f7;
-  --primary: #3d8bff;
-  --primary-foreground: #ffffff;
-  --secondary: #1c1c1f;
-  --secondary-foreground: #f5f5f7;
-  --muted: #1c1c1f;
-  --muted-foreground: #98989f;
-  --accent: #232326;
-  --accent-foreground: #f5f5f7;
-  --border: #26262a;
-  --input: #2c2c30;
-  --ring: #3d8bff;
-  --sidebar: #111113;
-  --sidebar-foreground: #f5f5f7;
-  --sidebar-primary: #3d8bff;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #232326;
-  --sidebar-accent-foreground: #f5f5f7;
-  --sidebar-border: #26262a;
-  --sidebar-ring: #3d8bff;
-
-  --shell: #111113;
-  --panel: #161618;
-  --panel-2: #1f1f22;
-  --widget-shadow: none;
-  --widget-ring: #ffffff12;
-  --glass-bg: #ffffff0f;
-  --glass-shadow: inset 0 0 0 1px #ffffff14;
-  --glass-ring: #ffffff14;
-  --recess: inset 0 1px 2px 0 #00000066, inset 0 0 0 1px #ffffff0a;
 }
 
 /* Apple-style widget surface: large continuous radius, hairline ring, soft lift. */

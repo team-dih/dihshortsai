@@ -15,7 +15,7 @@ import { useReel } from "./use-reel";
 import { ChoiceAudio } from "./choice-audio";
 import { ChoiceAppearance, ChoiceTiming } from "./choice-settings";
 
-const sections = [
+export const choiceSections = [
   { id: "script", label: "Script", items: [{ id: "rounds", label: "Rounds", icon: Columns2 }] },
   { id: "settings", label: "Settings", items: [
     { id: "appearance", label: "Appearance", icon: Palette },
@@ -33,12 +33,12 @@ export function ChoiceEditor({ project, update }: EditorProps) {
   const reel = useReel(project, null);
   const [active, setActive] = useState("rounds");
   const settings = project.choiceSettings ?? {};
-  const heading = sections.flatMap(section => section.items).find(item => item.id === active)?.label;
+  const heading = choiceSections.flatMap(section => section.items).find(item => item.id === active)?.label;
   function changeSettings(patch: Partial<ChoiceSettings>) {
     update(current => ({ ...current, choiceSettings: { ...current.choiceSettings, ...patch } }));
   }
   return <EditorLayout name={project.name} onRename={name => update(current => ({ ...current, name }))}
-    sections={sections} activeItem={active} onSelect={setActive} heading={heading ?? "Rounds"}
+    sections={choiceSections} activeItem={active} onSelect={setActive} heading={heading ?? "Rounds"}
     description={active === "timing" ? "Thinking time starts after the narrator finishes reading both choices." : undefined}
     sectionAction={active === "appearance" && <Button variant="outline" size="sm"
       onClick={() => changeSettings({ appearance: undefined })}>Reset to defaults</Button>}

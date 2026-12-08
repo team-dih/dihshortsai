@@ -1,4 +1,5 @@
 import { newProjectSpeechSettings } from "./speech-config";
+import { newCaptionsSettings } from "./captions";
 import type { ChoiceRound, VideoProject } from "@/types/fake_text";
 
 function newProject(): VideoProject {
@@ -32,6 +33,11 @@ export const templates = {
     name: "Would You Rather",
     description: "Give viewers two choices, then reveal the split.",
     createProject: (): VideoProject => ({ ...newProject(), name: "Untitled Would You Rather", rounds: [newRound()] }),
+  },
+  "auto-captions": {
+    name: "Auto Captions",
+    description: "Upload a video and add word-by-word captions.",
+    createProject: (): VideoProject => ({ ...newProject(), name: "Untitled Auto Captions", captions: newCaptionsSettings() }),
   },
 };
 

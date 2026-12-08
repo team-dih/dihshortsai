@@ -202,7 +202,7 @@ export const templates: Template[] = [
     slug: "auto-captions",
     name: "Auto Captions",
     category: "Tools",
-    status: "coming-soon",
+    status: "available",
     description: "Word-by-word captions for your own videos, transcribed locally.",
     preview: { kind: "captions", words: ["captions", "that", "keep", "up", "with", "you"] },
   },

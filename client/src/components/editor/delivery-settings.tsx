@@ -1,6 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { isElevenVoice } from "@/lib/elevenlabs";
@@ -28,10 +28,10 @@ export function DeliverySettings({ voiceId, settings, onChange }: {
       <SlidersHorizontal aria-hidden="true" /> Settings
     </PopoverTrigger>
     <PopoverContent align="start" className="max-h-(--available-height) max-w-[calc(100vw-2rem)] gap-4 overflow-y-auto p-4">
-      <PopoverHeader>
+      <div className="grid gap-1">
         <PopoverTitle>Voice settings</PopoverTitle>
         <PopoverDescription className="text-xs">Regenerate existing clips to hear changes.</PopoverDescription>
-      </PopoverHeader>
+      </div>
       {eleven ? <>
         {elevenControls.map(({ key, label, hint, min, max }) => {
           const format = (n: number) => key === "speed" ? n.toFixed(2) + "×" : Math.round(n * 100) + "%";

@@ -8,7 +8,7 @@ import { centeredBackgroundCrop, CropVideo, useBackgroundUrl } from "@/component
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readBackgroundThumbnail, saveBackgroundFile } from "@/lib/background-files";
@@ -52,7 +52,7 @@ function BackgroundLibraryCard({ clip, selected, previewing, onSelect, onPreview
   return (
     <div className="group relative min-w-0">
       <Button type="button" variant="outline" aria-pressed={selected}
-        className="h-auto w-full flex-col items-stretch gap-1 border-border p-1 aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary dark:aria-pressed:border-primary"
+        className="h-auto sm:h-auto w-full flex-col items-stretch gap-1 border-border p-1 aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary dark:aria-pressed:border-primary"
         onClick={onSelect}>
         <span className="relative grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-md bg-muted">
           <BackgroundThumbnail video={{ source: "library", ...clip }} />
@@ -112,11 +112,12 @@ function BackgroundCropDialog({ draft, onCancel, onSave }: {
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !saving) onCancel(); }}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto" showCloseButton={!saving}>
+      <DialogContent showCloseButton={!saving}>
         <DialogHeader>
           <DialogTitle>Crop background video</DialogTitle>
           <DialogDescription>Adjust the framing for the 9:16 video.</DialogDescription>
         </DialogHeader>
+        <DialogPanel className="grid gap-4">
         <div className="relative aspect-[9/16] w-[min(11rem,24dvh)] justify-self-center overflow-hidden rounded-lg bg-muted">
           {url && (
             <CropVideo
@@ -160,6 +161,7 @@ function BackgroundCropDialog({ draft, onCancel, onSave }: {
         </div>
         {url === null && <p role="alert" className="text-destructive">This uploaded video is unavailable.</p>}
         {error && <p role="alert" className="text-destructive">{error}</p>}
+        </DialogPanel>
         <DialogFooter>
           <Button type="button" variant="outline" disabled={saving} onClick={onCancel}>Cancel</Button>
           <Button type="button" disabled={!ready || saving} onClick={() => void confirm()}>
@@ -198,8 +200,8 @@ export function BackgroundPanel({ background, clips, libraryUnavailable, uploadI
   return (
     <div className="grid gap-3">
       {current && (
-        <Card size="sm" className="py-1.5">
-          <CardContent className="flex min-w-0 items-center gap-2 px-2">
+        <Card className="gap-3 py-3 text-sm py-1.5">
+          <CardContent className="px-3 py-0 flex min-w-0 items-center gap-2 px-2">
             <span className="relative grid h-10 w-8 shrink-0 place-items-center overflow-hidden rounded-md bg-muted">
               <BackgroundThumbnail key={current.source === "library" ? current.url : current.id} video={current} />
             </span>
@@ -260,7 +262,7 @@ export function BackgroundPanel({ background, clips, libraryUnavailable, uploadI
               onTogglePreview={() => { setError(""); setPreview(preview === clip.url ? "" : clip.url); }} />
           ))}
           <Button type="button" variant="outline" aria-label="Upload a video" onClick={() => uploadInput.current?.click()}
-            className="h-auto w-full flex-col items-stretch gap-1 border-dashed p-1">
+            className="h-auto sm:h-auto w-full flex-col items-stretch gap-1 border-dashed p-1">
             <span className="grid aspect-[3/4] w-full place-items-center rounded-md bg-muted/40 text-muted-foreground">
               <Upload aria-hidden="true" className="size-5" />
             </span>

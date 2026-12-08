@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const weightOptions = [{ value: 400, label: "Regular" }, { value: 700, label: "Bold" }, { value: 900, label: "Heavy" }];
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { buildChoiceTimeline, choiceFonts, defaultChoiceAppearance, type ChoiceSettings } from "@/lib/choice-reel";
@@ -47,16 +49,15 @@ export function ChoiceAppearance({ appearance, onChange }: {
     <SettingsCard title="Typography">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-2"><Label htmlFor="choice-font">Font</Label>
-          <NativeSelect className="w-full" id="choice-font" value={appearance.font}
-            onChange={e => onChange({ font: e.target.value as keyof typeof choiceFonts })}>
-            {Object.keys(choiceFonts).map(font => <NativeSelectOption key={font}>{font}</NativeSelectOption>)}
-          </NativeSelect></div>
+          <Select items={Object.keys(choiceFonts).map(font => ({ value: font, label: font }))} value={appearance.font} onValueChange={value => onChange({ font: value as keyof typeof choiceFonts })}>
+          <SelectTrigger id="choice-font" className="w-full"><SelectValue /></SelectTrigger>
+          <SelectPopup>{Object.keys(choiceFonts).map(font => ({ value: font, label: font })).map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectPopup>
+        </Select></div>
         <div className="grid gap-2"><Label htmlFor="choice-weight">Font weight</Label>
-          <NativeSelect className="w-full" id="choice-weight" value={appearance.weight}
-            onChange={e => onChange({ weight: Number(e.target.value) })}>
-            <NativeSelectOption value={400}>Regular</NativeSelectOption><NativeSelectOption value={700}>Bold</NativeSelectOption>
-            <NativeSelectOption value={900}>Heavy</NativeSelectOption>
-          </NativeSelect></div>
+          <Select items={weightOptions} value={appearance.weight} onValueChange={value => onChange({ weight: Number(value) })}>
+          <SelectTrigger id="choice-weight" className="w-full"><SelectValue /></SelectTrigger>
+          <SelectPopup>{weightOptions.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectPopup>
+        </Select></div>
       </div>
       <SettingSlider label="Font size" value={appearance.size} min={44} max={100} unit=" px" onChange={size => onChange({ size })} />
       <SettingSlider label="Font border width" value={appearance.textBorderWidth} min={0} max={24} unit=" px" onChange={textBorderWidth => onChange({ textBorderWidth })} />

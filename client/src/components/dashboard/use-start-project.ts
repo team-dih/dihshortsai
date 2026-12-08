@@ -1,0 +1,31 @@
+"use client";
+
+import { Captions, Columns2, MessagesSquare, type LucideIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+import { useProjectsReady, useProjectStore } from "@/lib/project-store";
+import { editorHref, templates, type TemplateId } from "@/lib/templates";
+
+export const templateIds = Object.keys(templates) as TemplateId[];
+export const templateIcons = { "fake-text": MessagesSquare, "would-you-rather": Columns2, "auto-captions": Captions } satisfies Record<TemplateId, LucideIcon>;
+
+/** Creates a project from a template and opens it in the editor. */
+export function useStartProject() {
+  const router = useRouter();
+  const ready = useProjectsReady();
+  const createProject = useProjectStore((state) => state.createProject);
+  const updateProject = useProjectStore((state) => state.updateProject);
+  const [starting, setStarting] = useState<TemplateId | null>(null);
+  return {
+    ready,
+    starting,
+    start(id: TemplateId, name?: string) {
+      if (!ready || starting) return;
+      setStarting(id);
+      const projectId = createProject(id);
+      if (name?.trim()) updateProject(projectId, (project) => ({ ...project, name: name.trim() }));
+      router.push(editorHref(projectId));
+    },
+  };
+}

@@ -1,11 +1,10 @@
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
-import { Toaster } from "@/components/ui/sonner";
+import { ToastProvider } from "@/components/ui/toast";
 
 export default function Layout({ children }: LayoutProps<"/">) {
   return (
-    <>
+    <ToastProvider>
       <DashboardLayout>{children}</DashboardLayout>
-      <Toaster />
-    </>
+    </ToastProvider>
   );
 }

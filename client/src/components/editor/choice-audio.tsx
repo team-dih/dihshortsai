@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { roundNarration, roundScript, type ChoiceSettings } from "@/lib/choice-reel";
 import { restoreElevenLabs, useElevenLabs } from "@/lib/elevenlabs";
@@ -71,15 +71,18 @@ export function ChoiceAudio({ project, update, onChange }: {
   }
 
   const ready = rounds.filter(round => roundNarration(round, settings)).length;
+  const musicOptions = [
+    { value: "default", label: "Template music" },
+    ...(settings.upload ? [{ value: "upload", label: settings.upload.name }] : []),
+    { value: "off", label: "No music" },
+  ];
   return <>
     <SettingsCard title="Background music">
       <div className="grid gap-2"><Label htmlFor="choice-music">Track</Label>
-        <NativeSelect className="w-full" id="choice-music" value={settings.music ?? "default"} disabled={uploading}
-          onChange={e => onChange({ music: e.target.value as ChoiceSettings["music"] })}>
-          <NativeSelectOption value="default">Template music</NativeSelectOption>
-          {settings.upload && <NativeSelectOption value="upload">{settings.upload.name}</NativeSelectOption>}
-          <NativeSelectOption value="off">No music</NativeSelectOption>
-        </NativeSelect></div>
+        <Select items={musicOptions} value={settings.music ?? "default"} disabled={uploading} onValueChange={value => onChange({ music: value as ChoiceSettings["music"] })}>
+          <SelectTrigger id="choice-music" className="w-full"><SelectValue /></SelectTrigger>
+          <SelectPopup>{musicOptions.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectPopup>
+        </Select></div>
       <div className="grid gap-2"><Label htmlFor="choice-music-upload">Upload music</Label>
         <Input id="choice-music-upload" type="file" accept="audio/*" disabled={uploading} onChange={event => {
           const file = event.target.files?.[0];

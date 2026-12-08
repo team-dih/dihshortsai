@@ -3,7 +3,7 @@ import path from "node:path";
 import { Suspense } from "react";
 
 import { EditorRoute, EditorLoading } from "@/components/editor/editor-route";
-import { Toaster } from "@/components/ui/sonner";
+import { ToastProvider } from "@/components/ui/toast";
 
 async function listBackgrounds() {
   const files = await readdir(path.join(process.cwd(), "public", "backgrounds"), { withFileTypes: true })
@@ -22,11 +22,10 @@ async function listBackgrounds() {
 
 export default function EditorPage() {
   return (
-    <>
+    <ToastProvider>
       <Suspense fallback={<EditorLoading />}>
         <EditorRoute backgroundList={listBackgrounds()} />
       </Suspense>
-      <Toaster />
-    </>
+    </ToastProvider>
   );
 }

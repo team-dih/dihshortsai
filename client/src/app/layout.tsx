@@ -22,7 +22,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={cn("h-full font-normal antialiased", geist.className, geist.variable)}
     >
-      <body className="min-h-full flex flex-col"><ThemeProvider>{children}</ThemeProvider></body>
+      {/* coss ui: `isolate` keeps page stacking contexts below portaled popups. */}
+      <body className="relative flex min-h-full flex-col">
+        <ThemeProvider><div className="relative isolate flex min-h-svh flex-1 flex-col">{children}</div></ThemeProvider>
+      </body>
     </html>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Columns2, FolderOpen, MessagesSquare } from "lucide-react";
+import { FolderOpen } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
@@ -12,7 +12,7 @@ import { editorHref, templates, type TemplateId } from "@/lib/templates";
 import { cn } from "@/lib/utils";
 import type { VideoProject } from "@/types/fake_text";
 
-import { useStartProject } from "./hero";
+import { templateIcons, useStartProject } from "@/components/dashboard/use-start-project";
 import { SectionHeader, springy, Widget } from "./widget";
 
 type Filter = "all" | TemplateId;
@@ -89,7 +89,10 @@ export function RecentProjects() {
 
 function FolderCard({ project, templateId }: { project: VideoProject; templateId: TemplateId }) {
   const name = project.name.trim() || "Untitled project";
-  const meta = templateId === "would-you-rather" ? `${project.rounds?.length ?? 0} rounds` : `${project.messages.length} messages`;
+  const meta = templateId === "would-you-rather" ? `${project.rounds?.length ?? 0} rounds`
+    : templateId === "auto-captions" ? (project.captions?.video ? `${project.captions.words.length} captioned words` : "No video yet")
+    : `${project.messages.length} messages`;
+  const TemplateIcon = templateIcons[templateId];
   const voiced = project.messages.some((m) => m.audio);
   return (
     <Link href={editorHref(project.id)} className="group block rounded-3xl p-2 text-center outline-none transition-colors hover:bg-foreground/[0.03] focus-visible:ring-3 focus-visible:ring-ring/50">
@@ -104,7 +107,7 @@ function FolderCard({ project, templateId }: { project: VideoProject; templateId
         </Paper>
         <span className="absolute bottom-3 left-3 z-20 flex">
           <Badge className="bg-[#0a6cff] text-white">
-            {templateId === "would-you-rather" ? <Columns2 className="size-3" aria-hidden="true" /> : <MessagesSquare className="size-3" aria-hidden="true" />}
+            <TemplateIcon className="size-3" aria-hidden="true" />
           </Badge>
           {voiced && <Badge className="-ml-1.5 bg-foreground text-background"><span className="text-[8px] font-bold">AI</span></Badge>}
         </span>
@@ -136,6 +139,14 @@ function Paper({ className, children }: { className?: string; children?: React.R
 }
 
 function PaperContent({ project, templateId }: { project: VideoProject; templateId: TemplateId }) {
+  if (templateId === "auto-captions") {
+    return (
+      <span className="flex h-full flex-col justify-end gap-1 rounded bg-[#1f2430] p-1">
+        <span className="mx-auto h-1.5 w-3/4 rounded-full bg-white" />
+        <span className="mx-auto h-1.5 w-1/2 rounded-full bg-[#ffd60a]" />
+      </span>
+    );
+  }
   if (templateId === "would-you-rather") {
     return (
       <span className="flex h-full flex-col gap-1">
