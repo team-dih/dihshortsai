@@ -1,6 +1,7 @@
 import type { SpeechSettings } from "../lib/speech-config";
 import type { ChoiceSettings, RoundNarration } from "../lib/choice-reel";
 import type { CaptionsSettings } from "../lib/captions";
+import type { RedditSettings } from "../lib/reddit-story";
 
 interface Participant {
     displayName: string,
@@ -60,6 +61,7 @@ export interface VideoProject {
     rounds?: ChoiceRound[];
     choiceSettings?: ChoiceSettings;
     captions?: CaptionsSettings;
+    reddit?: RedditSettings;
     id: string,
     name: string,
     participants: [Participant, Participant],

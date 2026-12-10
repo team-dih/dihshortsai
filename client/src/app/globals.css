@@ -43,18 +43,16 @@
   --color-4: oklch(80.2% 0.134 225);
   --color-5: oklch(90.7% 0.231 133);
 
-  --shell: oklch(0.97 0 0);
-  --panel: oklch(1 0 0);
-  --panel-2: oklch(0.97 0 0);
-  --widget-shadow: 0 1px 2px 0 #0000000a;
-  --widget-ring: oklch(0.922 0 0);
   --glass-bg: #ffffffe6;
   --glass-shadow: 0 1px 2px 0 #0000000d, inset 0 0 0 1px #0000000f;
   --glass-ring: #0000000f;
-  --recess: inset 0 1px 2px 0 #00000014, inset 0 0 0 1px #0000000a;
 
   --font-sans: "Inter", sans-serif;
   --font-serif: "Playfair Display", serif;
+  --font-heading: var(--font-geist-sans), sans-serif;
+  --brand: #0a84ff;
+  --bubble-out: #0a84ff;
+  --bubble-in: #e9e9eb;
   --font-mono: "JetBrains Mono", monospace;
   --radius: 0.75rem;
   --shadow-x: 0px;
@@ -115,15 +113,9 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 
-  --shell: oklch(0.145 0 0);
-  --panel: oklch(0.205 0 0);
-  --panel-2: oklch(0.269 0 0);
-  --widget-shadow: none;
-  --widget-ring: oklch(1 0 0 / 10%);
   --glass-bg: #ffffff0f;
   --glass-shadow: inset 0 0 0 1px #ffffff14;
   --glass-ring: #ffffff14;
-  --recess: inset 0 1px 2px 0 #00000066, inset 0 0 0 1px #ffffff0a;
 
   --font-sans: "Inter", sans-serif;
   --font-serif: "Playfair Display", serif;
@@ -188,6 +180,10 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
+  --font-heading: var(--font-heading);
+  --color-brand: var(--brand);
+  --color-bubble-out: var(--bubble-out);
+  --color-bubble-in: var(--bubble-in);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -297,6 +293,18 @@
     @apply bg-background text-foreground;
     letter-spacing: var(--tracking-normal);
   }
+}
+
+/* ---------------------------------------------------------------------------
+ * App shell sidebar (components/app-sidebar.tsx). It keeps its original design
+ * (Geist, radius, tracking, row styles); its colours come from the active scheme below.
+ * ------------------------------------------------------------------------- */
+[data-slot="sidebar"]:has(.studio-brand),
+[data-slot="menu-popup"].studio-glass-menu,
+[data-slot="menu-popup"].studio-account-menu {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.005em;
+  --radius: 0.75rem;
 }
 [data-slot="sidebar-container"]:has(.studio-brand) {
   height: 100dvh;
@@ -419,6 +427,14 @@
 [data-collapsible="icon"] .studio-brand { align-items: center; }
 [data-collapsible="icon"] [data-sidebar="group"] { align-items: center; }
 [data-collapsible="icon"] [data-sidebar="menu"] { width: auto; }
+/* Collapsed rows: square 38px buttons showing only the icon. shadcn forces size-8! + p-2!
+ * from Tailwind's utilities layer, and a layered !important beats any unlayered one, so
+ * the box is grown with min-width/min-height (which override width/height) instead. */
+[data-collapsible="icon"] [data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="menu-button"] {
+  min-width: 38px; min-height: 38px; gap: 0; justify-content: center;
+}
+[data-collapsible="icon"] [data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="menu-button"] > :not(:first-child) { display: none; }
+[data-collapsible="icon"] [data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="menu-button"] svg { flex-shrink: 0; }
 [data-collapsible="icon"] .studio-utilities { flex-direction: column; }
 [data-collapsible="icon"] .studio-utilities > [data-sidebar="trigger"] { margin-inline-end: 0; }
 [data-sidebar="sidebar"]:has(.studio-brand) [data-sidebar="content"] { overflow-y: auto; }
@@ -426,15 +442,94 @@
 [data-mobile="true"]:has(.studio-brand) .studio-utilities [data-sidebar="menu-button"] { width: 40px; }
 
 /* ---------------------------------------------------------------------------
- * App pages (dashboard + editor): monochrome grayscale. AppSidebar renders
- * `.app-shell`, which switches the document (portals included) to these grays.
- * Hue-free on purpose: primary actions are solid black / white, not blue.
+ * App colour schemes (dashboard + editor, sidebar included). AppSidebar renders
+ * `.app-shell`, which switches the document (portals included) to these tokens.
+ * Two schemes, picked in Settings > Appearance and stored as <html data-palette>
+ * (lib/palette.ts, applied before paint by lib/palette-script.ts):
+ *
+ * - Neutral (default): greys with a faint cool tint. --brand is the outgoing iMessage
+ *   blue, used only for state (focus, progress).
+ * - Grayscale: the original hue-free greys. --brand is ink, so nothing is coloured.
+ *
+ * Every surface, the sidebar's included, reads from the active scheme so the two
+ * never mix. Chat bubbles in previews are content, not chrome, and stay blue/gray.
  * ------------------------------------------------------------------------- */
-/* Light studio: three clear layers. Window chrome (sidebar) #f0f0f0, the content canvas
- * #fafafa, and crisp white cards that carry a visible ring and a soft shadow. Text and
- * borders are dark enough to read at a glance: secondary text is 6.6:1 on the canvas,
- * input borders 1.5:1 so fields read as fields. */
 :root:has(.app-shell) {
+  --background: #ffffff;
+  --foreground: #17171a;
+  --card: #ffffff;
+  --card-foreground: #17171a;
+  --popover: #ffffff;
+  --popover-foreground: #17171a;
+  --primary: #17171a;
+  --primary-foreground: #fafafa;
+  --secondary: #f1f1f3;
+  --secondary-foreground: #17171a;
+  --muted: #f5f5f6;
+  --muted-foreground: #62626b;
+  --accent: #f1f1f3;
+  --accent-foreground: #17171a;
+  --border: #e6e6e9;
+  --input: #d7d7dc;
+  --ring: #0071e3;
+  --chart-1: #17171a;
+  --chart-2: #4d4d55;
+  --chart-3: #85858d;
+  --chart-4: #b3b3b9;
+  --chart-5: #d9d9dd;
+  --sidebar: #f1f1f3;
+  --sidebar-foreground: #17171a;
+  --sidebar-primary: #17171a;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #e5e5e9;
+  --sidebar-accent-foreground: #17171a;
+  --sidebar-border: #dcdce1;
+  --sidebar-ring: #0071e3;
+  --brand: #0071e3;
+  --bubble-out: #0a84ff;
+  --bubble-in: #e9e9eb;
+
+  --radius: 0.5rem;
+  --radius-2xl: 0.75rem;
+  --tracking-normal: 0em;
+  --font-heading: var(--font-app), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root.dark:has(.app-shell) {
+  --background: #161618;
+  --foreground: #ededef;
+  --card: #1a1a1d;
+  --card-foreground: #ededef;
+  --popover: #1d1d20;
+  --popover-foreground: #ededef;
+  --primary: #ededef;
+  --primary-foreground: #161618;
+  --secondary: #232327;
+  --secondary-foreground: #ededef;
+  --muted: #1c1c1f;
+  --muted-foreground: #8d8d96;
+  --accent: #222226;
+  --accent-foreground: #ededef;
+  --border: #28282d;
+  --input: #303036;
+  --ring: #3b9bff;
+  --chart-1: #ededef;
+  --chart-2: #b5b5bb;
+  --chart-3: #8d8d96;
+  --chart-4: #5c5c63;
+  --chart-5: #3a3a40;
+  --sidebar: #111113;
+  --sidebar-foreground: #ededef;
+  --sidebar-primary: #ededef;
+  --sidebar-primary-foreground: #161618;
+  --sidebar-accent: #1b1b1e;
+  --sidebar-accent-foreground: #ededef;
+  --sidebar-border: #232327;
+  --sidebar-ring: #3b9bff;
+  --brand: #3b9bff;
+}
+
+:root[data-palette="grayscale"]:has(.app-shell) {
   --background: #fafafa;
   --foreground: #0d0d0d;
   --card: #ffffff;
@@ -465,17 +560,10 @@
   --sidebar-accent-foreground: #141414;
   --sidebar-border: #dadada;
   --sidebar-ring: #8a8a8a;
-  --shell: #f2f2f2;
-  --panel: #ffffff;
-  --panel-2: #f2f2f2;
-  --widget-ring: #e2e2e2;
-  --widget-shadow: 0 1px 2px 0 #0000000a, 0 4px 12px -4px #0000000d;
-  --glass-bg: #ffffffeb;
-  --glass-shadow: 0 1px 2px 0 #00000012, inset 0 0 0 1px #00000014;
-  --recess: inset 0 1px 2px 0 #00000012, inset 0 0 0 1px #0000000d;
+  --brand: #141414;
 }
 
-:root.dark:has(.app-shell) {
+:root.dark[data-palette="grayscale"]:has(.app-shell) {
   --background: #161616;
   --foreground: #f2f2f2;
   --card: #1b1b1b;
@@ -506,10 +594,11 @@
   --sidebar-accent-foreground: #f2f2f2;
   --sidebar-border: #232323;
   --sidebar-ring: #737373;
-  --shell: #121212;
-  --panel: #161616;
-  --panel-2: #1b1b1b;
-  --widget-ring: #262626;
+  --brand: #f2f2f2;
+}
+
+:root:has(.app-shell) body {
+  font-family: var(--font-app), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ---------------------------------------------------------------------------
@@ -619,49 +708,10 @@
   }
 }
 
-/* Apple-style widget surface: large continuous radius, hairline ring, soft lift. */
-@utility widget {
-  background-color: var(--card);
-  box-shadow: var(--widget-shadow), 0 0 0 1px var(--widget-ring);
-}
-
-/* Frosted glass: translucent fill, blur, lit top edge. */
+/* Frosted glass (marketing site only; the app does not use glass). */
 @utility glass {
   background: var(--glass-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--glass-shadow);
-}
-
-/* Pressed-in well (ref: neumorphic pill holding traffic lights / date picker). */
-@utility recess {
-  box-shadow: var(--recess);
-}
-
-/* Glossy candy capsule in the colour --c (ref: Send / Swap / Receive buttons). */
-@utility capsule {
-  --c: var(--primary);
-  color: #fff;
-  background:
-    radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--c), white 45%) 0%, transparent 55%),
-    linear-gradient(180deg, color-mix(in oklab, var(--c), white 12%), color-mix(in oklab, var(--c), black 22%));
-  box-shadow:
-    inset 0 1px 1px 0 #ffffffb3,
-    inset 0 -3px 6px 0 color-mix(in oklab, var(--c), black 35%),
-    inset 0 0 0 1px #ffffff26,
-    0 1px 2px 0 #0000001f;
-}
-
-/* Glossy pill highlight for solid buttons. */
-@utility gloss {
-  box-shadow: inset 0 1px 0 0 #ffffff8c, inset 0 -2px 4px 0 #00000014, 0 1px 2px 0 #0000001f;
-}
-
-/* Glowing text caret (ref: "Type your answer"). */
-@keyframes caret-glow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
-}
-@utility caret-glow {
-  animation: caret-glow 1.1s ease-in-out infinite;
 }

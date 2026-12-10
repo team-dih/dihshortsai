@@ -4,19 +4,35 @@ import { Copy, Ellipsis, ExternalLink, FolderOpen, Pencil, Trash2 } from "lucide
 import Link from "next/link";
 import { useRef, useState } from "react";
 
+import { NoMatchingProjects, ProjectFilterTabs, useProjectFilter } from "@/components/dashboard/project-filter";
+import { ProjectRow, ProjectRowsSkeleton, projectTitle } from "@/components/dashboard/project-row";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import {
   Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle,
 } from "@/components/ui/dialog";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import {
   Menu, MenuPopup, MenuItem, MenuSeparator, MenuTrigger,
 } from "@/components/ui/menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useProjectsReady, useProjectStore } from "@/lib/project-store";
-import { editorHref, templates } from "@/lib/templates";
+import { editorHref } from "@/lib/templates";
+
+/** Column labels, aligned with ProjectRow's columns and hidden where those columns are. */
+function ListHeader() {
+  return (
+    <div aria-hidden="true" className="hidden items-center gap-4 border-b bg-muted/60 px-5 py-2 text-xs font-medium text-muted-foreground sm:flex">
+      <span className="w-8" />
+      <span className="flex-1">Name</span>
+      <span className="hidden w-36 md:block">Template</span>
+      <span className="hidden w-32 lg:block">Contents</span>
+      <span className="w-24">Steps done</span>
+      <span className="w-8" />
+    </div>
+  );
+}
 
 export function ProjectList({ limit }: { limit?: number }) {
   const ready = useProjectsReady();
@@ -27,86 +43,72 @@ export function ProjectList({ limit }: { limit?: number }) {
   const [action, setAction] = useState<{ type: "rename" | "delete"; projectId: string } | null>(null);
   const [name, setName] = useState("");
   const renameInput = useRef<HTMLInputElement>(null);
+  const { filter, setFilter, tabs, matching } = useProjectFilter(projects);
   const selected = projects.find(({ project }) => project.id === action?.projectId)?.project;
 
   if (!ready) return (
-    <Card className="widget gap-0 rounded-[1.75rem] py-0" aria-busy="true" aria-label="Saved projects">
-      <ul className="divide-y divide-border">
-        {Array.from({ length: Math.min(limit ?? 3, 3) }, (_, row) => (
-          <li key={row} className="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg border bg-muted/35">
-              <FolderOpen className="size-4 text-muted-foreground" aria-hidden="true" />
-            </span>
-            <div className="grid min-w-0 flex-1 gap-1">
-              <Skeleton className="h-4 w-36 max-w-full" />
-              <Skeleton className="h-3.5 w-20 max-w-full" />
-            </div>
-            <Button variant="ghost" size="icon" disabled aria-label="Project actions"><Ellipsis aria-hidden="true" /></Button>
-          </li>
-        ))}
-      </ul>
+    <Card className="overflow-hidden" aria-busy="true" aria-label="Saved projects">
+      <ListHeader />
+      <ul className="divide-y"><ProjectRowsSkeleton rows={Math.min(limit ?? 3, 3)} /></ul>
     </Card>
   );
 
   if (!projects.length) {
     return (
-      <Card className="widget rounded-[1.75rem]">
-        <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-          <FolderOpen className="size-6 text-muted-foreground" aria-hidden="true" />
-          <div className="space-y-1">
-            <CardTitle>No projects yet</CardTitle>
-            <CardDescription>Choose a template to create your first project.</CardDescription>
-          </div>
-          <Link href="/templates" className={buttonVariants({ variant: "outline" })}>
-            Browse templates
-          </Link>
-        </CardContent>
+      <Card>
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon"><FolderOpen aria-hidden="true" /></EmptyMedia>
+            <EmptyTitle className="text-base font-semibold">No projects yet</EmptyTitle>
+            <EmptyDescription>Choose a template to create your first project.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Link href="/templates" className={buttonVariants()}>Browse templates</Link>
+          </EmptyContent>
+        </Empty>
       </Card>
     );
   }
 
   return (
-    <>
-      <Card className="widget gap-0 rounded-[1.75rem] py-0">
-        <ul className="divide-y divide-border">
-          {projects.slice(0, limit).map(({ project, templateId }) => {
-            const projectName = project.name.trim() || "Untitled project";
-            const href = editorHref(project.id);
+    <div className="space-y-3">
+      <ProjectFilterTabs filter={filter} setFilter={setFilter} tabs={tabs} />
+      <Card className="overflow-hidden">
+        {matching.length > 0 ? <ListHeader /> : <NoMatchingProjects filter={filter} />}
+        <ul className="divide-y">
+          {matching.slice(0, limit).map((record) => {
+            const { project } = record;
+            const title = projectTitle(project);
             return (
-              <li key={project.id} className="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg border bg-muted/35">
-                  <FolderOpen className="size-4 text-muted-foreground" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <Link href={href} className="block truncate rounded-sm font-medium hover:underline focus-visible:ring-2">
-                    {projectName}
-                  </Link>
-                  <p className="text-sm text-muted-foreground">{templates[templateId].name}</p>
-                </div>
-                <Menu>
-                  <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={`Actions for ${projectName}`} />}>
-                    <Ellipsis aria-hidden="true" />
-                  </MenuTrigger>
-                  <MenuPopup align="end">
-                    <MenuItem render={<Link href={href} />}>
-                      <ExternalLink aria-hidden="true" /> Open
-                    </MenuItem>
-                    <MenuItem onClick={() => {
-                      setName(project.name);
-                      setAction({ type: "rename", projectId: project.id });
-                    }}>
-                      <Pencil aria-hidden="true" /> Rename
-                    </MenuItem>
-                    <MenuItem onClick={() => duplicateProject(project.id)}>
-                      <Copy aria-hidden="true" /> Duplicate
-                    </MenuItem>
-                    <MenuSeparator />
-                    <MenuItem variant="destructive" onClick={() => setAction({ type: "delete", projectId: project.id })}>
-                      <Trash2 aria-hidden="true" /> Delete
-                    </MenuItem>
-                  </MenuPopup>
-                </Menu>
-              </li>
+              <ProjectRow
+                key={project.id}
+                record={record}
+                actions={
+                  <Menu>
+                    <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={`Actions for ${title}`} />}>
+                      <Ellipsis aria-hidden="true" />
+                    </MenuTrigger>
+                    <MenuPopup align="end">
+                      <MenuItem render={<Link href={editorHref(project.id)} />}>
+                        <ExternalLink aria-hidden="true" /> Open
+                      </MenuItem>
+                      <MenuItem onClick={() => {
+                        setName(project.name);
+                        setAction({ type: "rename", projectId: project.id });
+                      }}>
+                        <Pencil aria-hidden="true" /> Rename
+                      </MenuItem>
+                      <MenuItem onClick={() => duplicateProject(project.id)}>
+                        <Copy aria-hidden="true" /> Duplicate
+                      </MenuItem>
+                      <MenuSeparator />
+                      <MenuItem variant="destructive" onClick={() => setAction({ type: "delete", projectId: project.id })}>
+                        <Trash2 aria-hidden="true" /> Delete
+                      </MenuItem>
+                    </MenuPopup>
+                  </Menu>
+                }
+              />
             );
           })}
         </ul>
@@ -139,7 +141,7 @@ export function ProjectList({ limit }: { limit?: number }) {
           <DialogHeader>
             <DialogTitle>Delete project?</DialogTitle>
             <DialogDescription className="wrap-anywhere">
-              “{selected?.name.trim() || "Untitled project"}” will be permanently removed from this browser.
+              “{selected ? projectTitle(selected) : "Untitled project"}” will be permanently removed from this browser.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -153,6 +155,6 @@ export function ProjectList({ limit }: { limit?: number }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }

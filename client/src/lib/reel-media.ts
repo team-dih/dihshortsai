@@ -9,6 +9,8 @@ export type ReelMediaRequest = {
   audioIds: string[];
   musicId?: string;
   choiceReel?: boolean;
+  /** Shown when a voice clip is no longer saved; defaults to the Fake Text or Would You Rather wording. */
+  missingVoiceMessage?: string;
 };
 
 async function dimensions(src: string) {
@@ -29,7 +31,7 @@ async function dimensions(src: string) {
   }
 }
 
-export async function loadReelMedia({ background, audioIds, imageIds, musicId, choiceReel }: ReelMediaRequest) {
+export async function loadReelMedia({ background, audioIds, imageIds, musicId, choiceReel, missingVoiceMessage }: ReelMediaRequest) {
   const urls: string[] = [];
   function urlFor(blob: Blob) {
     const src = URL.createObjectURL(blob);
@@ -41,7 +43,7 @@ export async function loadReelMedia({ background, audioIds, imageIds, musicId, c
     const voices: Record<string, string> = {};
     const assets = await Promise.all(audioIds.map(readMessageAudio));
     for (const [index, asset] of assets.entries()) {
-      if (!asset) throw new Error(choiceReel ? "A narrator clip is missing. Generate narration again in Audio." : "A saved voice clip is missing. Generate it again in Conversation.");
+      if (!asset) throw new Error(missingVoiceMessage ?? (choiceReel ? "A narrator clip is missing. Generate narration again in Audio." : "A saved voice clip is missing. Generate it again in Conversation."));
       voices[audioIds[index]] = urlFor(asset.blob);
     }
     const images: Record<string, string> = {};

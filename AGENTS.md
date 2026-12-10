@@ -32,4 +32,4 @@ for YouTube Shorts, Instagram Reels, and TikTok.
 ## UI/UX and Components
 - Use coss ui (https://coss.com/ui) components wherever one exists: `npx shadcn@latest add @coss/<name>`.
 - Fall back to shadcn (or https://shadcnstudio.com/components) only when coss ui has no equivalent (e.g. Sidebar, Sortable).
-- DO NOT USE any other component library or custom made ui.
+- you can use other component libraries or custom made ui if required.

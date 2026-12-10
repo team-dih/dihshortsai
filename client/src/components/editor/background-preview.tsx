@@ -8,13 +8,6 @@ import type { BackgroundCrop, BackgroundVideo } from "@/types/fake_text";
 
 export const centeredBackgroundCrop: BackgroundCrop = { zoom: 1, horizontal: 50, vertical: 50 };
 
-export function showBackgroundThumbnail(event: React.SyntheticEvent<HTMLVideoElement>) {
-  const video = event.currentTarget;
-  if (video.paused && video.currentTime === 0 && Number.isFinite(video.duration) && video.duration > 0) {
-    video.currentTime = Math.min(0.1, video.duration / 2);
-  }
-}
-
 export function useBackgroundUrl(video: BackgroundVideo, file?: File) {
   const id = video.source === "upload" ? video.id : null;
   const [upload, setUpload] = useState<{ id: string; url: string | null }>();
@@ -56,7 +49,8 @@ export function BackgroundPreview({ video }: { video: BackgroundVideo & { crop: 
   const url = useBackgroundUrl(video);
   const [failedUrl, setFailedUrl] = useState("");
   if (video.source === "library") {
-    return <video key={video.url} src={video.url} muted playsInline controls preload="metadata" onLoadedMetadata={showBackgroundThumbnail} aria-label="Background preview" className="absolute inset-0 size-full bg-muted object-contain" />;
+    // Show the .webp still and fetch nothing until the user presses play.
+    return <video key={video.url} src={video.url} poster={`${video.url}.webp`} muted playsInline controls preload="none" aria-label="Background preview" className="absolute inset-0 size-full bg-muted object-contain" />;
   }
   if (url === null || (url && url === failedUrl)) {
     return <p role="status" className="px-3 text-sm text-muted-foreground">Background video unavailable</p>;

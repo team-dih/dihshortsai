@@ -129,8 +129,9 @@ export async function disconnectElevenLabs() {
   useElevenLabs.setState({ keySuffix: "", voices: [], subscription: undefined, refreshingSubscription: false, connected: false });
 }
 
-export async function synthesizeElevenVoice(text: string, voiceId: string, settings?: ElevenSettings) {
-  const response = await request("speech", { text, voiceId: voiceId.slice(7), settings }).catch(() => {
+/** With `timestamps`, the response is JSON: `{ audio: base64, alignment: { characters, starts, ends } }`. */
+export async function synthesizeElevenVoice(text: string, voiceId: string, settings?: ElevenSettings, timestamps = false) {
+  const response = await request("speech", { text, voiceId: voiceId.slice(7), settings, timestamps }).catch(() => {
     throw new Error("Could not reach the ElevenLabs integration. Try again.");
   });
   if (response.ok || response.status === 402) subscriptionCheckedAt = 0;

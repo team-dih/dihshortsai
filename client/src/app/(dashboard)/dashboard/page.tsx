@@ -1,18 +1,15 @@
-import { OverviewHero } from "@/components/dashboard/overview/hero";
-import { HowItWorks } from "@/components/dashboard/overview/how-it-works";
-import { ComingSoon, Playbook } from "@/components/dashboard/overview/playbook";
+import { ContinuePanel } from "@/components/dashboard/overview/continue-panel";
+import { OverviewHeader } from "@/components/dashboard/overview/overview-header";
 import { RecentProjects } from "@/components/dashboard/overview/recent-projects";
-import { StudioWidgets } from "@/components/dashboard/overview/studio-widgets";
+import { StartNew } from "@/components/dashboard/overview/start-new";
 
 export default function OverviewPage() {
   return (
-    <div className="flex flex-col gap-16 md:gap-20">
-      <OverviewHero />
-      <StudioWidgets />
-      <HowItWorks />
+    <div className="flex flex-col gap-12">
+      <OverviewHeader />
+      <ContinuePanel />
+      <StartNew />
       <RecentProjects />
-      <Playbook />
-      <ComingSoon />
     </div>
   );
 }

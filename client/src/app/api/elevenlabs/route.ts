@@ -141,10 +141,26 @@ export async function POST(request: NextRequest) {
       if (typeof text !== "string" || !text.trim() || Array.from(text).length > maxSpeechCharacters
         || typeof voiceId !== "string" || !/^[a-z0-9_-]{1,128}$/i.test(voiceId)) return error("Invalid speech request.", 400);
       if (body.settings !== undefined && !validElevenSettings(body.settings)) return error("Invalid ElevenLabs voice settings.", 400);
-      const response = await upstream("/v1/text-to-speech/" + voiceId, key, signal,
+      // With timestamps, ElevenLabs answers with JSON: the audio as base64 plus when each character is spoken.
+      const timed = body.timestamps === true;
+      const response = await upstream(`/v1/text-to-speech/${voiceId}${timed ? "/with-timestamps" : ""}`, key, signal,
         JSON.stringify({ text, model_id: "eleven_multilingual_v2", voice_settings: body.settings }));
       if (!response.ok) return await speechError(response);
-      return new Response(response.body, { headers: { ...headers, "Content-Type": "audio/mpeg" } });
+      if (!timed) return new Response(response.body, { headers: { ...headers, "Content-Type": "audio/mpeg" } });
+      const result = await response.json().catch(() => null);
+      const alignment = result?.alignment;
+      if (typeof result?.audio_base64 !== "string" || !Array.isArray(alignment?.characters)
+        || !Array.isArray(alignment.character_start_times_seconds) || !Array.isArray(alignment.character_end_times_seconds)) {
+        return error("ElevenLabs returned unreadable timing data. Try again.", 502);
+      }
+      return NextResponse.json({
+        audio: result.audio_base64,
+        alignment: {
+          characters: alignment.characters,
+          starts: alignment.character_start_times_seconds,
+          ends: alignment.character_end_times_seconds,
+        },
+      }, { headers });
     }
     return error("Invalid request.", 400);
   } catch {

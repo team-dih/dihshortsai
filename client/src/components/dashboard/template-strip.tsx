@@ -1,0 +1,31 @@
+"use client";
+
+import { TemplateThumb } from "@/components/dashboard/template-thumb";
+import { templateIds, useStartProject } from "@/components/dashboard/use-start-project";
+import { Card } from "@/components/ui/card";
+import { templates } from "@/lib/templates";
+
+/** One panel, one column per template: picking one creates a project and opens it in the editor. */
+export function TemplateStrip() {
+  const { start, starting, ready } = useStartProject();
+
+  return (
+    <Card className="grid gap-px overflow-hidden bg-border md:grid-cols-2 2xl:grid-cols-4">
+      {templateIds.map((id) => (
+        <button
+          key={id}
+          type="button"
+          disabled={!ready || Boolean(starting)}
+          onClick={() => start(id)}
+          className="flex items-center gap-5 bg-card p-4 text-left outline-none transition-colors duration-150 hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default sm:p-5"
+        >
+          <TemplateThumb templateId={id} className="w-20 text-lg lg:w-24" />
+          <span className="min-w-0 space-y-1">
+            <span className="block text-[15px] font-medium">{starting === id ? "Opening…" : templates[id].name}</span>
+            <span className="block text-[13px] leading-snug text-pretty text-muted-foreground">{templates[id].description}</span>
+          </span>
+        </button>
+      ))}
+    </Card>
+  );
+}

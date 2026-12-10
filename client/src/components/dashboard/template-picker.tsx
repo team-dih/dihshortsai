@@ -1,52 +1,36 @@
-"use client";
+import { SectionHeading } from "@/components/dashboard/page-heading";
+import { TemplateStrip } from "@/components/dashboard/template-strip";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { templates as catalog } from "@/lib/template-catalog";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-
-import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { useProjectsReady, useProjectStore } from "@/lib/project-store";
-import { editorHref, templates } from "@/lib/templates";
-
-import { templateIcons, templateIds as templateOptions } from "@/components/dashboard/use-start-project";
-
+/** Formats you can use now: each creates a project and opens it in the editor. */
 export function TemplatePicker() {
-  const router = useRouter();
-  const ready = useProjectsReady();
-  const createProject = useProjectStore((state) => state.createProject);
-  const [creating, setCreating] = useState(false);
-
   return (
-    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      {templateOptions.map((id) => {
-        const Icon = templateIcons[id];
-        return (
-          <Card key={id}>
-            <div className="mx-4 mt-4 grid aspect-video place-items-center rounded-lg border bg-muted/60">
-              <span className="grid size-16 place-items-center rounded-xl border bg-card shadow-xs">
-                <Icon className="size-7 text-foreground/80" strokeWidth={1.5} aria-hidden="true" />
-              </span>
-            </div>
-            <CardHeader className="flex-1 content-start">
-              <CardTitle className="text-lg">{templates[id].name}</CardTitle>
-              <CardDescription>{templates[id].description}</CardDescription>
-            </CardHeader>
-            <CardFooter>
-              <Button
-                size="lg"
-                className="w-full"
-                disabled={!ready || creating}
-                onClick={() => {
-                  setCreating(true);
-                  router.push(editorHref(createProject(id)));
-                }}
-              >
-                Use {templates[id].name}
-              </Button>
-            </CardFooter>
-          </Card>
-        );
-      })}
-    </div>
+    <section aria-labelledby="available" className="space-y-3">
+      <SectionHeading id="available" title="Available now" />
+      <TemplateStrip />
+    </section>
+  );
+}
+
+/** Formats announced on the site that cannot be used yet. */
+export function ComingSoon() {
+  const upcoming = catalog.filter((t) => t.status === "coming-soon");
+  return (
+    <section aria-labelledby="coming-soon" className="space-y-3">
+      <SectionHeading id="coming-soon" title="Coming soon" description={`${upcoming.length} more formats are in the works.`} />
+      <Card className="overflow-hidden">
+        <ul className="divide-y">
+          {upcoming.map((t) => (
+            <li key={t.slug} className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-baseline sm:gap-4">
+              <span className="text-sm font-medium sm:w-60 sm:shrink-0">{t.name}</span>
+              <span className="min-w-0 flex-1 text-[13px] text-pretty text-muted-foreground">{t.description}</span>
+              <Badge variant="outline" className="self-start sm:self-auto">{t.category}</Badge>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </section>
   );
 }

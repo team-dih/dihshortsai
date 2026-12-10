@@ -53,7 +53,7 @@ export function AccountCard({ account = demoAccount }: { account?: Account }) {
             {identity}
             <ChevronsUpDown className="ml-auto text-muted-foreground" aria-hidden="true" />
           </MenuTrigger>
-          <MenuPopup align="start" side={isMobile ? "bottom" : "right"} sideOffset={8} className="w-60">
+          <MenuPopup align="start" side={isMobile ? "bottom" : "right"} sideOffset={8} className="studio-account-menu w-60">
             <MenuGroup>
               <MenuGroupLabel className="flex items-center gap-2.5 px-1.5 py-1.5 font-normal text-foreground">{identity}</MenuGroupLabel>
             </MenuGroup>

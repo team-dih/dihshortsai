@@ -37,7 +37,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       activeItem={pathname}
       action={<CreateVideoMenu />}
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-[clamp(1.25rem,5.5%,4rem)] pt-8 pb-14 md:pt-14">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-[clamp(1.25rem,5%,3.5rem)] pt-8 pb-16 md:pt-12">
         {children}
       </div>
     </AppSidebar>

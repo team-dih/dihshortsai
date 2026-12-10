@@ -17,15 +17,17 @@ import type { BackgroundClip } from "@/types/fake_text";
 import type { SidebarSection } from "@/components/app-sidebar";
 import { CaptionsEditor, captionsSections } from "./captions-editor";
 import { ChoiceEditor, choiceSections } from "./choice-editor";
+import { RedditEditor, redditSections } from "./reddit-editor";
 
 const editors = {
-  "fake-text": FakeTextEditor, "would-you-rather": ChoiceEditor, "auto-captions": CaptionsEditor,
+  "fake-text": FakeTextEditor, "would-you-rather": ChoiceEditor, "auto-captions": CaptionsEditor, "reddit-stories": RedditEditor,
 } satisfies Record<TemplateId, typeof FakeTextEditor>;
 
 const loadingViews: Record<TemplateId, { sections: readonly SidebarSection[]; active: string; heading?: string; body: ReactNode }> = {
   "fake-text": { sections: editorSections, active: "conversation", heading: "Conversation", body: <MessagesSkeleton /> },
   "would-you-rather": { sections: choiceSections, active: "rounds", heading: "Rounds", body: <RoundSkeleton /> },
   "auto-captions": { sections: captionsSections, active: "", body: <PanelSkeleton /> },
+  "reddit-stories": { sections: redditSections, active: "post", heading: "Post", body: <PanelSkeleton /> },
 };
 
 /** Shown until saved projects load. The template is read from storage, so each one gets its own skeleton. */

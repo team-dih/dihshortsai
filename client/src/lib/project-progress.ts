@@ -1,4 +1,5 @@
 import type { TemplateId } from "@/lib/templates";
+import { narrationSegments } from "@/lib/reddit-story";
 import type { VideoProject } from "@/types/fake_text";
 
 export type ProgressStep = { id: string; label: string; done: boolean };
@@ -22,6 +23,18 @@ export function projectSteps(templateId: TemplateId, project: VideoProject): Pro
       { id: "video", label: "Upload a video", done: Boolean(project.captions?.video) },
       { id: "captions", label: "Generate captions", done: (project.captions?.words.length ?? 0) > 0 },
       { id: "name", label: "Name your video", done: !project.name.startsWith("Untitled") },
+    ];
+  }
+
+  if (templateId === "reddit-stories" && project.reddit) {
+    const { post, story, narration } = project.reddit;
+    const segments = narrationSegments(project.reddit);
+    return [
+      { id: "post", label: "Write the post title", done: Boolean(post.title.trim()) },
+      { id: "story", label: "Write the story", done: Boolean(story.trim()) },
+      { id: "voice", label: "Choose a narrator", done: Boolean(narration.voiceId) },
+      { id: "voiceover", label: "Generate narration", done: segments.length > 0 && segments.every(segment => narration.clips?.[segment.key]) },
+      { id: "background", label: "Pick a background", done: hasBackground },
     ];
   }
 

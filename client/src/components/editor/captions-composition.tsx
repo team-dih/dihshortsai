@@ -15,14 +15,18 @@ export type CaptionsReelProps = {
 /** How long the last words of a page stay up when nothing follows them. */
 const lingerMs = 700;
 
-export function CaptionsComposition({ video, pages, style }: CaptionsReelProps) {
+/** The caption page being spoken at the current frame, drawn over whatever is below it. */
+export function CaptionsLayer({ pages, style }: { pages: TikTokPage[]; style: CaptionStyle }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ms = (frame / fps) * 1000;
   const page = pages.findLast(item => item.startMs <= ms);
   const lastToken = page?.tokens.at(-1);
   const visible = page && lastToken && ms < Math.min(page.startMs + page.durationMs, lastToken.toMs + lingerMs);
+  return visible ? <Page page={page} style={style} ms={ms} frame={frame} fps={fps} /> : null;
+}
 
+export function CaptionsComposition({ video, pages, style }: CaptionsReelProps) {
   let layer: CSSProperties | undefined;
   if (video) {
     const scale = (video.fit === "cover" ? Math.max : Math.min)(1080 / video.width, 1920 / video.height);
@@ -34,7 +38,7 @@ export function CaptionsComposition({ video, pages, style }: CaptionsReelProps) 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       {video && <Video src={video.src} objectFit="fill" style={layer} />}
-      {visible && <Page page={page} style={style} ms={ms} frame={frame} fps={fps} />}
+      <CaptionsLayer pages={pages} style={style} />
     </AbsoluteFill>
   );
 }

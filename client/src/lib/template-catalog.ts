@@ -73,7 +73,7 @@ export const templates: Template[] = [
     slug: "reddit-stories",
     name: "Reddit Stories",
     category: "Stories",
-    status: "coming-soon",
+    status: "available",
     description: "Turn a text post into a narrated story with a post card intro over background gameplay.",
     preview: {
       kind: "story",

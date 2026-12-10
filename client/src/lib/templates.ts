@@ -1,5 +1,6 @@
 import { newProjectSpeechSettings } from "./speech-config";
 import { newCaptionsSettings } from "./captions";
+import { newRedditSettings } from "./reddit-story";
 import type { ChoiceRound, VideoProject } from "@/types/fake_text";
 
 function newProject(): VideoProject {
@@ -38,6 +39,14 @@ export const templates = {
     name: "Auto Captions",
     description: "Upload a video and add word-by-word captions.",
     createProject: (): VideoProject => ({ ...newProject(), name: "Untitled Auto Captions", captions: newCaptionsSettings() }),
+  },
+  "reddit-stories": {
+    name: "Reddit Story",
+    description: "A narrated Reddit post and story with captions over gameplay.",
+    createProject: (): VideoProject => ({
+      ...newProject(), name: "Untitled Reddit Story", reddit: newRedditSettings(),
+      background: { source: "library", name: "bg1.mp4", url: "/backgrounds/bg1.mp4", crop: { zoom: 1, horizontal: 50, vertical: 50 } },
+    }),
   },
 };
 

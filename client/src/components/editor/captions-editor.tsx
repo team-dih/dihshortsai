@@ -298,8 +298,17 @@ const modes: { value: CaptionMode; label: string }[] = [
 const weights = [{ value: 400, label: "Regular" }, { value: 700, label: "Bold" }, { value: 900, label: "Heavy" }];
 const colorFields = [["textColor", "Text"], ["accentColor", "Highlight"], ["outlineColor", "Outline"]] as const;
 
+type StyleSettings = Pick<CaptionsSettings, "preset" | "style">;
+
 function StylePanel({ settings, onChange }: PanelProps) {
-  const style = resolveCaptionStyle(settings);
+  return <CaptionStylePanel settings={settings} onChange={onChange} />;
+}
+
+/** Caption presets and fine-tuning. `base` is the template's own default applied over every preset. */
+export function CaptionStylePanel({ settings, base, onChange }: {
+  settings: StyleSettings; base?: Partial<CaptionStyle>; onChange: (patch: Partial<StyleSettings>) => void;
+}) {
+  const style = resolveCaptionStyle(settings, base);
   const set = (patch: Partial<CaptionStyle>) => onChange({ style: { ...settings.style, ...patch } });
   const fonts = Object.keys(captionFonts).map(font => ({ value: font, label: font }));
   return <>
@@ -309,7 +318,7 @@ function StylePanel({ settings, onChange }: PanelProps) {
         return <button key={id} type="button" role="radio" aria-checked={selected}
           onClick={() => onChange({ preset: id, style: undefined })}
           className="grid gap-2 rounded-xl border border-border bg-card p-2 text-left outline-none transition-colors hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:border-foreground aria-checked:ring-1 aria-checked:ring-foreground">
-          <PresetSwatch style={captionPresets[id].style} />
+          <PresetSwatch style={{ ...captionPresets[id].style, ...base }} />
           <span className="grid gap-0.5 px-1 pb-1">
             <span className="text-sm font-medium">{captionPresets[id].name}{selected && settings.style ? " (edited)" : ""}</span>
             <span className="text-xs leading-4 text-muted-foreground">{captionPresets[id].description}</span>
@@ -366,7 +375,7 @@ function StylePanel({ settings, onChange }: PanelProps) {
   </>;
 }
 
-function ToggleRow({ id, label, checked, onChange }: { id: string; label: string; checked: boolean; onChange: (checked: boolean) => void }) {
+export function ToggleRow({ id, label, checked, onChange }: { id: string; label: string; checked: boolean; onChange: (checked: boolean) => void }) {
   return <div className="flex items-center justify-between gap-3">
     <Label htmlFor={id}>{label}</Label>
     <Switch id={id} checked={checked} onCheckedChange={onChange} />

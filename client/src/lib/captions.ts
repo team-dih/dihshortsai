@@ -116,8 +116,9 @@ export function newCaptionsSettings(): CaptionsSettings {
   return { words: [], preset: "bold-pop", fit: "cover" };
 }
 
-export function resolveCaptionStyle({ preset, style }: Pick<CaptionsSettings, "preset" | "style">): CaptionStyle {
-  return { ...captionPresets[preset].style, ...style };
+/** `base` is a template's own default on top of every preset, e.g. a different position. */
+export function resolveCaptionStyle({ preset, style }: Pick<CaptionsSettings, "preset" | "style">, base?: Partial<CaptionStyle>): CaptionStyle {
+  return { ...captionPresets[preset].style, ...base, ...style };
 }
 
 export function captionPages(words: Caption[], style: CaptionStyle) {
