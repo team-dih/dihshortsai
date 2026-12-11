@@ -26,11 +26,11 @@ export function projectSteps(templateId: TemplateId, project: VideoProject): Pro
     ];
   }
 
-  if (templateId === "reddit-stories" && project.reddit) {
+  if ((templateId === "reddit-stories" || templateId === "story") && project.reddit) {
     const { post, story, narration } = project.reddit;
     const segments = narrationSegments(project.reddit);
     return [
-      { id: "post", label: "Write the post title", done: Boolean(post.title.trim()) },
+      ...(templateId === "reddit-stories" ? [{ id: "post", label: "Write the post title", done: Boolean(post.title.trim()) }] : []),
       { id: "story", label: "Write the story", done: Boolean(story.trim()) },
       { id: "voice", label: "Choose a narrator", done: Boolean(narration.voiceId) },
       { id: "voiceover", label: "Generate narration", done: segments.length > 0 && segments.every(segment => narration.clips?.[segment.key]) },

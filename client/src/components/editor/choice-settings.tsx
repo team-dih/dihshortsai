@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const weightOptions = [{ value: 400, label: "Regular" }, { value: 700, label: "Bold" }, { value: 900, label: "Heavy" }];
 import { Slider } from "@/components/ui/slider";
+import { ColorInput } from "./color-picker";
 import { Switch } from "@/components/ui/switch";
 import { buildChoiceTimeline, choiceFonts, defaultChoiceAppearance, type ChoiceSettings } from "@/lib/choice-reel";
 import { reelFps } from "@/lib/reel-timeline";
@@ -42,8 +42,7 @@ export function ChoiceAppearance({ appearance, onChange }: {
       <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">{colors.map(([key, label]) =>
         <div key={key} className="flex items-center justify-between gap-2">
           <Label htmlFor={key}>{label}</Label>
-          <Input id={key} type="color" className="h-9 w-12 cursor-pointer p-1" value={appearance[key]}
-            onChange={event => onChange({ [key]: event.target.value })} />
+          <ColorInput id={key} value={appearance[key]} onChange={event => onChange({ [key]: event.target.value })} />
         </div>)}</div>
     </SettingsCard>
     <SettingsCard title="Typography">

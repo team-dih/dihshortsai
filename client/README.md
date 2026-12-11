@@ -22,6 +22,20 @@ In Vercel, set both in the project's Environment Variables. `/api/speech` sets `
 
 The editor stores each generated audio clip in IndexedDB. A message's optional `audio` field contains its stable `assetId` and `durationSeconds`; `readMessageAudio(assetId)` returns the local blob without requesting synthesis.
 
+## Social posting
+
+When a render finishes, the editor opens a dialog where the video can be downloaded or posted to YouTube (as a Short), TikTok and Instagram (as a Reel) in one step. Accounts are connected under **Connections** in the dashboard. A platform whose credentials are missing shows as "Not set up"; everything else keeps working.
+
+How it works: the browser uploads the MP4 to Vercel Blob with a short-lived token (`/api/social/upload`), each platform gets it from there (Instagram fetches the URL; YouTube and TikTok receive it from `/api/social/[platform]/publish`), and the file is deleted when every platform has it. OAuth tokens are kept in encrypted httpOnly cookies scoped to `/api/social`, like the ElevenLabs key; the browser never sees them.
+
+Setup (all variables are listed in `.env.example`):
+
+1. **Storage**: create a public Vercel Blob store connected to the project, which adds `BLOB_READ_WRITE_TOKEN`. Set `SOCIAL_SESSION_SECRET` (`openssl rand -hex 32`).
+2. **Redirect URIs**: register `https://<your-domain>/api/social/<platform>/callback` (`youtube`, `tiktok`, `instagram`) with each platform. Instagram and TikTok require HTTPS, so for local testing use a tunnel and set `APP_URL` to its origin.
+3. **YouTube**: in Google Cloud, enable YouTube Data API v3, configure the OAuth consent screen with the `youtube.upload` and `youtube.readonly` scopes, and create a Web OAuth client. While the consent screen is in Testing, only listed test users can connect. Uploads use the default quota of 100 per day per project.
+4. **Instagram**: create a Business-type Meta app, add **Instagram API with Instagram Login**, and request `instagram_business_basic` and `instagram_business_content_publish`. People connect professional (business or creator) accounts; without App Review only accounts with a role on the app can connect. Instagram allows 50 API posts per account per 24 hours.
+5. **TikTok**: create an app with Login Kit and the Content Posting API (Direct Post), scopes `user.info.basic` and `video.publish`. Until TikTok audits the app, posts can only be private ("Only me") and a limited number of accounts can post. The post dialog follows TikTok's required posting UX: no default audience, interactions off until chosen, commercial-content disclosure, and the consent notice.
+
 ## Tests
 
 Run `bun run build`, then `bun run playwright test` with Playwright Chromium installed, or set `PLAYWRIGHT_CHANNEL=msedge` to use an installed Edge browser. `tests/speech-route.spec.ts` calls the speech route handler directly with a mocked Speechify API.

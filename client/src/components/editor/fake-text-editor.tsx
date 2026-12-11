@@ -1,11 +1,12 @@
 ﻿"use client";
 
-import { AudioLines, Timer, ImagePlus, Image as ImageIcon, MessageSquare, MessagesSquare, Palette, Pencil, Plus, RotateCcw, Upload, UsersRound } from "lucide-react";
+import { editorSections } from "./editor-sections";
+
+import { AudioLines, ImagePlus, MessageSquare, Pencil, Plus, RotateCcw, Upload } from "lucide-react";
 import NextImage from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { showSpeechifyNotice } from "./speechify-notice";
 
-import type { SidebarSection } from "@/components/app-sidebar";
 import { AvatarCropDialog } from "@/components/editor/avatar-crop-dialog";
 import { BackgroundPanel } from "@/components/editor/background-panel";
 import { centeredBackgroundCrop } from "@/components/editor/background-preview";
@@ -31,31 +32,6 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Sortable, SortableItem } from "@/components/ui/sortable";
 import type { BackgroundClip, VideoProject } from "@/types/fake_text";
-
-export const editorSections = [
-  {
-    id: "script",
-    label: "Script",
-    items: [
-      { id: "participants", label: "Participants", icon: UsersRound },
-      { id: "conversation", label: "Conversation", icon: MessagesSquare },
-    ],
-  },
-  {
-    id: "visuals",
-    label: "Visuals",
-    items: [
-      { id: "background", label: "Background", icon: ImageIcon },
-      { id: "appearance", label: "Appearance", icon: Palette },
-      { id: "timing", label: "Timing", icon: Timer },
-    ],
-  },
-  {
-    id: "sound",
-    label: "Sound",
-    items: [{ id: "audio", label: "Audio", icon: AudioLines }],
-  },
-] as const satisfies readonly SidebarSection[];
 
 const sidebarItems = editorSections.flatMap((section) => [...section.items]);
 type EditorSection = (typeof sidebarItems)[number]["id"];
@@ -168,7 +144,8 @@ function ParticipantsPanel({ project, update }: EditorProps) {
                 <VoiceSelector value={participant.voiceId} onChange={voiceId => updateParticipant(index, { voiceId })}
                   settings={participant.voiceId && (!elevenConnected || isElevenVoice(participant.voiceId)) ? <DeliverySettings voiceId={participant.voiceId}
                     settings={participant.speech ?? project.audio.speech ?? defaultSpeechSettings}
-                    onChange={speech => updateParticipant(index, { speech })} /> : undefined} />
+                    onChange={speech => updateParticipant(index, { speech })}
+                    effect={participant.effects} onEffectChange={effects => updateParticipant(index, { effects })} /> : undefined} />
               </CardContent>
             </Card>
           );

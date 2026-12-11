@@ -7,6 +7,7 @@ const posters: Record<TemplateId, string> = {
   "would-you-rather": "/demos/wyr.webp",
   "auto-captions": "/backgrounds/bg1.mp4.webp",
   "reddit-stories": "/backgrounds/bg2.mp4.webp",
+  story: "/backgrounds/bg3.mp4.webp",
 };
 
 /** A 9:16 still of what the template produces. */
@@ -17,6 +18,11 @@ export function TemplateThumb({ templateId, className }: { templateId: TemplateI
       {templateId === "auto-captions" && (
         <span aria-hidden="true" className="absolute inset-x-0 top-[58%] text-center text-[0.7em] leading-none font-extrabold tracking-tight text-white uppercase [text-shadow:0_1px_3px_#000]">
           nobody <span className="text-[#ffd60a]">skips</span>
+        </span>
+      )}
+      {templateId === "story" && (
+        <span aria-hidden="true" className="absolute inset-x-0 top-[48%] text-center text-[0.7em] leading-none font-extrabold tracking-tight text-white uppercase [text-shadow:0_1px_3px_#000]">
+          and then <span className="text-[#ffd60a]">she</span>
         </span>
       )}
       {templateId === "reddit-stories" && (

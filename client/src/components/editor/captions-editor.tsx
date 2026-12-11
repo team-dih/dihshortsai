@@ -1,7 +1,9 @@
 "use client";
 
+import { captionsSections } from "./editor-sections";
+
 import type { WhisperWebLanguage } from "@remotion/whisper-web";
-import { Captions, Download, FileUp, Film, Palette, Plus, RefreshCw, Sparkles, Trash2, Upload } from "lucide-react";
+import { Captions, Download, FileUp, Plus, RefreshCw, Sparkles, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -14,7 +16,7 @@ import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/c
 import { Switch } from "@/components/ui/switch";
 import { readBackgroundFile, saveBackgroundFile } from "@/lib/background-files";
 import {
-  captionFonts, captionLines, captionPresets, editLine, formatTimestamp, insertLine, removeLine, resolveCaptionStyle,
+  captionAnimations, captionFonts, captionLines, captionPresets, editLine, formatTimestamp, insertLine, removeLine, resolveCaptionStyle,
   wordsFromSrt, wordsToSrt, newCaptionsSettings,
   type CaptionLine, type CaptionMode, type CaptionPresetId, type CaptionsSettings, type CaptionStyle,
 } from "@/lib/captions";
@@ -26,15 +28,8 @@ import {
 import type { VideoProject } from "@/types/fake_text";
 import { EditorLayout } from "./editor-layout";
 import { SettingsCard, SettingSlider } from "./choice-settings";
+import { ColorInput } from "./color-picker";
 import { useCaptionsReel } from "./use-captions-reel";
-
-export const captionsSections = [
-  { id: "source", label: "Source", items: [{ id: "video", label: "Video", icon: Film }] },
-  { id: "captions", label: "Captions", items: [
-    { id: "transcript", label: "Transcript", icon: Captions },
-    { id: "style", label: "Style", icon: Palette },
-  ] },
-];
 
 const descriptions: Record<string, string> = {
   video: "Upload the video to caption. Vertical 9:16 clips fill the frame best.",
@@ -329,7 +324,7 @@ export function CaptionStylePanel({ settings, base, onChange }: {
 
     <SettingsCard title="Text">
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="grid gap-2"><Label htmlFor="caption-mode">Animation</Label>
+        <div className="grid gap-2"><Label htmlFor="caption-mode">Highlight style</Label>
           <Select items={modes} value={style.mode} onValueChange={value => set({ mode: value as CaptionMode })}>
             <SelectTrigger id="caption-mode" className="w-full"><SelectValue /></SelectTrigger>
             <SelectPopup>{modes.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectPopup>
@@ -350,21 +345,34 @@ export function CaptionStylePanel({ settings, base, onChange }: {
       {style.mode !== "word" && <SettingSlider label="Caption length" value={style.pageMs / 1000} min={0.4} max={3} step={0.1} unit=" s"
         onChange={seconds => set({ pageMs: Math.round(seconds * 1000) })} />}
       <ToggleRow id="caption-uppercase" label="All caps" checked={style.uppercase} onChange={uppercase => set({ uppercase })} />
-      <ToggleRow id="caption-animate" label="Pop in" checked={style.animate} onChange={animate => set({ animate })} />
       <ToggleRow id="caption-glow" label="Glow on spoken word" checked={style.glow} onChange={glow => set({ glow })} />
+    </SettingsCard>
+
+    <SettingsCard title="Animation">
+      <div className="grid gap-2">
+        <span id="caption-animation-label" className="text-sm font-medium">Entrance</span>
+        <SegmentedControl role="radiogroup" aria-labelledby="caption-animation-label" className="flex-wrap">
+          {captionAnimations.map(item => <SegmentedControlItem key={item.value} role="radio" aria-checked={style.animation === item.value}
+            data-checked={style.animation === item.value ? "" : undefined} onClick={() => set({ animation: item.value })}>{item.label}</SegmentedControlItem>)}
+        </SegmentedControl>
+      </div>
+      {style.mode !== "word" && <>
+        <ToggleRow id="caption-reveal" label="Show words one by one as they’re spoken" checked={style.reveal} onChange={reveal => set({ reveal })} />
+        <p className="-mt-3 text-xs leading-5 text-muted-foreground">
+          {style.reveal ? "Each word gets the entrance as it appears." : "The whole caption appears at once with the entrance."}
+        </p>
+      </>}
     </SettingsCard>
 
     <SettingsCard title="Colors">
       <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
         {colorFields.map(([key, label]) => <div key={key} className="flex items-center justify-between gap-2">
           <Label htmlFor={`caption-${key}`}>{label}</Label>
-          <Input id={`caption-${key}`} type="color" className="h-9 w-12 cursor-pointer p-1" value={style[key].slice(0, 7)}
-            onChange={event => set({ [key]: event.target.value })} />
+          <ColorInput id={`caption-${key}`} value={style[key].slice(0, 7)} onChange={event => set({ [key]: event.target.value })} />
         </div>)}
         {style.mode === "box" && <div className="flex items-center justify-between gap-2">
           <Label htmlFor="caption-boxColor">Box</Label>
-          <Input id="caption-boxColor" type="color" className="h-9 w-12 cursor-pointer p-1" value={style.boxColor.slice(0, 7)}
-            onChange={event => set({ boxColor: event.target.value + "b3" })} />
+          <ColorInput id="caption-boxColor" value={style.boxColor.slice(0, 7)} onChange={event => set({ boxColor: event.target.value + "b3" })} />
         </div>}
       </div>
     </SettingsCard>

@@ -3,11 +3,11 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { MessageAction } from "./message-action";
 import { MessageAudioControl } from "./message-audio-control";
+import { SettingsPopover, SettingsPopoverTrigger } from "./settings-popover";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@/components/ui/menu";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import { SortableItemHandle } from "@/components/ui/sortable";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,12 +24,12 @@ function senderName(sender: Participant) {
 
 function SenderIdentity({ sender }: { sender: Participant }) {
   const name = senderName(sender);
-  return <>
-    <span aria-hidden="true" className="relative grid size-5 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-[10px] font-semibold text-foreground">
+  return <span className="flex min-w-0 items-center gap-2">
+    <span aria-hidden="true" className="relative grid size-5 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-[10px] font-semibold text-foreground ring-1 ring-border">
       {sender.avater ? <Image src={sender.avater} alt="" fill sizes="20px" unoptimized className="object-cover" /> : name[0]?.toLocaleUpperCase()}
     </span>
-    <span className="truncate">{name}</span>
-  </>;
+    <span className="min-w-0 truncate">{name}</span>
+  </span>;
 }
 
 export function MessageComposer({ message, index, participants, settings, batchBusy, defaultTrimMs, onEdit, onSaveAudio, onRemove }: {
@@ -92,23 +92,24 @@ export function MessageComposer({ message, index, participants, settings, batchB
           </SortableItemHandle>
           <span className="text-xs tabular-nums text-muted-foreground">#{number}</span>
           <Menu>
-            <MenuTrigger render={<Button variant="ghost" size="sm" className="min-w-0 shrink px-1.5" aria-label={`Sender for message ${number}: ${senderName(sender)}`} />}>
+            <MenuTrigger render={<Button variant="ghost" size="sm" className="min-w-0 max-w-56 shrink gap-1.5 px-1.5" aria-label={`Sender for message ${number}: ${senderName(sender)}`} />}>
               <SenderIdentity sender={sender} />
-              <ChevronDown aria-hidden="true" className="text-muted-foreground" />
+              <ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
             </MenuTrigger>
-            <MenuPopup align="start" className="w-48">
+            <MenuPopup align="start" className="w-56">
               <MenuRadioGroup value={sender.role} onValueChange={senderId => onEdit({ senderId })}>
-                {participants.map(person => <MenuRadioItem closeOnClick key={person.role} value={person.role}><SenderIdentity sender={person} /></MenuRadioItem>)}
+                {participants.map(person => <MenuRadioItem closeOnClick key={person.role} value={person.role} className="min-h-9 sm:min-h-8">
+                  <SenderIdentity sender={person} />
+                </MenuRadioItem>)}
               </MenuRadioGroup>
             </MenuPopup>
           </Menu>
           <div className="ml-auto flex shrink-0">
-            <Popover>
-              <PopoverTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Message ${number} settings`} />}>
+            <SettingsPopover align="end" title="Message settings"
+              trigger={<SettingsPopoverTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Message ${number} settings`} />}>
                 <Settings2 aria-hidden="true" />
-              </PopoverTrigger>
-              <PopoverContent align="end" className="max-w-[calc(100vw-2rem)] gap-3 p-3">
-                <PopoverTitle>Message settings</PopoverTitle>
+              </SettingsPopoverTrigger>}>
+              <div className="flex flex-col gap-2">
                 <div className="flex justify-between gap-2 text-sm">
                   <span>Voice end trim</span>
                   <span className="tabular-nums text-muted-foreground">{trimMs} ms</span>
@@ -117,11 +118,11 @@ export function MessageComposer({ message, index, participants, settings, batchB
                   value={[trimMs]}
                   getAriaLabel={() => "Voice end trim"} getAriaValueText={(_, value) => `${value} milliseconds`}
                   onValueChange={value => onEdit({ trimVoiceEndMs: Array.isArray(value) ? value[0] : value })} />
-                <Button variant="ghost" size="sm" className="self-start"
-                  disabled={message.trimVoiceEndMs === undefined}
-                  onClick={() => onEdit({ trimVoiceEndMs: undefined })}>Use project default</Button>
-              </PopoverContent>
-            </Popover>
+              </div>
+              <Button variant="outline" size="sm" className="self-start"
+                disabled={message.trimVoiceEndMs === undefined}
+                onClick={() => onEdit({ trimVoiceEndMs: undefined })}>Use project default</Button>
+            </SettingsPopover>
             <MessageAction label={`Remove message ${number}`} onClick={onRemove}><Trash2 aria-hidden="true" /></MessageAction>
           </div>
         </div>
@@ -154,7 +155,7 @@ export function MessageComposer({ message, index, participants, settings, batchB
             <Zap aria-hidden="true" />
           </MessageAction>
           {!message.image && <MessageAudioControl key={JSON.stringify([message.text, message.senderId, sender.voiceId, settings])}
-            settings={settings} text={message.text} voiceId={sender.voiceId} audio={message.audio} outdated={message.audioOutdated} batchBusy={batchBusy} onSave={onSaveAudio} />}
+            settings={settings} effect={sender.effects} text={message.text} voiceId={sender.voiceId} audio={message.audio} outdated={message.audioOutdated} batchBusy={batchBusy} onSave={onSaveAudio} />}
         </div>
         {uploadError && <p role="alert" className="px-3 pb-2 text-xs text-destructive">{uploadError}</p>}
       </CardContent>

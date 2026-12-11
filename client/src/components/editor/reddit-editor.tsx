@@ -1,9 +1,10 @@
 "use client";
 
-import { AudioLines, BookOpenText, Captions, FileText, Image as ImageIcon, PanelTop, RotateCcw, Upload } from "lucide-react";
+import { redditSections, storySections, type Section } from "./editor-sections";
+
+import { Captions, RotateCcw, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import type { SidebarSection } from "@/components/app-sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { restoreElevenLabs } from "@/lib/elevenlabs";
 import { estimateSpeechMs } from "@/lib/narration";
-import { defaultCardStyle, newRedditSettings, redditCaptionBase, usernameInitial, type CaptionStart, type RedditCardStyle, type RedditPost, type RedditSettings } from "@/lib/reddit-story";
+import { defaultCardStyle, hasPostCard, newRedditSettings, redditCaptionBase, usernameInitial, type CaptionStart, type RedditCardStyle, type RedditPost, type RedditSettings } from "@/lib/reddit-story";
 import { formatTimestamp } from "@/lib/captions";
 import { reelFps } from "@/lib/reel-timeline";
 import type { BackgroundClip, VideoProject } from "@/types/fake_text";
@@ -24,21 +25,6 @@ import { SettingSlider, SettingsCard } from "./choice-settings";
 import { EditorLayout } from "./editor-layout";
 import { RedditNarration } from "./reddit-narration";
 import { useRedditReel } from "./use-reddit-reel";
-
-export const redditSections = [
-  { id: "script", label: "Script", items: [
-    { id: "post", label: "Post", icon: FileText },
-    { id: "story", label: "Story", icon: BookOpenText },
-  ] },
-  { id: "visuals", label: "Visuals", items: [
-    { id: "background", label: "Background", icon: ImageIcon },
-    { id: "card", label: "Post card", icon: PanelTop },
-    { id: "captions", label: "Captions", icon: Captions },
-  ] },
-  { id: "sound", label: "Sound", items: [{ id: "narration", label: "Narration", icon: AudioLines }] },
-] as const satisfies readonly SidebarSection[];
-
-type Section = (typeof redditSections)[number]["items"][number]["id"];
 
 const descriptions: Record<Section, string> = {
   post: "The post shown at the start. The narrator reads its title first.",
@@ -60,14 +46,16 @@ type ChangeSettings = (update: (settings: RedditSettings) => RedditSettings) => 
 
 export function RedditEditor({ project, update, backgrounds, backgroundListFailed }: EditorProps) {
   const settings = project.reddit ?? newRedditSettings();
-  const [active, setActive] = useState<Section>("post");
+  const withPost = hasPostCard(settings);
+  const sections = withPost ? redditSections : storySections;
+  const [active, setActive] = useState<Section>(withPost ? "post" : "story");
   const backgroundUpload = useRef<HTMLInputElement>(null);
   const background = "crop" in project.background ? project.background : null;
   const { timeline, ...reel } = useRedditReel(project.name, settings, background);
   useEffect(() => { void restoreElevenLabs(); }, []);
 
   const change: ChangeSettings = updateSettings => update(current => ({ ...current, reddit: updateSettings(current.reddit ?? newRedditSettings()) }));
-  const items = redditSections.flatMap(section => [...section.items]);
+  const items = sections.flatMap(section => [...section.items]);
   const sectionAction = active === "background"
     ? <Button size="sm" variant="outline" onClick={() => backgroundUpload.current?.click()}><Upload aria-hidden="true" /> Upload</Button>
     : active === "card" && settings.card
@@ -78,9 +66,10 @@ export function RedditEditor({ project, update, backgrounds, backgroundListFaile
         : undefined;
 
   return <EditorLayout name={project.name} onRename={name => update(current => ({ ...current, name }))}
-    sections={redditSections} activeItem={active}
+    sections={sections} activeItem={active}
     onSelect={id => { const item = items.find(item => item.id === id); if (item) setActive(item.id); }}
-    heading={items.find(item => item.id === active)!.label} description={descriptions[active]} sectionAction={sectionAction}
+    heading={items.find(item => item.id === active)?.label ?? "Story"}
+    description={!withPost && active === "story" ? "What the narrator tells. Leave a blank line between paragraphs." : descriptions[active]} sectionAction={sectionAction}
     {...reel}>
     {active === "post" && <PostPanel post={settings.post} change={change} />}
     {active === "story" && <StoryPanel settings={settings} change={change} durationSeconds={timeline.durationInFrames / reelFps} />}
@@ -250,11 +239,12 @@ function CaptionsPanel({ settings, change }: { settings: RedditSettings; change:
   const captions = settings.captions;
   const card = { ...defaultCardStyle, ...settings.card };
   const set = (patch: Partial<RedditSettings["captions"]>) => change(current => ({ ...current, captions: { ...current.captions, ...patch } }));
-  const overlaps = captions.enabled && card.alignment === "center" && (card.keepOnScreen || captions.start === "start");
+  const withPost = hasPostCard(settings);
+  const overlaps = withPost && captions.enabled && card.alignment === "center" && (card.keepOnScreen || captions.start === "start");
   return <>
     <SettingsCard title="Captions">
       <ToggleRow id="captions-enabled" label="Show captions" checked={captions.enabled} onChange={enabled => set({ enabled })} />
-      {captions.enabled && <>
+      {captions.enabled && withPost && <>
         <Segments<CaptionStart> label="Start captions" value={captions.start} onChange={start => set({ start })}
           options={[["after-post", "After the post"], ["start", "From the start"]]} />
         <p className="-mt-2 text-xs leading-5 text-muted-foreground">

@@ -5,7 +5,7 @@ import { useId, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 type SlidingSelectorProps<T extends string> = {
-  options: readonly { label: T; href?: string; content?: ReactNode }[];
+  options: readonly { label: T; href?: string; prefetch?: boolean; content?: ReactNode }[];
   value: T;
   onSelect: (label: T) => void;
   label: string;
@@ -53,7 +53,7 @@ export function SlidingSelector<T extends string>({
 
   return (
     <div role="group" aria-label={label} className={style.group}>
-      {options.map(({ label: option, href, content: optionContent }) => {
+      {options.map(({ label: option, href, prefetch, content: optionContent }) => {
         const selected = option === value;
         const content = (
           <>
@@ -92,6 +92,7 @@ export function SlidingSelector<T extends string>({
           <Link
             key={option}
             href={href}
+            prefetch={prefetch}
             aria-current={selected ? "location" : undefined}
             className={itemClass}
             onClick={() => onSelect(option)}

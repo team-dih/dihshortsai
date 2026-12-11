@@ -1,4 +1,5 @@
 import type { VideoProject } from "../types/fake_text";
+import { effectSpeed, voiceClipId, type VoiceEffect } from "./voice-effects";
 
 export const reelFps = 30;
 export const defaultMessageTransitionMs = 200;
@@ -67,6 +68,8 @@ export function buildReelTimeline(
   imageRatios: Record<string, number> = {},
   messageDelayMs = 0,
   trimVoiceEndMs = defaultVoiceEndTrimMs,
+  /** Speed and pitch effect of each sender's voice, by role. */
+  voiceEffects: Partial<Record<string, VoiceEffect>> = {},
 ) {
   const delayFrames = Math.round(Math.max(0, Math.min(maxMessageDelayMs, messageDelayMs)) * reelFps / 1000);
   const revealFrames = Math.round(Math.max(0, Math.min(maxMessageTransitionMs, messageTransitionMs)) * reelFps / 1000);
@@ -88,12 +91,13 @@ export function buildReelTimeline(
     const linesPerPage = Math.max(1, Math.floor((maxPageHeight - 2 * bubblePaddingY) / rowHeight));
     const { lines, wrapped } = wrapText(text, width, maxTextWidth);
     const audio = message.image ? undefined : message.audio;
-    const seconds = audio?.durationSeconds ?? Math.max(1.4, text.length / 15);
+    const effect = voiceEffects[message.senderId];
+    const seconds = audio ? audio.durationSeconds / effectSpeed(effect) : Math.max(1.4, text.length / 15);
     const sourceFrames = Math.ceil(seconds * reelFps);
     const trimMs = Math.max(0, Math.min(maxVoiceEndTrimMs, message.trimVoiceEndMs ?? trimVoiceEndMs));
     const endTrim = audio ? Math.min(Math.round(trimMs * reelFps / 1000), Math.max(0, sourceFrames - 1)) : 0;
     const frames = Math.max(Math.ceil(lines.length / linesPerPage), sourceFrames - endTrim);
-    if (audio) narration.push({ from: cursor, frames, assetId: audio.assetId, trimAfter: endTrim ? sourceFrames - endTrim : undefined });
+    if (audio) narration.push({ from: cursor, frames, assetId: voiceClipId(audio.assetId, effect), trimAfter: endTrim ? sourceFrames - endTrim : undefined });
     for (let i = 0; i < lines.length; i += linesPerPage) {
       const chunk = !text ? [] : lines.slice(i, i + linesPerPage);
       const imageId = i === 0 ? message.image?.id : undefined;

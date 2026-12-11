@@ -140,11 +140,15 @@ test("connects ElevenLabs, generates speech, and exports an image reel with effe
   await page.reload();
   await expect(button("Remove photo.png")).toBeVisible();
   await expect(button("Vine Boom after message")).toHaveAttribute("aria-pressed", "true");
-  const download = page.waitForEvent("download", { timeout: 45_000 });
   await button("Generate Video").click();
-  const file = await Promise.race([download, page.locator('[aria-labelledby="preview-heading"] [role="status"]').innerText({ timeout: 45_000 }).then(error => { throw new Error(error); })]);
+  const dialog = page.getByRole("dialog", { name: "Your video is ready" });
+  await expect(dialog).toBeVisible({ timeout: 45_000 });
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("link", { name: "Download MP4" }).click();
+  const file = await download;
   const path = await file.path();
   expect((await readFile(path!)).includes(Buffer.from("soun"))).toBeTruthy();
+  await page.keyboard.press("Escape");
   await button("Audio").click();
   await button("ElevenLabs options").click();
   await page.getByRole("menuitem", { name: "Disconnect" }).click();

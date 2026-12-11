@@ -28,6 +28,13 @@ export const captionFonts = {
  */
 export type CaptionMode = "highlight" | "karaoke" | "box" | "word";
 
+export type CaptionAnimation = "pop" | "bounce" | "fade" | "slide" | "none";
+
+export const captionAnimations: { value: CaptionAnimation; label: string }[] = [
+  { value: "pop", label: "Pop" }, { value: "bounce", label: "Bounce" }, { value: "fade", label: "Fade" },
+  { value: "slide", label: "Slide up" }, { value: "none", label: "None" },
+];
+
 export type CaptionStyle = {
   mode: CaptionMode;
   font: keyof typeof captionFonts;
@@ -48,8 +55,10 @@ export type CaptionStyle = {
   position: number;
   /** How long one on-screen page may run before the next word starts a new page. */
   pageMs: number;
-  /** Pop each page (or word, in "word" mode) in. */
-  animate: boolean;
+  /** How each page (or word, in "word" mode) comes in. */
+  animation: CaptionAnimation;
+  /** Words appear one by one as they are spoken instead of the whole page at once. */
+  reveal: boolean;
 };
 
 export type CaptionPresetId = "bold-pop" | "karaoke" | "boxed" | "one-word" | "neon";
@@ -61,7 +70,7 @@ export const captionPresets: Record<CaptionPresetId, { name: string; description
     style: {
       mode: "highlight", font: "Arial Black", weight: 900, size: 86, uppercase: true,
       textColor: "#ffffff", accentColor: "#ffd60a", outlineColor: "#000000", outlineWidth: 6,
-      boxColor: "#000000b3", glow: false, position: 70, pageMs: 1200, animate: true,
+      boxColor: "#000000b3", glow: false, position: 70, pageMs: 1200, animation: "pop", reveal: false,
     },
   },
   karaoke: {
@@ -70,7 +79,7 @@ export const captionPresets: Record<CaptionPresetId, { name: string; description
     style: {
       mode: "karaoke", font: "Arial Black", weight: 900, size: 78, uppercase: true,
       textColor: "#ffffffb3", accentColor: "#22d3ee", outlineColor: "#000000", outlineWidth: 5,
-      boxColor: "#000000b3", glow: false, position: 72, pageMs: 1600, animate: false,
+      boxColor: "#000000b3", glow: false, position: 72, pageMs: 1600, animation: "none", reveal: false,
     },
   },
   boxed: {
@@ -79,7 +88,7 @@ export const captionPresets: Record<CaptionPresetId, { name: string; description
     style: {
       mode: "box", font: "Arial", weight: 700, size: 64, uppercase: false,
       textColor: "#ffffff", accentColor: "#8b5cf6", outlineColor: "#000000", outlineWidth: 0,
-      boxColor: "#000000b3", glow: false, position: 78, pageMs: 1800, animate: false,
+      boxColor: "#000000b3", glow: false, position: 78, pageMs: 1800, animation: "none", reveal: false,
     },
   },
   "one-word": {
@@ -88,7 +97,7 @@ export const captionPresets: Record<CaptionPresetId, { name: string; description
     style: {
       mode: "word", font: "Impact", weight: 900, size: 150, uppercase: true,
       textColor: "#ffffff", accentColor: "#ffffff", outlineColor: "#000000", outlineWidth: 9,
-      boxColor: "#000000b3", glow: false, position: 50, pageMs: 0, animate: true,
+      boxColor: "#000000b3", glow: false, position: 50, pageMs: 0, animation: "pop", reveal: false,
     },
   },
   neon: {
@@ -97,7 +106,7 @@ export const captionPresets: Record<CaptionPresetId, { name: string; description
     style: {
       mode: "highlight", font: "Trebuchet MS", weight: 700, size: 80, uppercase: true,
       textColor: "#ffffff", accentColor: "#ff2bd6", outlineColor: "#000000", outlineWidth: 0,
-      boxColor: "#000000b3", glow: true, position: 68, pageMs: 1200, animate: true,
+      boxColor: "#000000b3", glow: true, position: 68, pageMs: 1200, animation: "pop", reveal: false,
     },
   },
 };
@@ -118,7 +127,11 @@ export function newCaptionsSettings(): CaptionsSettings {
 
 /** `base` is a template's own default on top of every preset, e.g. a different position. */
 export function resolveCaptionStyle({ preset, style }: Pick<CaptionsSettings, "preset" | "style">, base?: Partial<CaptionStyle>): CaptionStyle {
-  return { ...captionPresets[preset].style, ...base, ...style };
+  const resolved = { ...captionPresets[preset].style, ...base, ...style };
+  // Projects saved before animations could be chosen store a pop on/off flag instead.
+  const legacy = (style as { animate?: boolean } | undefined)?.animate;
+  if (legacy !== undefined && !style?.animation) resolved.animation = legacy ? "pop" : "none";
+  return resolved;
 }
 
 export function captionPages(words: Caption[], style: CaptionStyle) {

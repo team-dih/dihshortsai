@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { captionPages, resolveCaptionStyle } from "@/lib/captions";
 import { loadReelMedia, type ReelMediaRequest } from "@/lib/reel-media";
 import { reelFps } from "@/lib/reel-timeline";
-import { buildRedditTimeline, builtInMusic, defaultCardStyle, redditCaptionBase, toCaptions, type RedditSettings } from "@/lib/reddit-story";
+import { buildRedditTimeline, hasPostCard, builtInMusic, defaultCardStyle, redditCaptionBase, toCaptions, type RedditSettings } from "@/lib/reddit-story";
 import { PreviewSkeleton } from "./editor-layout";
 import { RedditComposition, type RedditReelProps } from "./reddit-composition";
+import { showFinishedVideo } from "@/components/social/video-ready-dialog";
 
 type Media = Awaited<ReturnType<typeof loadReelMedia>>;
 
@@ -52,12 +53,12 @@ export function useRedditReel(name: string, settings: RedditSettings, background
   const props = (assets: Media): RedditReelProps => {
     const src = musicSrc(assets);
     return {
-      post: settings.post, card, postEndFrame: timeline.postEndFrame, background: assets.background,
+      post: hasPostCard(settings) ? settings.post : null, card, postEndFrame: timeline.postEndFrame, background: assets.background,
       clips: timeline.clips, voices: assets.voices, captions,
       music: src ? { src, volume: music.volume / 100 } : null,
     };
   };
-  const hasContent = Boolean(settings.post.title.trim() || settings.story.trim());
+  const hasContent = Boolean((hasPostCard(settings) && settings.post.title.trim()) || settings.story.trim());
 
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -90,12 +91,8 @@ export function useRedditReel(name: string, settings: RedditSettings, background
         inputProps, container: "mp4", muted, audioCodec, signal: controller.signal,
         onProgress: ({ progress }) => setProgress(Math.round(progress * 100)),
       });
-      const url = URL.createObjectURL(await result.getBlob());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = (name.trim() || "Reddit story") + ".mp4";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      // Preview, download, or post it to connected accounts.
+      showFinishedVideo(await result.getBlob(), (name.trim() || "Story"));
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "MP4 export failed.");
     } finally {

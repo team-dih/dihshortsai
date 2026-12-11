@@ -1,6 +1,8 @@
 "use client";
 
-import { AudioLines, Columns2, Palette, Plus, Timer, Trash2 } from "lucide-react";
+import { choiceSections } from "./editor-sections";
+
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,15 +16,6 @@ import { EditorLayout } from "./editor-layout";
 import { useReel } from "./use-reel";
 import { ChoiceAudio } from "./choice-audio";
 import { ChoiceAppearance, ChoiceTiming } from "./choice-settings";
-
-export const choiceSections = [
-  { id: "script", label: "Script", items: [{ id: "rounds", label: "Rounds", icon: Columns2 }] },
-  { id: "settings", label: "Settings", items: [
-    { id: "appearance", label: "Appearance", icon: Palette },
-    { id: "audio", label: "Audio", icon: AudioLines },
-    { id: "timing", label: "Timing", icon: Timer },
-  ] },
-];
 
 type EditorProps = {
   project: VideoProject;

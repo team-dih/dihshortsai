@@ -11,6 +11,7 @@ import type { VideoProject } from "@/types/fake_text";
 import { ReelComposition, type ReelProps } from "./reel-composition";
 
 import { buildChoiceTimeline } from "@/lib/choice-reel";
+import { showFinishedVideo } from "@/components/social/video-ready-dialog";
 
 type Media = Awaited<ReturnType<typeof loadReelMedia>>;
 
@@ -19,13 +20,14 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
   const imageRatios = loaded?.media?.imageRatios;
   const trimVoiceEndMs = project.appearence.trimVoiceEndMs ?? defaultVoiceEndTrimMs;
   const textWeight = project.appearence.textWeight;
+  const voiceEffects = useMemo(() => Object.fromEntries(project.participants.map(person => [person.role, person.effects])), [project.participants]);
   const timeline = useMemo(() => {
     const canvas = document.createElement("canvas").getContext("2d")!;
     canvas.font = messageFont(project.appearence.textSize, textWeight);
     const timeline = buildReelTimeline(project.messages, text => canvas.measureText(text).width,
-      project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize, imageRatios, project.appearence.messageDelayMs, trimVoiceEndMs);
+      project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize, imageRatios, project.appearence.messageDelayMs, trimVoiceEndMs, voiceEffects);
     return { ...timeline, textWeight };
-  }, [project.messages, project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize, imageRatios, project.appearence.messageDelayMs, trimVoiceEndMs, textWeight]);
+  }, [project.messages, project.appearence.chatWidth, project.appearence.messageTransitionMs, project.appearence.textSize, imageRatios, project.appearence.messageDelayMs, trimVoiceEndMs, textWeight, voiceEffects]);
   const settings = project.choiceSettings ?? {};
   const choiceTimeline = project.rounds && buildChoiceTimeline(project.rounds, settings);
   const durationInFrames = choiceTimeline?.durationInFrames ?? timeline.durationInFrames;
@@ -95,12 +97,8 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
         inputProps, container: "mp4", muted: options.muted, audioCodec, signal: controller.signal,
         onProgress: ({ progress }) => setProgress(Math.round(progress * 100)),
       });
-      const url = URL.createObjectURL(await result.getBlob());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = (project.name.trim() || "Message reel") + ".mp4";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      // Preview, download, or post it to connected accounts.
+      showFinishedVideo(await result.getBlob(), (project.name.trim() || "Message reel"));
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "MP4 export failed.");
     } finally {

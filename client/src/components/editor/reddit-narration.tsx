@@ -11,7 +11,7 @@ import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/c
 import { isElevenVoice, restoreElevenLabs, useElevenLabs } from "@/lib/elevenlabs";
 import { runMediaTransaction } from "@/lib/media-store";
 import { generateNarration } from "@/lib/narration";
-import { narrationSegments, type RedditSettings } from "@/lib/reddit-story";
+import { hasPostCard, narrationSegments, type RedditSettings } from "@/lib/reddit-story";
 import { defaultSpeechSettings, validVoice } from "@/lib/speech-config";
 import { ToggleRow } from "./captions-editor";
 import { SettingSlider, SettingsCard } from "./choice-settings";
@@ -50,7 +50,7 @@ export function RedditNarration({ settings, change }: Props) {
   const voiceProblem = !narration.voiceId ? "Choose a voice to generate the narration."
     : connected && !isElevenVoice(narration.voiceId) ? "Choose one of your ElevenLabs voices."
     : !isElevenVoice(narration.voiceId) && !validVoice(narration.voiceId) ? "Choose a voice to generate the narration."
-    : !segments.length ? "Write a post title or a story first."
+    : !segments.length ? (hasPostCard(settings) ? "Write a post title or a story first." : "Write the story first.")
     : "";
 
   async function generate() {
@@ -82,12 +82,15 @@ export function RedditNarration({ settings, change }: Props) {
       <fieldset disabled={!!run} className="min-w-0">
         <VoiceSelector value={narration.voiceId} onChange={voiceId => { setError(""); setNarration({ voiceId }); }}
           settings={narration.voiceId && <DeliverySettings voiceId={narration.voiceId} settings={speech}
-            onChange={speech => setNarration({ speech })} />} />
+            onChange={speech => setNarration({ speech })}
+            effect={narration.effects} onEffectChange={effects => setNarration({ effects })} />} />
       </fieldset>
+      {hasPostCard(settings) && <>
       <ToggleRow id="narrate-title" label="Read the post title aloud" checked={narration.narrateTitle}
         onChange={narrateTitle => setNarration({ narrateTitle })} />
       {narration.narrateTitle && <SettingSlider label="Pause after the title" value={narration.pauseMs / 1000} min={0} max={2} step={0.1} unit=" s"
         onChange={seconds => setNarration({ pauseMs: Math.round(seconds * 1000) })} />}
+      </>}
       <div className="grid gap-3 border-t pt-4">
         {run ? <div role="status" className="grid gap-2">
           <div className="flex justify-between text-sm">

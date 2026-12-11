@@ -10,7 +10,7 @@ export function TemplateStrip() {
   const { start, starting, ready } = useStartProject();
 
   return (
-    <Card className="grid gap-px overflow-hidden bg-border md:grid-cols-2 2xl:grid-cols-4">
+    <Card className="grid gap-px md:grid-cols-2 lg:grid-cols-3 overflow-hidden bg-border [&>:last-child]:[grid-column-end:-1]">
       {templateIds.map((id) => (
         <button
           key={id}

@@ -7,12 +7,16 @@ import { showSpeechifyNotice } from "./speechify-notice";
 import { validVoice } from "@/lib/speech-config";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useElevenLabs } from "@/lib/elevenlabs";
-import { generateMessageAudio, messageAudioHint, readMessageAudio } from "@/lib/message-audio";
+import { generateMessageAudio, messageAudioHint } from "@/lib/message-audio";
 import type { SpeechSettings } from "@/lib/speech-config";
+import { readVoiceClip } from "@/lib/voice-clips";
+import { effectSpeed, voiceClipId, type VoiceEffect } from "@/lib/voice-effects";
 import type { MessageAudioRef } from "@/types/fake_text";
 
-export function MessageAudioControl({ text, voiceId, settings, audio, outdated, batchBusy, onSave }: {
+export function MessageAudioControl({ text, voiceId, settings, effect, audio, outdated, batchBusy, onSave }: {
   settings?: SpeechSettings;
+  /** Speed and pitch of the speaker, so the clip plays as it will in the video. */
+  effect?: VoiceEffect;
   text: string;
   voiceId: string;
   audio?: MessageAudioRef;
@@ -26,7 +30,7 @@ export function MessageAudioControl({ text, voiceId, settings, audio, outdated, 
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState<{ id: string; url?: string }>();
-  const assetId = audio?.assetId;
+  const assetId = audio && voiceClipId(audio.assetId, effect);
   const clip = loaded?.id === assetId ? loaded : undefined;
   const url = clip?.url;
   const generating = busy || batchBusy;
@@ -37,9 +41,9 @@ export function MessageAudioControl({ text, voiceId, settings, audio, outdated, 
     if (!assetId) return;
     let active = true;
     let objectUrl: string | undefined;
-    readMessageAudio(assetId).then(asset => {
+    readVoiceClip(assetId).then(blob => {
       if (!active) return;
-      if (asset) objectUrl = URL.createObjectURL(asset.blob);
+      if (blob) objectUrl = URL.createObjectURL(blob);
       setLoaded({ id: assetId, url: objectUrl });
     }).catch(() => { if (active) setLoaded({ id: assetId }); });
     return () => {
@@ -91,7 +95,7 @@ export function MessageAudioControl({ text, voiceId, settings, audio, outdated, 
           <MessageAction label={playing ? "Pause audio" : "Play audio"} onClick={() => void togglePlayback()}>
             {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
           </MessageAction>
-          <span className="px-0.5 text-xs tabular-nums text-muted-foreground">{audio.durationSeconds.toFixed(1)} s</span>
+          <span className="px-0.5 text-xs tabular-nums text-muted-foreground">{(audio.durationSeconds / effectSpeed(effect)).toFixed(1)} s</span>
         </>
       )}
       <MessageAction label={label} tooltip={hint || label} disabled={generating || loading || Boolean(hint)} onClick={() => void generate()}>

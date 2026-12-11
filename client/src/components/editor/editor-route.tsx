@@ -5,7 +5,7 @@ import { Film, GripVertical, Plus, Settings2, Trash2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { editorSections, FakeTextEditor } from "@/components/editor/fake-text-editor";
+import { captionsSections, choiceSections, editorSections, redditSections, storySections } from "./editor-sections";
 import { EditorLayout, PreviewSkeleton } from "./editor-layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,18 +15,23 @@ import type { TemplateId } from "@/lib/templates";
 import type { BackgroundClip } from "@/types/fake_text";
 
 import type { SidebarSection } from "@/components/app-sidebar";
-import { CaptionsEditor, captionsSections } from "./captions-editor";
-import { ChoiceEditor, choiceSections } from "./choice-editor";
-import { RedditEditor, redditSections } from "./reddit-editor";
+import { VideoReadyDialog } from "@/components/social/video-ready-dialog";
 
-const editors = {
-  "fake-text": FakeTextEditor, "would-you-rather": ChoiceEditor, "auto-captions": CaptionsEditor, "reddit-stories": RedditEditor,
-} satisfies Record<TemplateId, typeof FakeTextEditor>;
+type EditorComponent = typeof import("./fake-text-editor").FakeTextEditor;
+const loadReddit = () => import("./reddit-editor").then(module => module.RedditEditor);
+const loadEditor = {
+  "fake-text": () => import("./fake-text-editor").then(module => module.FakeTextEditor),
+  "would-you-rather": () => import("./choice-editor").then(module => module.ChoiceEditor),
+  "auto-captions": () => import("./captions-editor").then(module => module.CaptionsEditor),
+  "reddit-stories": loadReddit,
+  story: loadReddit,
+} satisfies Record<TemplateId, () => Promise<EditorComponent>>;
 
 const loadingViews: Record<TemplateId, { sections: readonly SidebarSection[]; active: string; heading?: string; body: ReactNode }> = {
   "fake-text": { sections: editorSections, active: "conversation", heading: "Conversation", body: <MessagesSkeleton /> },
   "would-you-rather": { sections: choiceSections, active: "rounds", heading: "Rounds", body: <RoundSkeleton /> },
   "auto-captions": { sections: captionsSections, active: "", body: <PanelSkeleton /> },
+  story: { sections: storySections, active: "story", heading: "Story", body: <PanelSkeleton /> },
   "reddit-stories": { sections: redditSections, active: "post", heading: "Post", body: <PanelSkeleton /> },
 };
 
@@ -120,6 +125,20 @@ export function EditorRoute({ backgroundList }: { backgroundList: Promise<Backgr
     return () => { active = false; };
   }, [backgroundList]);
 
+  const templateId = record?.templateId;
+  const [loaded, setLoaded] = useState<{ templateId: TemplateId; Editor: EditorComponent }>();
+  const [failure, setFailure] = useState<{ templateId: TemplateId; error: unknown }>();
+  useEffect(() => {
+    if (!templateId) return;
+    let active = true;
+    loadEditor[templateId]().then(
+      Editor => { if (active) setLoaded({ templateId, Editor }); },
+      error => { if (active) setFailure({ templateId, error }); },
+    );
+    return () => { active = false; };
+  }, [templateId]);
+
+  if (failure && failure.templateId === templateId) throw failure.error;
   if (!ready) return <EditorLoading />;
 
   if (!record) {
@@ -138,7 +157,11 @@ export function EditorRoute({ backgroundList }: { backgroundList: Promise<Backgr
     );
   }
 
-  const Editor = editors[record.templateId];
-  return <Editor key={projectId} project={record.project} backgrounds={library?.clips} backgroundListFailed={library?.failed}
-    update={(update) => updateProject(projectId, update)} />;
+  if (!loaded || loaded.templateId !== record.templateId) return <EditorLoading />;
+  const { Editor } = loaded;
+  return <>
+    <Editor key={projectId} project={record.project} backgrounds={library?.clips} backgroundListFailed={library?.failed}
+      update={(update) => updateProject(projectId, update)} />
+    <VideoReadyDialog />
+  </>;
 }

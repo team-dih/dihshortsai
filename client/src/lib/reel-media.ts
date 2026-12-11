@@ -1,11 +1,12 @@
 import { readCachedMedia } from "./media-store";
 import { readBackgroundFile } from "./background-files";
-import { readMessageAudio } from "./message-audio";
+import { readVoiceClip } from "./voice-clips";
 import type { BackgroundCrop, BackgroundVideo } from "../types/fake_text";
 
 export type ReelMediaRequest = {
   background: (BackgroundVideo & { crop: BackgroundCrop }) | null;
   imageIds: string[];
+  /** Voice clip ids from voiceClipId: a saved clip and its speed and pitch effect. */
   audioIds: string[];
   musicId?: string;
   choiceReel?: boolean;
@@ -41,10 +42,10 @@ export async function loadReelMedia({ background, audioIds, imageIds, musicId, c
   const dispose = () => urls.forEach(url => URL.revokeObjectURL(url));
   try {
     const voices: Record<string, string> = {};
-    const assets = await Promise.all(audioIds.map(readMessageAudio));
-    for (const [index, asset] of assets.entries()) {
-      if (!asset) throw new Error(missingVoiceMessage ?? (choiceReel ? "A narrator clip is missing. Generate narration again in Audio." : "A saved voice clip is missing. Generate it again in Conversation."));
-      voices[audioIds[index]] = urlFor(asset.blob);
+    const clips = await Promise.all(audioIds.map(readVoiceClip));
+    for (const [index, clip] of clips.entries()) {
+      if (!clip) throw new Error(missingVoiceMessage ?? (choiceReel ? "A narrator clip is missing. Generate narration again in Audio." : "A saved voice clip is missing. Generate it again in Conversation."));
+      voices[audioIds[index]] = urlFor(clip);
     }
     const images: Record<string, string> = {};
     const imageRatios: Record<string, number> = {};

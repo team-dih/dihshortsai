@@ -10,6 +10,7 @@ import { captionPages, resolveCaptionStyle, type CaptionsSettings } from "@/lib/
 import { reelFps } from "@/lib/reel-timeline";
 import { CaptionsComposition, type CaptionsReelProps } from "./captions-composition";
 import { PreviewSkeleton } from "./editor-layout";
+import { showFinishedVideo } from "@/components/social/video-ready-dialog";
 
 /** Preview and MP4 export for an Auto Captions project. */
 export function useCaptionsReel(name: string, settings: CaptionsSettings) {
@@ -67,12 +68,8 @@ export function useCaptionsReel(name: string, settings: CaptionsSettings) {
         inputProps, container: "mp4", audioCodec, signal: controller.signal,
         onProgress: ({ progress }) => setProgress(Math.round(progress * 100)),
       });
-      const url = URL.createObjectURL(await result.getBlob());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = (name.trim() || "Captioned video") + ".mp4";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      // Preview, download, or post it to connected accounts.
+      showFinishedVideo(await result.getBlob(), (name.trim() || "Captioned video"));
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "MP4 export failed.");
     } finally {

@@ -3,6 +3,7 @@ import type { Caption } from "@remotion/captions";
 import type { CaptionPresetId, CaptionStyle } from "./captions";
 import { estimateSpeechMs, estimateWordTimings, type NarrationClip, type WordTiming } from "./narration";
 import { defaultSpeechSettings, type SpeechSettings } from "./speech-config";
+import { effectSpeed, voiceClipId, type VoiceEffect } from "./voice-effects";
 
 /**
  * Reddit Story: a post card is read aloud over background gameplay, then the narrator tells the
@@ -52,6 +53,8 @@ export const cardThemes = {
 export type CaptionStart = "after-post" | "start";
 
 export type RedditSettings = {
+  /** False for the Story template: no post card, the narrator only tells the story. */
+  postCard?: boolean;
   post: RedditPost;
   story: string;
   card?: Partial<RedditCardStyle>;
@@ -64,6 +67,8 @@ export type RedditSettings = {
   narration: {
     voiceId: string;
     speech?: SpeechSettings;
+    /** Speed and pitch applied to the saved clips, without regenerating them. */
+    effects?: VoiceEffect;
     narrateTitle: boolean;
     /** Silence between the title and the story. */
     pauseMs: number;
@@ -89,6 +94,13 @@ export function newRedditSettings(): RedditSettings {
     music: { track: "off", volume: 15 },
   };
 }
+
+/** Story template: the same video without the post card. */
+export function newStorySettings(): RedditSettings {
+  return { ...newRedditSettings(), postCard: false };
+}
+
+export const hasPostCard = (settings: RedditSettings) => settings.postCard !== false;
 
 export const builtInMusic = "/wyr/bgm.mp3";
 
@@ -145,7 +157,7 @@ export function narrationSegments(settings: RedditSettings): NarrationSegment[] 
   const { voiceId, speech = defaultSpeechSettings, narrateTitle } = settings.narration;
   const title = settings.post.title.trim();
   return [
-    ...(narrateTitle && title ? [{ script: title, part: "title" as const }] : []),
+    ...(hasPostCard(settings) && narrateTitle && title ? [{ script: title, part: "title" as const }] : []),
     ...storySegments(settings.story).map(script => ({ script, part: "story" as const })),
   ].map(segment => ({ ...segment, key: segmentKey(segment.script, voiceId, speech) }));
 }
@@ -166,15 +178,19 @@ export function buildRedditTimeline(settings: RedditSettings, fps: number) {
   const segments = narrationSegments(settings);
   const narratedTitle = segments[0]?.part === "title";
   // A silent card stays up for a set time; a narrated one until the title has been read.
-  let cursorMs = narratedTitle ? 0 : card.silentSeconds * 1000;
+  let cursorMs = narratedTitle || !hasPostCard(settings) ? 0 : card.silentSeconds * 1000;
   let postEndMs = cursorMs;
   let missing = 0;
 
+  const effect = settings.narration.effects;
+  const speed = effectSpeed(effect);
   for (const segment of segments) {
     const clip = settings.narration.clips?.[segment.key];
-    const durationMs = clip ? clip.durationSeconds * 1000 : estimateSpeechMs(segment.script);
-    const words = clip?.words ?? estimateWordTimings(segment.script, durationMs);
-    if (clip) clips.push({ from: Math.round((cursorMs / 1000) * fps), frames: Math.ceil(clip.durationSeconds * fps), assetId: clip.assetId });
+    // The effect speeds the whole clip up evenly, so word timings scale with it.
+    const durationMs = (clip ? clip.durationSeconds * 1000 : estimateSpeechMs(segment.script)) / speed;
+    const words = clip?.words?.map(word => ({ ...word, startMs: word.startMs / speed, endMs: word.endMs / speed }))
+      ?? estimateWordTimings(segment.script, durationMs);
+    if (clip) clips.push({ from: Math.round((cursorMs / 1000) * fps), frames: Math.ceil((durationMs / 1000) * fps), assetId: voiceClipId(clip.assetId, effect) });
     else missing++;
     (segment.part === "title" ? titleWords : storyWords).push(...words.map(word => ({ ...word, startMs: word.startMs + cursorMs, endMs: word.endMs + cursorMs })));
     cursorMs += durationMs;

@@ -64,6 +64,7 @@ export function Hero() {
             </RainbowButton>
             <Link
               href="/pricing"
+              prefetch={true}
               className="inline-flex h-11 items-center rounded-xl px-5 text-sm font-medium text-foreground/80 ring-1 ring-foreground/15 ring-inset transition-colors hover:bg-accent hover:text-foreground"
             >
               See pricing

@@ -8,7 +8,8 @@ import { awardSymbols, cardThemes, usernameInitial, type RedditCardStyle, type R
 import { CaptionsLayer } from "./captions-composition";
 
 export type RedditReelProps = {
-  post: RedditPost;
+  /** Null hides the post card (Story template). */
+  post: RedditPost | null;
   card: RedditCardStyle;
   /** The frame the card leaves on, unless it stays for the whole video. */
   postEndFrame: number;
@@ -76,7 +77,7 @@ export function PostCard({ post, card }: { post: RedditPost; card: RedditCardSty
   );
 }
 
-function AnimatedPost({ post, card, postEndFrame }: Pick<RedditReelProps, "post" | "card" | "postEndFrame">) {
+function AnimatedPost({ post, card, postEndFrame }: Pick<RedditReelProps, "card" | "postEndFrame"> & { post: RedditPost }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (!card.keepOnScreen && frame >= postEndFrame) return null;
@@ -106,7 +107,7 @@ export function RedditComposition({ post, card, postEndFrame, background, clips,
       {background && <Video src={background.src} muted loop objectFit="fill" style={{
         position: "absolute", width: background.width, height: background.height, left: background.left, top: background.top,
       }} />}
-      <AnimatedPost post={post} card={card} postEndFrame={postEndFrame} />
+      {post && <AnimatedPost post={post} card={card} postEndFrame={postEndFrame} />}
       {captions && <CaptionsLayer pages={captions.pages} style={captions.style} />}
       {music && music.volume > 0 && <Audio src={music.src} volume={music.volume} loop />}
       {clips.map(clip => voices[clip.assetId] && (

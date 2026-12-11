@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CreditCard, FolderOpen, LayoutGrid, PanelsTopLeft, Settings } from "lucide-react";
+import { CreditCard, FolderOpen, LayoutGrid, PanelsTopLeft, Settings, Share2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { AppSidebar, type SidebarSection } from "@/components/app-sidebar";
@@ -21,6 +21,7 @@ const sections = [
     id: "account",
     label: "Account",
     items: [
+      { id: "/connections", href: "/connections", label: "Connections", icon: Share2 },
       { id: "/billing", href: "/billing", label: "Billing", icon: CreditCard },
       { id: "/settings", href: "/settings", label: "Settings", icon: Settings },
     ],

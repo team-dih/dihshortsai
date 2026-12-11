@@ -11,7 +11,7 @@ import { ThemeToggle } from "@/components/marketing/theme-toggle";
 const tabs = [
   { label: "Home", href: "/" },
   { label: "Templates", href: "/#templates" },
-  { label: "Pricing", href: "/pricing" },
+  { label: "Pricing", href: "/pricing", prefetch: true },
   { label: "FAQ", href: "/#faq" },
 ];
 
@@ -47,7 +47,7 @@ function GithubLink() {
 
 export function Navbar() {
   const pathname = usePathname();
-  const [activeTab, setActiveTab] = useState("Home");
+  const [activeTab, setActiveTab] = useState(pathname === "/pricing" ? "Pricing" : "Home");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 

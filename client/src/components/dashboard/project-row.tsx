@@ -20,7 +20,7 @@ export function projectTitle(project: VideoProject) {
 /** What the project holds so far, in the template's own unit. */
 export function projectDetail(templateId: TemplateId, project: VideoProject) {
   if (templateId === "would-you-rather") return plural(project.rounds?.length ?? 0, "round");
-  if (templateId === "reddit-stories") {
+  if (templateId === "reddit-stories" || templateId === "story") {
     const words = project.reddit?.story.trim().split(/\s+/).filter(Boolean).length ?? 0;
     return words ? plural(words, "story word") : "No story yet";
   }

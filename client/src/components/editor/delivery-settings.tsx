@@ -1,10 +1,13 @@
 import { SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { isElevenVoice } from "@/lib/elevenlabs";
+import { SettingsPopover, SettingsPopoverSection, SettingsPopoverTrigger } from "./settings-popover";
 import { elevenDefaults, newProjectSpeechSettings, speechPresets, type SpeechSettings } from "@/lib/speech-config";
+import { effectLimits, effectPresets, neutralEffect, type VoiceEffect } from "@/lib/voice-effects";
 
 const elevenControls = [
   { key: "speed", label: "Speaking speed", hint: "Set the pace of this speaker.", min: 0.7, max: 1.2 },
@@ -18,20 +21,18 @@ function presetName(value: string) {
   return label[0].toUpperCase() + label.slice(1);
 }
 
-export function DeliverySettings({ voiceId, settings, onChange }: {
+export function DeliverySettings({ voiceId, settings, onChange, effect, onEffectChange }: {
   voiceId: string; settings: SpeechSettings; onChange: (settings: SpeechSettings) => void;
+  effect?: VoiceEffect; onEffectChange: (effect: VoiceEffect) => void;
 }) {
   const eleven = isElevenVoice(voiceId);
   const values = settings.eleven ?? elevenDefaults;
-  return <Popover>
-    <PopoverTrigger render={<Button variant="ghost" size="xs" className="ml-auto" aria-label="Voice settings" />}>
+  return <SettingsPopover title="Speed & pitch" description="Applies to generated clips right away, without regenerating them."
+    trigger={<SettingsPopoverTrigger render={<Button variant="ghost" size="xs" className="ml-auto" aria-label="Voice settings" />}>
       <SlidersHorizontal aria-hidden="true" /> Settings
-    </PopoverTrigger>
-    <PopoverContent align="start" className="max-h-(--available-height) max-w-[calc(100vw-2rem)] gap-4 overflow-y-auto p-4">
-      <div className="grid gap-1">
-        <PopoverTitle>Voice settings</PopoverTitle>
-        <PopoverDescription className="text-xs">Regenerate existing clips to hear changes.</PopoverDescription>
-      </div>
+    </SettingsPopoverTrigger>}>
+    <EffectControls effect={effect} onChange={onEffectChange} />
+    <SettingsPopoverSection title="Voice" description="Regenerate existing clips to hear changes.">
       {eleven ? <>
         {elevenControls.map(({ key, label, hint, min, max }) => {
           const format = (n: number) => key === "speed" ? n.toFixed(2) + "×" : Math.round(n * 100) + "%";
@@ -47,12 +48,51 @@ export function DeliverySettings({ voiceId, settings, onChange }: {
             onCheckedChange={checked => onChange({ ...settings, eleven: { ...values, use_speaker_boost: checked } })} />
         </div>
       </> : <SpeechifyControls settings={settings} onChange={onChange} />}
-      <Button variant="outline" size="sm" className="justify-self-start"
+      <Button variant="outline" size="sm" className="self-start"
         onClick={() => onChange(eleven ? { ...settings, eleven: undefined } : { ...settings, ...newProjectSpeechSettings })}>
         Reset voice settings
       </Button>
-    </PopoverContent>
-  </Popover>;
+    </SettingsPopoverSection>
+  </SettingsPopover>;
+}
+
+const first = (value: number | readonly number[]) => typeof value === "number" ? value : value[0];
+const speedText = (speed: number) => speed.toFixed(2) + "×";
+const pitchText = (pitch: number) => pitch === 0 ? "Original" : `${pitch > 0 ? "+" : "−"}${Math.abs(pitch)} semitones`;
+
+/** Sliders show the value while dragging and save it on release, so the clips are processed once per change. */
+function EffectControls({ effect = neutralEffect, onChange }: { effect?: VoiceEffect; onChange: (effect: VoiceEffect) => void }) {
+  const [draft, setDraft] = useState<VoiceEffect | null>(null);
+  const current = draft ?? effect;
+  const linked = current.pitch === undefined;
+  const preset = effectPresets.find(({ effect: option }) => option.speed === current.speed && option.pitch === current.pitch);
+  const save = (next: VoiceEffect) => {
+    setDraft(null);
+    onChange(next);
+  };
+  return <>
+    <SegmentedControl size="sm" role="radiogroup" aria-label="Speed and pitch preset">
+      {effectPresets.map(option => <SegmentedControlItem key={option.label} role="radio" aria-checked={preset === option}
+        data-checked={preset === option ? "" : undefined} onClick={() => save(option.effect)}>{option.label}</SegmentedControlItem>)}
+    </SegmentedControl>
+    <div className="grid gap-2">
+      <div className="flex justify-between text-sm"><span>Playback speed</span><span className="tabular-nums">{speedText(current.speed)}</span></div>
+      <Slider min={effectLimits.minSpeed} max={effectLimits.maxSpeed} step={0.05} value={[current.speed]} getAriaLabel={() => "Playback speed"}
+        getAriaValueText={(_, n) => speedText(n)} onValueChange={n => setDraft({ ...effect, speed: first(n) })}
+        onValueCommitted={n => save({ ...effect, speed: first(n) })} />
+    </div>
+    <div className="flex items-center justify-between gap-4 text-sm">
+      <span>Pitch follows speed<span className="block text-xs text-muted-foreground">Faster sounds higher, like a sped-up song.</span></span>
+      <Switch aria-label="Pitch follows speed" checked={linked}
+        onCheckedChange={checked => save(checked ? { speed: current.speed } : { speed: current.speed, pitch: Math.round(24 * Math.log2(current.speed)) / 2 })} />
+    </div>
+    {!linked && <div className="grid gap-2">
+      <div className="flex justify-between text-sm"><span>Pitch</span><span className="tabular-nums">{pitchText(current.pitch ?? 0)}</span></div>
+      <Slider min={effectLimits.minPitch} max={effectLimits.maxPitch} step={0.5} value={[current.pitch ?? 0]} getAriaLabel={() => "Pitch"}
+        getAriaValueText={(_, n) => pitchText(n)} onValueChange={n => setDraft({ ...effect, pitch: first(n) })}
+        onValueCommitted={n => save({ ...effect, pitch: first(n) })} />
+    </div>}
+  </>;
 }
 
 function SpeechifyControls({ settings, onChange }: { settings: SpeechSettings; onChange: (settings: SpeechSettings) => void }) {

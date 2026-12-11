@@ -1,4 +1,5 @@
 import type { SpeechSettings } from "../lib/speech-config";
+import type { VoiceEffect } from "../lib/voice-effects";
 import type { ChoiceSettings, RoundNarration } from "../lib/choice-reel";
 import type { CaptionsSettings } from "../lib/captions";
 import type { RedditSettings } from "../lib/reddit-story";
@@ -9,6 +10,8 @@ interface Participant {
     role: "incomming" | "outgoing",
     voiceId: string,
     speech?: SpeechSettings,
+    /** Speed and pitch applied to this speaker's saved clips, without regenerating them. */
+    effects?: VoiceEffect,
     voiceSpeed: number
 };
 
