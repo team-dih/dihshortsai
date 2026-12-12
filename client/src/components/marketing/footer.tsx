@@ -1,9 +1,6 @@
-"use client";
-
 import Link from "next/link";
-import { useRef } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 import { UnderlineToBackground } from "@/components/marketing/underline-to-background";
-import { VariableFontCursorProximity } from "@/components/marketing/variable-font-cursor-proximity";
 
 type FooterLink = {
   label: string;
@@ -59,13 +56,14 @@ function FooterLinkList({ links }: { links: FooterLink[] }) {
 }
 
 export function Footer() {
-  const containerRef = useRef<HTMLDivElement>(null);
-
   return (
-    <div className="section-container pb-0! mt-32 flex items-center justify-center flex-col" ref={containerRef}>
-      <div className="z-2 grid w-full grid-cols-1 gap-10 md:grid-cols-2 lg:-mb-20">
+    <div className="section-container mt-32">
+      <div className="grid w-full grid-cols-1 gap-10 md:grid-cols-2">
         {/* left */}
         <div className="w-full sm:pl-12">
+          <Link href="/" aria-label="Cliploom home" className="mb-4 inline-flex rounded-sm">
+            <BrandLogo alt="" className="h-8" />
+          </Link>
           <p className="text-muted-foreground text-sm">
             © 2026 Cliploom. All rights reserved.
           </p>
@@ -90,16 +88,6 @@ export function Footer() {
           </div>
         </div>
       </div>
-      
-      <VariableFontCursorProximity
-        className="z-1 select-none whitespace-nowrap bg-linear-to-b from-background from-30% bg-clip-text leading-tight! tracking-tight text-transparent text-[8rem] sm:text-[16rem] md:text-[18rem] lg:text-[25rem] font-(family-name:--font-instrument-serif) to-foreground/20 to-100%"
-        containerRef={containerRef}
-        fromFontVariationSettings="'wght' 400"
-        radius={500}
-        toFontVariationSettings="'wght' 900"
-      >
-        Cliploom
-      </VariableFontCursorProximity>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -95,10 +96,14 @@ export function Navbar() {
           href="/"
           onClick={() => selectTab("Home")}
         >
-          <span className="text-xl font-normal text-foreground md:text-2xl font-(family-name:--font-instrument-serif)">
-            <span className="text-primary font-semibold">C</span>
-            <span className="italic">liploom</span>
-          </span>
+          <Image
+            src="/brand/cliploom-logo.png"
+            alt=""
+            width={110}
+            height={24}
+            unoptimized
+            className="shrink-0 brightness-0 dark:brightness-100"
+          />
         </Link>
 
         <SlidingSelector options={tabs} value={activeTab} onSelect={selectTab} label="Sections" variant="navbar" />

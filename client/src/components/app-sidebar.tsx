@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { AccountCard } from "@/components/account-card";
+import { BrandLogo } from "@/components/brand-logo";
 import { Sidebar, SidebarInput, SidebarInset, SidebarProvider, SidebarHeader, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -67,6 +68,10 @@ function WorkspaceNavigation({ title, sections, activeItem, onSelect, action, da
   return (
     <Sidebar variant="inset" collapsible="icon" aria-label={title}>
       <SidebarHeader className="studio-brand">
+        <Link href="/dashboard" aria-label="Cliploom dashboard" onClick={() => setOpenMobile(false)}
+          className="flex h-8 w-fit items-center rounded-sm px-2">
+          <BrandLogo mark={collapsed} alt="" />
+        </Link>
         <AccountCard />
         {!collapsed && <label className="studio-search">
           <Search aria-hidden="true" />
@@ -109,8 +114,9 @@ export function AppSidebar({ children, ...props }: AppSidebarProps & { children:
         <WorkspaceNavigation {...props} />
         {/* Content panel: bordered, rounded, inset from the window edges; it scrolls on its own. */}
         <SidebarInset className="min-w-0 md:peer-data-[variant=inset]:m-3 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-0 md:peer-data-[variant=inset]:h-[calc(100svh-1.5rem)] md:peer-data-[variant=inset]:overflow-y-auto md:peer-data-[variant=inset]:rounded-[20px] md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-border md:peer-data-[variant=inset]:shadow-[0_1px_3px_0_#0000000d] dark:md:peer-data-[variant=inset]:shadow-none">
-          <header className="flex h-12 items-center px-3 md:hidden">
+          <header className="flex h-12 items-center gap-3 px-3 md:hidden">
             <SidebarTrigger aria-label="Open navigation" />
+            <BrandLogo />
           </header>
           {children}
         </SidebarInset>
