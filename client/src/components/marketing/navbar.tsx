@@ -48,7 +48,8 @@ function GithubLink() {
 
 export function Navbar() {
   const pathname = usePathname();
-  const [activeTab, setActiveTab] = useState(pathname === "/pricing" ? "Pricing" : "Home");
+  const pageTab = tabs.find(({ href }) => href === pathname)?.label ?? "";
+  const [activeTab, setActiveTab] = useState(pageTab);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -56,7 +57,7 @@ export function Navbar() {
     const updateScrollState = () => setIsScrolled(window.scrollY > 24);
     const syncActiveTab = () => {
       const tab = tabs.find(({ href }) => href === `${window.location.pathname}${window.location.hash}`);
-      setActiveTab(tab?.label ?? (pathname === "/pricing" ? "Pricing" : "Home"));
+      setActiveTab(tab?.label ?? pageTab);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsMenuOpen(false);
@@ -72,7 +73,7 @@ export function Navbar() {
       window.removeEventListener("scroll", updateScrollState);
       window.removeEventListener("keydown", closeOnEscape);
     };
-  }, [pathname]);
+  }, [pageTab]);
 
   const selectTab = (label: string) => {
     setActiveTab(label);

@@ -1,0 +1,84 @@
+.document {
+  background: var(--background);
+  color: #525252;
+  letter-spacing: -0.04em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+:global(.dark) .document {
+  --background: #191919;
+  --muted: #222;
+  --border: #404040;
+  color: #aaa;
+}
+
+.document :is(h1, section h2, [data-slot="card"] h2, strong, th, a[aria-current]) {
+  color: var(--foreground);
+}
+
+.document :is(strong, th) {
+  font-weight: 600;
+}
+
+.document p a {
+  color: #155dcc;
+}
+
+:global(.dark) .document p a {
+  color: #398aff;
+}
+
+.document a:hover {
+  text-decoration: underline;
+}
+
+.document table {
+  margin-bottom: 1.5rem;
+  background: var(--muted);
+  border-radius: 20px;
+  overflow: hidden;
+  text-align: left;
+}
+
+.document :is(th, td) {
+  padding: 12px 20px;
+  vertical-align: top;
+}
+
+.document th {
+  font-size: 14px;
+}
+
+.document td {
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 639px) {
+  .document table {
+    font-size: 14px;
+  }
+
+  .document :is(th, td) {
+    padding: 10px 8px;
+  }
+}
+
+@media print {
+  .document, .document * {
+    color: black !important;
+    background: white !important;
+  }
+
+  .document {
+    font-size: 11pt;
+  }
+
+  .document h2 {
+    break-after: avoid;
+  }
+
+  .document :is(tr, li, p) {
+    break-inside: avoid;
+  }
+}

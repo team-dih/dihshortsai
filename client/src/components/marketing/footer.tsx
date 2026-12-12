@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
+import { legalPages } from "@/lib/legal";
+import { FooterWordmark } from "./footer-wordmark";
 import { UnderlineToBackground } from "@/components/marketing/underline-to-background";
 
 type FooterLink = {
@@ -57,16 +59,23 @@ function FooterLinkList({ links }: { links: FooterLink[] }) {
 
 export function Footer() {
   return (
-    <div className="section-container mt-32">
-      <div className="grid w-full grid-cols-1 gap-10 md:grid-cols-2">
+    <FooterWordmark>
+      <footer className="z-2 grid w-full grid-cols-1 gap-10 md:grid-cols-2 lg:-mb-20">
         {/* left */}
         <div className="w-full sm:pl-12">
           <Link href="/" aria-label="Cliploom home" className="mb-4 inline-flex rounded-sm">
-            <BrandLogo alt="" className="h-8" />
+            <BrandLogo format="png" alt="" className="h-8" />
           </Link>
           <p className="text-muted-foreground text-sm">
             © 2026 Cliploom. All rights reserved.
           </p>
+          <nav aria-label="Legal" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+            {Object.values(legalPages).map(({ href, label }) => (
+              <Link key={href} href={href} className="hover:text-foreground hover:underline">
+                {label}
+              </Link>
+            ))}
+          </nav>
         </div>
 
         {/* right */}
@@ -87,7 +96,7 @@ export function Footer() {
             <FooterLinkList links={personalLinks} />
           </div>
         </div>
-      </div>
-    </div>
+      </footer>
+    </FooterWordmark>
   );
 }

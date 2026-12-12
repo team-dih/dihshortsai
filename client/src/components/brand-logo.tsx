@@ -1,14 +1,15 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-export function BrandLogo({ mark = false, alt = "Cliploom", className }: {
+export function BrandLogo({ mark = false, format = "svg", alt = "Cliploom", className }: {
   mark?: boolean;
+  format?: "svg" | "png";
   alt?: string;
   className?: string;
 }) {
   return (
     <Image
-      src={mark ? "/brand/cliploom-icon.svg" : "/brand/cliploom-logo.svg"}
+      src={`/brand/cliploom-${mark ? "icon" : "logo"}.${format}`}
       alt={alt}
       width={mark ? 100 : 163}
       height={mark ? 100 : 34}
