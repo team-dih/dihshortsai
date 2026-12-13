@@ -29,7 +29,7 @@ export function OverviewHeader() {
   return (
     <header className="flex flex-col gap-6 border-b pb-8 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0 space-y-2">
-        <h1 className="text-[2.125rem] leading-[1.1] font-semibold tracking-[-0.025em]">{hello}</h1>
+        <h1 className="text-[2.125rem] leading-[1.1] font-semibold tracking-tighter">{hello}</h1>
         <Summary />
       </div>
       <QuickStart />

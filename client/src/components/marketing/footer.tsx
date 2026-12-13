@@ -69,9 +69,9 @@ export function Footer() {
           <p className="text-muted-foreground text-sm">
             © 2026 Cliploom. All rights reserved.
           </p>
-          <nav aria-label="Legal" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <nav aria-label="Legal" className="mt-4 flex w-fit flex-wrap items-center gap-y-2 border-t pt-4 text-sm text-muted-foreground">
             {Object.values(legalPages).map(({ href, label }) => (
-              <Link key={href} href={href} className="hover:text-foreground hover:underline">
+              <Link key={href} href={href} className="px-2.5 leading-tight not-first:border-s first:ps-0 hover:text-foreground hover:underline">
                 {label}
               </Link>
             ))}

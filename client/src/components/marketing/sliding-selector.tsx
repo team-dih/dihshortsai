@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 type SlidingSelectorProps<T extends string> = {
@@ -15,13 +15,13 @@ type SlidingSelectorProps<T extends string> = {
 
 const styles = {
   plan: {
-    group: "grid grid-cols-3 gap-1 rounded-2xl border border-foreground/15 bg-background/70 p-1",
-    item: "grid min-h-14 min-w-0 cursor-pointer place-items-center rounded-xl px-1.5 py-2 text-center text-foreground/80 hover:bg-foreground/5 hover:text-foreground has-checked:text-background has-checked:hover:text-background has-focus-visible:z-20 has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring sm:px-2",
-    indicator: "bg-foreground shadow-sm",
+    group: "relative isolate grid grid-cols-3 gap-1 rounded-full bg-muted p-1",
+    item: "grid min-h-12 min-w-0 cursor-pointer place-items-center rounded-full px-1.5 py-2 text-center font-medium text-foreground has-focus-visible:z-20 has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring sm:px-2",
+    indicator: "grain-button",
   },
   navbar: {
-    group: "hidden h-11 items-center gap-1 md:flex",
-    item: "rounded-full px-4 py-2 text-foreground/65 hover:text-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground",
+    group: "relative hidden h-11 shrink-0 items-center gap-1 md:flex",
+    item: "rounded-full px-4 py-2 font-medium text-foreground/65 hover:text-foreground aria-[current=location]:text-foreground",
     indicator: "bg-accent shadow-(--glass-shadow)",
   },
   mobile: {
@@ -38,6 +38,36 @@ const styles = {
   },
 };
 
+function NavbarIndicator({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const indicator = ref.current;
+    const group = indicator?.parentElement;
+    const link = group?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!indicator || !group || !link) return;
+
+    // Local offsets stay stable while the fixed navbar resizes or the page scrolls.
+    const position = () => {
+      indicator.style.transform = `translateX(${link.offsetLeft}px)`;
+      indicator.style.width = `${link.offsetWidth}px`;
+    };
+    position();
+    const observer = new ResizeObserver(position);
+    observer.observe(group);
+    observer.observe(link);
+    return () => observer.disconnect();
+  }, [value]);
+
+  return (
+    <span
+      ref={ref}
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-y-1 left-0 rounded-full motion-safe:transition-[transform,width] motion-safe:duration-200 motion-safe:ease-out ${styles.navbar.indicator}`}
+    />
+  );
+}
+
 export function SlidingSelector<T extends string>({
   options,
   value,
@@ -50,14 +80,24 @@ export function SlidingSelector<T extends string>({
   const reduceMotion = useReducedMotion();
   const style = styles[variant];
   const itemClass = `relative text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring ${style.item}`;
+  const selectedIndex = options.findIndex(({ label: option }) => option === value);
 
   return (
     <div role="group" aria-label={label} className={style.group}>
+      {variant === "navbar" && value && <NavbarIndicator value={value} />}
+      {variant === "plan" && selectedIndex >= 0 && (
+        <span
+          aria-hidden="true"
+          className="grain-button pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-1rem)/3)] rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out"
+          style={{ transform: `translateX(calc(${selectedIndex} * (100% + 0.25rem)))` }}
+        />
+      )}
       {options.map(({ label: option, href, prefetch, content: optionContent }) => {
         const selected = option === value;
+        const billingLabel = variant === "plan" && selected ? "text-background" : "";
         const content = (
           <>
-            {selected && (
+            {selected && variant !== "navbar" && variant !== "plan" && (
               <motion.span
                 aria-hidden="true"
                 layoutId={indicatorId}
@@ -69,7 +109,7 @@ export function SlidingSelector<T extends string>({
                 }
               />
             )}
-            <span className="relative z-10">{optionContent ?? option}</span>
+            <span className={`relative z-10 ${billingLabel}`}>{optionContent ?? option}</span>
           </>
         );
         if (radioName) {
@@ -95,7 +135,7 @@ export function SlidingSelector<T extends string>({
             prefetch={prefetch}
             aria-current={selected ? "location" : undefined}
             className={itemClass}
-            onClick={() => onSelect(option)}
+            onNavigate={() => onSelect(option)}
           >
             {content}
           </Link>

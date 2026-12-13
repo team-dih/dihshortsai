@@ -1,7 +1,6 @@
 .document {
   background: var(--background);
   color: #525252;
-  letter-spacing: -0.04em;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -19,6 +18,10 @@
 
 .document :is(strong, th) {
   font-weight: 600;
+}
+
+.document > header p {
+  letter-spacing: var(--tracking-normal);
 }
 
 .document p a {

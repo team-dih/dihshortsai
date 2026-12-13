@@ -2,8 +2,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Base palette: shadcn Neutral. The marketing site uses it as is; app pages
- * (dashboard + editor) switch to the grayscale studio palette below. */
+/* Base tokens. The marketing and studio palettes are defined below. */
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -47,9 +46,9 @@
   --glass-shadow: 0 1px 2px 0 #0000000d, inset 0 0 0 1px #0000000f;
   --glass-ring: #0000000f;
 
-  --font-sans: "Inter", sans-serif;
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Playfair Display", serif;
-  --font-heading: var(--font-geist-sans), sans-serif;
+  --font-heading: var(--font-sans);
   --brand: #0a84ff;
   --bubble-out: #0a84ff;
   --bubble-in: #e9e9eb;
@@ -69,7 +68,10 @@
   --shadow-lg: 0px 4px 10px 0px hsl(0 0% 0% / 0.10), 0px 4px 6px -1px hsl(0 0% 0% / 0.10);
   --shadow-xl: 0px 4px 10px 0px hsl(0 0% 0% / 0.10), 0px 8px 10px -1px hsl(0 0% 0% / 0.10);
   --shadow-2xl: 0px 4px 10px 0px hsl(0 0% 0% / 0.25);
-  --tracking-normal: -0.005em;
+  --tracking-normal: 0px;
+  --tracking-body: -0.4px;
+  --tracking-heading: -0.75px;
+  --tracking-display: -0.9px;
   --spacing: 0.25rem;
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-700);
@@ -117,7 +119,6 @@
   --glass-shadow: inset 0 0 0 1px #ffffff14;
   --glass-ring: #ffffff14;
 
-  --font-sans: "Inter", sans-serif;
   --font-serif: "Playfair Display", serif;
   --font-mono: "JetBrains Mono", monospace;
   --radius: 0.75rem;
@@ -199,8 +200,8 @@
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
 
-  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
-  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
+  --tracking-tighter: var(--tracking-display);
+  --tracking-tight: clamp(var(--tracking-heading), -0.025em, var(--tracking-normal));
   --tracking-normal: var(--tracking-normal);
   --tracking-wide: calc(var(--tracking-normal) + 0.025em);
   --tracking-wider: calc(var(--tracking-normal) + 0.05em);
@@ -294,6 +295,14 @@
     letter-spacing: var(--tracking-normal);
   }
 
+  h2 {
+    letter-spacing: var(--tracking-heading);
+  }
+
+  p {
+    letter-spacing: var(--tracking-body);
+  }
+
   /*
    * Scrollbars: a thin, rounded thumb on a transparent track that follows the theme and
    * darkens on hover. Chrome, Edge and Safari use the ::-webkit-scrollbar rules (they ignore
@@ -334,14 +343,12 @@
 }
 
 /* ---------------------------------------------------------------------------
- * App shell sidebar (components/app-sidebar.tsx). It keeps its original design
- * (Geist, radius, tracking, row styles); its colours come from the active scheme below.
+ * App shell sidebar and menus use colours from the active scheme below.
  * ------------------------------------------------------------------------- */
 [data-slot="sidebar"]:has(.studio-brand),
 [data-slot="menu-popup"].studio-glass-menu,
 [data-slot="menu-popup"].studio-account-menu {
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.005em;
+
   --radius: 0.75rem;
 }
 [data-slot="sidebar-container"]:has(.studio-brand) {
@@ -485,9 +492,9 @@
  * Two schemes, picked in Settings > Appearance and stored as <html data-palette>
  * (lib/palette.ts, applied before paint by lib/palette-script.ts):
  *
- * - Neutral (default): greys with a faint cool tint. --brand is the outgoing iMessage
+ * - Neutral: greys with a faint cool tint. --brand is the outgoing iMessage
  *   blue, used only for state (focus, progress).
- * - Grayscale: the original hue-free greys. --brand is ink, so nothing is coloured.
+ * - Grayscale (default): hue-free greys shared with the marketing site.
  *
  * Every surface, the sidebar's included, reads from the active scheme so the two
  * never mix. Chat bubbles in previews are content, not chrome, and stay blue/gray.
@@ -529,8 +536,7 @@
 
   --radius: 0.5rem;
   --radius-2xl: 0.75rem;
-  --tracking-normal: 0em;
-  --font-heading: var(--font-app), ui-sans-serif, system-ui, sans-serif;
+
 }
 
 :root.dark:has(.app-shell) {
@@ -567,7 +573,8 @@
   --brand: #3b9bff;
 }
 
-:root[data-palette="grayscale"]:has(.app-shell) {
+:root:has(.marketing):not(:has(.app-shell)),
+:root:not([data-palette="neutral"]):has(.app-shell) {
   --background: #fafafa;
   --foreground: #0d0d0d;
   --card: #ffffff;
@@ -601,7 +608,8 @@
   --brand: #141414;
 }
 
-:root.dark[data-palette="grayscale"]:has(.app-shell) {
+:root.dark:has(.marketing):not(:has(.app-shell)),
+:root.dark:not([data-palette="neutral"]):has(.app-shell) {
   --background: #161616;
   --foreground: #f2f2f2;
   --card: #1b1b1b;
@@ -635,18 +643,13 @@
   --brand: #f2f2f2;
 }
 
-:root:has(.app-shell) body {
-  font-family: var(--font-app), ui-sans-serif, system-ui, sans-serif;
-}
-
 /* ---------------------------------------------------------------------------
  * Marketing site (app/(marketing)). Its layout renders a `.marketing` wrapper,
- * which keeps its own radius, type tracking and glass effect. Colours come from
- * the shared palette at the top of this file.
+ * which uses the grayscale palette with its own radius and glass effect.
  * ------------------------------------------------------------------------- */
 :root:has(.marketing) {
   --radius: .375rem;
-  --tracking-normal: 0em;
+
   --shadow-sm: 0 1px 3px 0px #0000001a, 0 1px 2px -1px #0000001a;
   --glass-bg: #ffffffb3;
   --glass-border: #00000014;
@@ -654,7 +657,7 @@
 }
 
 :root.dark:has(.marketing) {
-  --glass-bg: #0f101172;
+  --glass-bg: #16161699;
   --glass-border: #ffffff14;
   --glass-shadow: 0 20px 50px -10px #00000080, 0 10px 20px -5px #0000004d, inset 0 1px 1px 0 #ffffff59, inset 0 0 0 1px #ffffff0f, inset 0 -1px 2px 0 #0006;
 }
@@ -665,21 +668,58 @@
   }
 }
 
+.grain-button {
+  background-color: var(--foreground);
+  background-image: url("/brand/navbar-grain.png");
+  background-clip: padding-box;
+  color: var(--background);
+  border: 2px solid var(--foreground);
+}
+
+:root:not(.dark) .grain-button {
+  border: 0;
+  background-image: url("/brand/navbar-grain.png"), url("/brand/navbar-grain.png");
+}
+
+@utility muted-button-rim {
+  @apply inset-shadow-[0_1px_1px_rgb(255_255_255/0.9)] dark:inset-shadow-[0_1px_1px_rgb(255_255_255/0.14)];
+}
+
+.panel-frame {
+  --frame-gap: 7px;
+  --frame-top: #f8f8f8;
+  --frame-bottom: #ebebeb;
+  --frame-edge-top: #f0f0f0;
+  --frame-edge-bottom: #dcdcdc;
+  --frame-shadow: #00000012;
+  padding: var(--frame-gap);
+  border: 1px solid transparent;
+  border-radius: calc(1.25rem + var(--frame-gap) + 1px);
+  background:
+    linear-gradient(180deg, var(--frame-top), var(--frame-bottom)) padding-box,
+    linear-gradient(180deg, var(--frame-edge-top), var(--frame-edge-bottom)) border-box;
+  box-shadow: 0 4px 10px -6px var(--frame-shadow);
+}
+
+.dark .panel-frame {
+  --frame-gap: 8px;
+  --frame-top: #222222;
+  --frame-bottom: #202020;
+  --frame-edge-top: #343434;
+  --frame-edge-bottom: #303030;
+  --frame-shadow: transparent;
+}
+
+.panel-frame > * {
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 3px var(--frame-shadow);
+}
+
 .section-container {
   @apply mx-auto w-full max-w-6xl px-5 pb-20 sm:px-6 md:pb-28;
 }
 
 @theme inline {
-  --animate-rainbow: rainbow var(--speed, 2s) infinite linear;
-  @keyframes rainbow {
-    0% {
-      background-position: 0%;
-    }
-    100% {
-      background-position: 200%;
-    }
-  }
-
   /* Seamless loop for content duplicated once (marquees, scrolling placeholder scenery). */
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
   @keyframes marquee {
@@ -688,32 +728,6 @@
     }
   }
 
-  /* Entrance animations that run from the server HTML, without waiting for hydration. */
-  --animate-enter: enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-      filter: blur(6px);
-    }
-  }
-
-  /* Pair with an inline `rotate` for the resting angle; this rises and turns into it. */
-  --animate-phone-in: phone-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  @keyframes phone-in {
-    from {
-      opacity: 0;
-      transform: translateY(40px);
-      rotate: 0deg;
-    }
-  }
-
-  --animate-float: float 7s ease-in-out infinite;
-  @keyframes float {
-    50% {
-      transform: translateY(-10px);
-    }
-  }
 }
 
 /* Theme toggle (components/marketing/theme-toggle.tsx): reveal the incoming theme from the click position. */

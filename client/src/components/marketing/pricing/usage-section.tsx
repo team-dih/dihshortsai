@@ -12,10 +12,12 @@ const bodyCell = "px-5 py-3.5 sm:px-6";
 function TableCard({ title, description, children }: { title: string; description: ReactNode; children: ReactNode }) {
   return (
     <Reveal className="flex flex-col items-center">
-      <h2 className="text-center text-2xl font-medium tracking-tight text-foreground sm:text-3xl">{title}</h2>
+      <h2 className="text-center text-2xl font-medium text-foreground sm:text-3xl">{title}</h2>
       <p className="mt-3 max-w-xl text-center text-[15px] leading-relaxed text-foreground/70">{description}</p>
-      <div className="mt-8 w-full overflow-x-auto rounded-[24px] bg-card px-1 ring-1 ring-foreground/10 sm:px-2">
-        {children}
+      <div className="panel-frame mt-8 w-full">
+        <div className="overflow-x-auto border bg-card px-1 sm:px-2">
+          {children}
+        </div>
       </div>
     </Reveal>
   );

@@ -14,7 +14,7 @@ export function FooterWordmark({ children }: { children?: ReactNode }) {
     >
       {children}
       <VariableFontCursorProximity
-        className="z-1 select-none whitespace-nowrap bg-linear-to-b from-background from-30% bg-clip-text leading-tight! tracking-tight text-transparent text-[min(8rem,30vw)] sm:text-[min(16rem,30vw)] md:text-[min(18rem,30vw)] lg:text-[min(25rem,30vw)] font-(family-name:--font-instrument-serif) to-foreground/20 to-100%"
+        className="z-1 select-none whitespace-nowrap bg-linear-to-b from-background from-30% bg-clip-text leading-tight! tracking-[-0.025em] text-transparent text-[min(8rem,30vw)] sm:text-[min(16rem,30vw)] md:text-[min(18rem,30vw)] lg:text-[min(25rem,30vw)] font-(family-name:--font-instrument-serif) to-foreground/20 to-100%"
         containerRef={containerRef}
         fromFontVariationSettings="'wght' 400"
         toFontVariationSettings="'wght' 900"

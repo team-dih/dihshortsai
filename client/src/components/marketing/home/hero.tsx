@@ -1,121 +1,40 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { RainbowButton } from "@/components/marketing/rainbow-button";
+﻿import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { CreateLink } from "@/components/marketing/create-link";
 import { Serif } from "@/components/marketing/section-heading";
-import { primaryRainbow } from "@/components/marketing/brand";
-import { PhoneFrame, StatusBadge, TemplateScreen } from "@/components/marketing/template-screen";
-import { availableTemplates, templates, type Template } from "@/lib/template-catalog";
-import { cn } from "@/lib/utils";
-
-const bySlug = (slug: string) => templates.find((t) => t.slug === slug) as Template;
-
-const phones = [
-  { template: bySlug("would-you-rather"), className: "left-0 top-[14%] w-[38%]", rotate: -8, float: "[animation-delay:-3s]" },
-  { template: bySlug("reddit-stories"), className: "right-0 top-[18%] w-[38%]", rotate: 8, float: "[animation-delay:-5s]" },
-  { template: bySlug("fake-text"), className: "left-1/2 top-[4%] z-10 w-[47%] -translate-x-1/2", rotate: 0, float: "" },
-];
-
-// Entrances are CSS (globals.css), so the headline, the LCP element, shows as soon as the HTML paints.
-const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
+import { availableTemplates } from "@/lib/template-catalog";
 
 export function Hero() {
   return (
-    <section id="home" className="section-container scroll-mt-28 pt-32 md:pt-40">
-      <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-8">
-        <div className="flex flex-col items-start">
-          <div className="motion-safe:animate-enter">
-            <Link
-              href="/#templates"
-              className="group inline-flex items-center gap-2 rounded-full bg-foreground/[0.04] py-1 pr-3 pl-1 text-xs ring-1 ring-foreground/10 ring-inset transition-colors hover:bg-foreground/[0.07]"
-            >
-              <span className="rounded-full bg-primary px-2 py-0.5 font-medium text-primary-foreground">Early access</span>
-              <span className="text-muted-foreground group-hover:text-foreground">
-                {availableTemplates.length} templates live, more on the way
-              </span>
-              <ArrowRight aria-hidden="true" className="size-3 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-
-          <h1
-            style={delay(80)}
-            className="motion-safe:animate-enter mt-6 text-[2.75rem] leading-[1.02] font-medium tracking-tight text-foreground sm:text-6xl lg:text-[4.25rem]"
-          >
-            Make shorts from <Serif>templates,</Serif>
-            <br />
-            not timelines.
-          </h1>
-
-          <p style={delay(160)} className="motion-safe:animate-enter mt-6 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Cliploom turns a script, a list of questions or your own clips into a vertical video that&rsquo;s ready to
-            post. Pick a format, fill it in, export.
-          </p>
-
-          <div style={delay(240)} className="motion-safe:animate-enter mt-8 flex flex-wrap items-center gap-3">
-            <RainbowButton
-              asChild
-              href="/templates"
-              variant="outline"
-              size="lg"
-              className={cn("rounded-xl px-6", primaryRainbow.className)}
-              style={primaryRainbow.style}
-            >
-              Start creating
-              <ArrowRight aria-hidden="true" className="transition-transform duration-200 group-hover:-rotate-45" />
-            </RainbowButton>
-            <Link
-              href="/pricing"
-              prefetch={true}
-              className="inline-flex h-11 items-center rounded-xl px-5 text-sm font-medium text-foreground/80 ring-1 ring-foreground/15 ring-inset transition-colors hover:bg-accent hover:text-foreground"
-            >
-              See pricing
-            </Link>
-          </div>
-        </div>
-
-        <div className="relative mx-auto aspect-square w-full max-w-[26rem] sm:max-w-md lg:max-w-none">
-          {phones.map(({ template, className, rotate, float }, i) => (
-            <div
-              key={template.slug}
-              className={cn("absolute motion-safe:animate-phone-in", className)}
-              style={{ rotate: `${rotate}deg`, ...delay(200 + i * 100) }}
-            >
-              <div className={cn("animate-float motion-reduce:animate-none", float)}>
-                <PhoneFrame>
-                  <TemplateScreen template={template} />
-                </PhoneFrame>
-                {template.status !== "available" && (
-                  <StatusBadge status={template.status} className="absolute top-3 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur" />
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <FormatMarquee />
-    </section>
-  );
-}
-
-function FormatMarquee() {
-  const row = (copy: string) =>
-    templates.map((t) => (
-    <span key={`${copy}${t.slug}`} className="flex shrink-0 items-center gap-3 pr-8 text-sm text-muted-foreground">
-      <span
-        aria-hidden="true"
-        className={cn("size-1.5 rounded-full", t.status === "available" ? "bg-emerald-500" : "bg-muted-foreground/40")}
+    <section id="home" className="relative isolate flex flex-col items-center px-4 pt-28 text-center sm:pt-36">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -bottom-16 -z-10 bg-[url('/brand/navbar-grain.png')] opacity-55 [mask-image:radial-gradient(ellipse_at_50%_59%,black_14%,rgb(0_0_0/0.72)_35%,transparent_74%)] dark:opacity-70"
       />
-      {t.name}
-    </span>
-    ));
-
-  return (
-    <div className="mt-16 overflow-hidden border-y border-border/70 py-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] md:mt-20">
-      <p className="sr-only">Formats: {templates.map((t) => t.name).join(", ")}</p>
-      <div aria-hidden="true" className="flex w-max animate-marquee [--marquee-duration:60s] hover:[animation-play-state:paused] motion-reduce:animate-none">
-        {row("a-")}
-        {row("b-")}
+      <Link
+        href="/#templates"
+        className="group inline-flex items-center gap-2 rounded-full border bg-foreground/[0.035] py-1 pr-3 pl-1 text-xs transition-colors hover:bg-accent sm:text-sm"
+      >
+        <span className="rounded-full bg-blue-600 px-2 py-1 text-[11px] leading-none font-semibold text-white">Early access</span>
+        Explore {availableTemplates.length} video templates
+        <ChevronRight aria-hidden className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+      </Link>
+      <h1 className="mt-6 text-[min(9.2vw,4.5rem)] leading-[1.05] font-medium tracking-tighter">
+        Viral faceless videos.{" "}
+        <span className="block">
+          Create
+          <Serif className="ml-4 text-[1.16em] leading-none text-blue-600 dark:text-blue-500">in seconds</Serif>
+        </span>
+      </h1>
+      <p className="mt-5 max-w-[29em] text-base leading-snug text-balance text-muted-foreground sm:text-xl">
+        Make chat stories and Would You Rather videos with AI voices, captions and gameplay.
+      </p>
+      <div className="mt-8 flex items-center gap-5 sm:gap-7">
+        <CreateLink>Start creating</CreateLink>
+        <Link href="/pricing" prefetch className="py-3 text-sm font-medium text-muted-foreground hover:text-foreground">
+          See pricing
+        </Link>
       </div>
-    </div>
+    </section>
   );
 }

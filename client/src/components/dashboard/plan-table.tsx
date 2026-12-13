@@ -19,7 +19,7 @@ export function PlanTable() {
         description={`A one-minute Fake Text uses about ${perVideo} credits.`}
         action={<Button variant="ghost" size="sm" className="-me-2.5" render={<Link href="/pricing" />}>Full pricing</Button>}
       />
-      <Card className="overflow-hidden">
+      <Card framed className="overflow-hidden">
         <div aria-hidden="true" className="hidden gap-4 border-b bg-muted/60 px-5 py-2 text-xs font-medium text-muted-foreground sm:grid sm:grid-cols-[minmax(0,1fr)_6rem_7rem_8rem]">
           <span>Plan</span>
           <span className="text-right">Price</span>

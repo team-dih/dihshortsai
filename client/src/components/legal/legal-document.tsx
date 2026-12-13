@@ -37,8 +37,8 @@ export function Contact() {
 function Contents({ sections }: { sections: Section[] }) {
   return (
     <nav aria-label="Contents" className="mt-10 print:hidden">
-      <h2 className="text-xs tracking-[0.16em] uppercase">Contents</h2>
-      <ol className="mt-4 grid gap-x-6 gap-y-2 text-sm tracking-[-0.035em] sm:grid-cols-2">
+      <h2 className="text-sm font-semibold">Contents</h2>
+      <ol className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         {sections.map(({ id, title }, index) => (
           <li key={id}>
             <a className="flex hover:text-foreground" href={`#${id}`}>
@@ -61,8 +61,8 @@ export function LegalDocument({ page, introduction, summaryTitle = "In brief", s
           <nav aria-label="Breadcrumb" className="mb-8 flex gap-2 text-sm print:hidden">
             <Link href="/">Cliploom</Link> / <a href="#legal">Legal</a> / <span aria-current="page">{label}</span>
           </nav>
-          <h1 className="text-[2rem] leading-10 tracking-[-0.06em] sm:text-4xl">{label}</h1>
-          <div className="mt-4 text-[13px] leading-5 tracking-[-0.03em]">
+          <h1 className="text-[2rem] leading-10 tracking-tighter sm:text-4xl">{label}</h1>
+          <div className="mt-4 text-[13px] leading-5 tracking-wider">
             <p>Version {details.version} · {details.effectiveDate ? `Effective ${details.effectiveDate}` : "Draft for review"}</p>
             <p>{details.operator} · AI video creation tools</p>
             <p>{details.address || <Contact />}</p>
@@ -81,7 +81,7 @@ export function LegalDocument({ page, introduction, summaryTitle = "In brief", s
 
         {sections.map(({ id, title, table, clauses }, index) => (
           <section key={id} id={id} className="mt-16 scroll-mt-24 sm:mt-18 print:mt-7">
-            <h2 className="mb-6 text-2xl tracking-[-0.055em] sm:text-3xl print:mb-3">
+            <h2 className="mb-6 text-2xl sm:text-3xl print:mb-3">
               <span className="text-[#999]">{index + 1}.</span> {title}
             </h2>
             {table}

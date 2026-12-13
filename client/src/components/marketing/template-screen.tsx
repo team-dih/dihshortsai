@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { Play } from "lucide-react";
+import { Check, Play } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import type { Template, TemplatePreview, TemplateStatus } from "@/lib/template-catalog";
 import { cn } from "@/lib/utils";
 
@@ -46,18 +47,17 @@ export function PhoneFrame({ children, className }: { children: ReactNode; class
 export function StatusBadge({ status, className }: { status: TemplateStatus; className?: string }) {
   const available = status === "available";
   return (
-    <span
+    <Badge
+      variant="outline"
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ring-1 ring-inset",
-        available
-          ? "bg-emerald-500/10 text-emerald-700 ring-emerald-500/25 dark:text-emerald-300"
-          : "bg-foreground/[0.04] text-muted-foreground ring-foreground/10",
+        "rounded-full border-foreground/10 bg-foreground/5 px-2 text-xs dark:bg-foreground/5",
+        available ? "text-foreground/85" : "text-muted-foreground",
         className,
       )}
     >
-      <span className={cn("size-1.5 rounded-full", available ? "bg-emerald-500" : "bg-muted-foreground/60")} />
+      {available && <Check aria-hidden className="size-3" />}
       {available ? "Available" : "Coming soon"}
-    </span>
+    </Badge>
   );
 }
 

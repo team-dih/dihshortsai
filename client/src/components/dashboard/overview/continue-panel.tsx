@@ -26,7 +26,7 @@ export function ContinuePanel() {
   return (
     <section aria-labelledby="continue" className="space-y-3">
       <SectionHeading id="continue" title={!ready || latest ? "Continue editing" : "Make your first short"} />
-      <Card className="overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <Card framed className="overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="flex min-w-0 flex-col p-5 sm:p-6">
           {!ready ? <ProjectSkeleton /> : latest ? <Latest record={latest} /> : <FirstProject />}
         </div>
@@ -57,7 +57,7 @@ function Latest({ record }: { record: ProjectRecord }) {
       <div className="flex items-start gap-3.5">
         <TemplateGlyph templateId={templateId} className="size-10 rounded-lg [&_svg]:size-5" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg leading-snug font-semibold tracking-[-0.01em]">{projectTitle(project)}</p>
+          <p className="truncate text-lg leading-snug font-semibold">{projectTitle(project)}</p>
           <p className="text-[13px] text-muted-foreground tabular-nums">{templates[templateId].name}, {done} of {steps.length} steps done</p>
         </div>
       </div>
@@ -77,7 +77,7 @@ function FirstProject() {
   return (
     <>
       <div className="space-y-1">
-        <p className="text-lg leading-snug font-semibold tracking-[-0.01em]">A Fake Text takes five steps</p>
+        <p className="text-lg leading-snug font-semibold">A Fake Text takes five steps</p>
         <p className="max-w-md text-sm text-pretty text-muted-foreground">Each one saves in this browser as you go, so you can stop and come back.</p>
       </div>
       <Checklist steps={fakeTextSteps.map((s) => ({ ...s, done: false }))} />

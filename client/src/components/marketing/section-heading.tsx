@@ -2,8 +2,13 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** The italic Instrument Serif accent used in headings across the site. */
-export function Serif({ children }: { children: ReactNode }) {
-  return <span className="font-(family-name:--font-instrument-serif) font-normal italic">{children}</span>;
+export function Serif({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={
+    cn(
+      "font-(family-name:--font-instrument-serif) font-normal italic",
+      className
+    )
+  } >{children}</span>;
 }
 
 export function SectionHeading({

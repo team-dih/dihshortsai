@@ -3,7 +3,7 @@
 import { captionsSections } from "./editor-sections";
 
 import type { WhisperWebLanguage } from "@remotion/whisper-web";
-import { Captions, Download, FileUp, Plus, RefreshCw, Sparkles, Trash2, Upload } from "lucide-react";
+import { Download, FileUp, Plus, RefreshCw, Sparkles, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -111,7 +111,7 @@ function VideoPanel({ settings, onChange, onUploaded }: PanelProps & { onUploade
       if (file) void upload(file);
     }} />
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {video ? <Card className="bg-card">
+    {video ? <Card framed className="bg-card">
       <CardHeader>
         <CardTitle className="truncate">{video.name}</CardTitle>
         <CardDescription>{formatTimestamp(video.durationSeconds * 1000)} · {video.width} × {video.height}</CardDescription>

@@ -47,7 +47,7 @@ export function ProjectList({ limit }: { limit?: number }) {
   const selected = projects.find(({ project }) => project.id === action?.projectId)?.project;
 
   if (!ready) return (
-    <Card className="overflow-hidden" aria-busy="true" aria-label="Saved projects">
+    <Card framed className="overflow-hidden" aria-busy="true" aria-label="Saved projects">
       <ListHeader />
       <ul className="divide-y"><ProjectRowsSkeleton rows={Math.min(limit ?? 3, 3)} /></ul>
     </Card>
@@ -55,7 +55,7 @@ export function ProjectList({ limit }: { limit?: number }) {
 
   if (!projects.length) {
     return (
-      <Card>
+      <Card framed>
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon"><FolderOpen aria-hidden="true" /></EmptyMedia>
@@ -73,7 +73,7 @@ export function ProjectList({ limit }: { limit?: number }) {
   return (
     <div className="space-y-3">
       <ProjectFilterTabs filter={filter} setFilter={setFilter} tabs={tabs} />
-      <Card className="overflow-hidden">
+      <Card framed className="overflow-hidden">
         {matching.length > 0 ? <ListHeader /> : <NoMatchingProjects filter={filter} />}
         <ul className="divide-y">
           {matching.slice(0, limit).map((record) => {

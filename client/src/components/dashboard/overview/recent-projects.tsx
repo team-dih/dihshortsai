@@ -29,7 +29,7 @@ export function RecentProjects() {
 
       {ready && projects.length > 0 && <ProjectFilterTabs filter={filter} setFilter={setFilter} tabs={tabs} />}
 
-      <Card className="overflow-hidden">
+      <Card framed className="overflow-hidden">
         {!ready ? (
           <ul aria-busy="true" aria-label="Loading projects" className="divide-y"><ProjectRowsSkeleton /></ul>
         ) : projects.length === 0 ? (

@@ -20,7 +20,7 @@ export function ComingSoon() {
   return (
     <section aria-labelledby="coming-soon" className="space-y-3">
       <SectionHeading id="coming-soon" title="Coming soon" description={`${upcoming.length} more formats are in the works.`} />
-      <Card className="overflow-hidden">
+      <Card framed className="overflow-hidden">
         <ul className="divide-y">
           {upcoming.map((t) => (
             <li key={t.slug} className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-baseline sm:gap-4">

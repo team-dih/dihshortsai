@@ -80,7 +80,7 @@ export function EditorLayout({
         </section>
         <section aria-labelledby="preview-heading" className="mx-auto grid w-full min-w-0 max-w-sm gap-5 lg:sticky lg:top-24">
           <header className="grid gap-1">
-            <h2 id="preview-heading" className="text-lg leading-7 font-medium tracking-tight">Preview</h2>
+            <h2 id="preview-heading" className="text-lg leading-7 font-medium">Preview</h2>
             <span className="text-xs leading-5 text-muted-foreground">1080 × 1920</span>
           </header>
           <div className="relative flex aspect-[9/16] w-full flex-col items-center justify-center overflow-hidden rounded-xl bg-card text-center ring-1 ring-border">

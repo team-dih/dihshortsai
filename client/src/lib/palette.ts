@@ -7,7 +7,7 @@ import { PALETTE_KEY } from "@/lib/palette-script";
 /** App colour schemes; see the "App colour schemes" block in app/globals.css. */
 export type Palette = "neutral" | "grayscale";
 
-export const defaultPalette: Palette = "neutral";
+export const defaultPalette: Palette = "grayscale";
 
 const CHANGE = "app-palette-change";
 
@@ -21,12 +21,12 @@ function subscribe(onChange: () => void) {
 }
 
 function read(): Palette {
-  return document.documentElement.dataset.palette === "grayscale" ? "grayscale" : "neutral";
+  return document.documentElement.dataset.palette === "neutral" ? "neutral" : defaultPalette;
 }
 
 export function setPalette(palette: Palette) {
   const root = document.documentElement;
-  if (palette === "grayscale") root.dataset.palette = palette;
+  if (palette !== defaultPalette) root.dataset.palette = palette;
   else delete root.dataset.palette;
   try {
     if (palette === defaultPalette) localStorage.removeItem(PALETTE_KEY);

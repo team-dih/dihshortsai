@@ -21,7 +21,7 @@ export default function SettingsPage() {
 
       <section aria-labelledby="appearance" className="space-y-3">
         <SectionHeading id="appearance" title="Appearance" />
-        <Card className="divide-y overflow-hidden">
+        <Card framed className="divide-y overflow-hidden">
           <Row id="color-scheme-label" title="Color scheme" description="Neutral greys with blue for focus and progress, or plain grayscale with no colour at all.">
             <ColorSchemeSetting />
           </Row>
@@ -31,7 +31,7 @@ export default function SettingsPage() {
 
       <section aria-labelledby="storage" className="space-y-3">
         <SectionHeading id="storage" title="Storage" />
-        <Card className="overflow-hidden">
+        <Card framed className="overflow-hidden">
           <Row title="Project storage" description="Projects are saved in this browser. Clearing site data removes them, and they do not sync to other devices." />
         </Card>
       </section>

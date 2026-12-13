@@ -42,7 +42,7 @@ export function ConnectionsPanel() {
     }
   }
 
-  return <Card className="divide-y overflow-hidden">
+  return <Card framed className="divide-y overflow-hidden">
     {platforms.map(platform => {
       const info = platformInfo[platform];
       const entry = data?.[platform];

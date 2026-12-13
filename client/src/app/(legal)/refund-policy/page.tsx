@@ -1,21 +1,24 @@
 import Link from "next/link";
 import { Contact, LegalDocument, PolicyLink } from "@/components/legal/legal-document";
-import { legalDetails, legalMetadata } from "@/lib/legal";
+import { legalMetadata } from "@/lib/legal";
 
 export const metadata = legalMetadata("refund");
+
+const paddleSupportUrl = "https://paddle.net/";
+const cliploomDiscordUrl = "https://discord.gg/nWdxN2HyAk";
 
 export default function Page() {
   return (
     <LegalDocument
       page="refund"
       introduction={
-        <p>This policy explains how <strong>Cliploom</strong> handles subscription cancellations, refund requests and issues with credits. It also explains what information to send if you see a charge you don’t recognize.</p>
+        <p>Paddle is the seller for Cliploom purchases made through Paddle checkout and handles billing, cancellations and refunds for those purchases.</p>
       }
       summary={[
         ["Billing periods.", <>Compare the monthly, quarterly and yearly options on our <Link href="/pricing">pricing page</Link>.</>],
-        ["Cancellations.", "Tell us if you want to stop future renewals. Mention any past payment you also want us to review."],
-        ["Missing credits.", "Include the project name and the approximate time of the failed action."],
-        ["Refund requests.", <>Send your receipt reference and a description of the problem to <Contact />.</>],
+        ["Cancellations.", <>Use <strong>Manage subscription</strong> in your Paddle confirmation email to stop future renewals.</>],
+        ["Refunds and billing issues.", <>Use the support link on your Paddle receipt or contact <a href={paddleSupportUrl}>Paddle buyer support</a>.</>],
+        ["Product support.", <>Get help with missing credits, failed voiceovers or failed exports by <a href={cliploomDiscordUrl}>joining the Cliploom Discord</a> or emailing <Contact />.</>],
       ]}
       sections={[
         {
@@ -30,40 +33,31 @@ export default function Page() {
           id: "cancellation",
           title: "How to cancel",
           clauses: [
-            <>Check the subscription instructions on your receipt. If you need help stopping a renewal, contact <Contact /> with the email used for the purchase and the plan name.</>,
-            "Deleting a project or disconnecting a social account leaves billing unchanged. If you also want a past charge reviewed, identify that payment in your message.",
+            <>Open <strong>Manage subscription</strong> in your Paddle confirmation email and choose <strong>Cancel subscription</strong>. You can also request cancellation through <a href={paddleSupportUrl}>Paddle buyer support</a>.</>,
+            "Cancellation takes effect at the end of your current billing period and stops future renewals.",
           ],
         },
         {
           id: "eligibility",
           title: "Refund eligibility and deadlines",
           clauses: [
-            legalDetails.refundEligibility || "[Add eligibility rules for first purchases, renewals and used credits.]",
-            legalDetails.refundWindow || "[Add the request deadline and when it starts.]",
-            "This policy does not limit any rights you have under applicable law.",
-          ],
-        },
-        {
-          id: "errors",
-          title: "Duplicate charges and missing credits",
-          clauses: [
-            "If you see two charges for the same purchase, include the dates, amounts and receipt references for both transactions.",
-            "If a voiceover or video export failed after credits were deducted, include the project name, the action you tried and any error message. Remove private details from screenshots.",
+            <>See <a href="https://www.paddle.com/legal/refund-policy">Paddle’s Refund Policy</a> for eligibility, request deadlines and processing times. Your statutory consumer rights still apply.</>,
           ],
         },
         {
           id: "request",
-          title: "Requesting a refund",
+          title: "Refund requests and billing issues",
           clauses: [
-            <>Email <Contact /> from the address associated with your purchase. Include the receipt reference, date, amount, currency and reason for your request.</>,
-            <>Leave out full card numbers, security codes, passwords and API keys. Read our <PolicyLink page="privacy" /> for details about support messages.</>,
+            <>To request a refund, use the support link on your Paddle receipt or visit <a href={paddleSupportUrl}>Paddle buyer support</a> and select <strong>Request refund</strong>.</>,
+            "For a duplicate or unrecognized charge, contact Paddle and include the dates, amounts and any receipt references you have.",
           ],
         },
         {
-          id: "processing",
-          title: "Approved refunds",
+          id: "errors",
+          title: "Missing credits and technical issues",
           clauses: [
-            legalDetails.refundTiming || "[Add the refund method and expected processing time.]",
+            <>For missing credits, a failed voiceover or a failed export, report the issue on the <a href={cliploomDiscordUrl}>Cliploom Discord</a> or email <Contact />. Include the approximate time, the action you tried and any error message. If the issue persists, contact <a href={paddleSupportUrl}>Paddle buyer support</a> with the details and any response you received from Cliploom.</>,
+            <>Use email if your report includes private account or project details. Remove private details from screenshots before posting them on Discord. Read our <PolicyLink page="privacy" /> for details about support messages.</>,
           ],
         },
       ]}

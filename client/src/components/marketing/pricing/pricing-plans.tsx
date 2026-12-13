@@ -25,6 +25,11 @@ export function PricingPlans() {
         <h1 id="pricing-title">Plans Made for<br />Teams of All Sizes</h1>
         <p>From solo creators to studios, choose the<br /> right plan for your next video.</p>
       </header>
+      <div className={styles.period}>
+        <SlidingSelector label="Billing period" variant="plan" radioName="billing-period" value={period.label}
+          options={billingPeriods.map((p) => ({ label: p.label, content: p.discount ? `${p.label} · −${Math.round(p.discount * 100)}%` : p.label }))}
+          onSelect={(label) => setPeriodId(billingPeriods.find((p) => p.label === label)!.id)} />
+      </div>
       <div className={styles.grid}>
         {plans.map((plan) => {
           const { perMonth, total } = priceForPeriod(plan, period);
@@ -49,11 +54,6 @@ export function PricingPlans() {
             </Card>
           );
         })}
-      </div>
-      <div className={styles.period}>
-        <SlidingSelector label="Billing period" variant="plan" radioName="billing-period" value={period.label}
-          options={billingPeriods.map((p) => ({ label: p.label, content: p.discount ? `${p.label} · −${Math.round(p.discount * 100)}%` : p.label }))}
-          onSelect={(label) => setPeriodId(billingPeriods.find((p) => p.label === label)!.id)} />
       </div>
       <p className={styles.notice}>{pricingNotice} Estimates use {referenceCredits} credits per minute with narration and captions.</p>
     </section>

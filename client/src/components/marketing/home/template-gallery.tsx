@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeftRight,
-  ArrowRight,
   Captions,
   FileText,
   Gamepad2,
@@ -20,8 +19,7 @@ import {
   Split,
   type LucideIcon,
 } from "lucide-react";
-import { RainbowButton } from "@/components/marketing/rainbow-button";
-import { brandRainbow } from "@/components/marketing/brand";
+import { CreateLink } from "@/components/marketing/create-link";
 import { Reveal } from "@/components/marketing/reveal";
 import { SectionHeading, Serif } from "@/components/marketing/section-heading";
 import { PhoneFrame, StatusBadge, TemplateScreen } from "@/components/marketing/template-screen";
@@ -211,17 +209,7 @@ function TemplateDetail({ template }: { template: Template }) {
         <h3 className="text-xl font-medium tracking-tight text-foreground sm:text-2xl">{template.name}</h3>
         <p className="text-sm leading-relaxed text-muted-foreground">{template.description}</p>
         {available ? (
-          <RainbowButton
-            asChild
-            href="/templates"
-            variant="outline"
-            size="lg"
-            className="mt-2 w-full rounded-xl px-4"
-            style={brandRainbow}
-          >
-            Use this template
-            <ArrowRight aria-hidden="true" className="transition-transform duration-200 group-hover:-rotate-45" />
-          </RainbowButton>
+          <CreateLink compact>Use this template</CreateLink>
         ) : (
           <p className="mt-2 flex h-11 w-full items-center justify-center rounded-xl bg-foreground/[0.03] px-4 text-sm text-muted-foreground ring-1 ring-foreground/10 ring-inset">
             In development

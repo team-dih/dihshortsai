@@ -10,10 +10,7 @@ export const legalDetails = {
   effectiveDate: "",
   operator: "Cliploom",
   address: "",
-  email: "",
-  refundEligibility: "",
-  refundWindow: "",
-  refundTiming: "",
+  email: "originodigital@gmail.com",
 };
 
 export function legalMetadata(page: keyof typeof legalPages) {
