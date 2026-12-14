@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { SlidingSelector } from "@/components/marketing/sliding-selector";
 import { ThemeToggle } from "@/components/marketing/theme-toggle";
+import { authConfigured, getAuthClient } from "@/lib/supabase-auth";
 
 const tabs = [
   { label: "Home", href: "/" },
@@ -18,13 +19,25 @@ const tabs = [
 
 const themeToggleClass = "size-10 rounded-full bg-transparent p-0 text-foreground hover:bg-accent";
 
-function DashboardLink({ className = "" }: { className?: string }) {
+function useSignedIn() {
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    if (!authConfigured) return;
+    const auth = getAuthClient();
+    void auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+    const { data } = auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session)));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return signedIn;
+}
+
+function DashboardLink({ signedIn, className = "" }: { signedIn: boolean; className?: string }) {
   return (
     <Link
-      href="/dashboard"
+      href={signedIn ? "/dashboard" : "/signup"}
       className={`grain-button group inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pr-1.5 pl-3.5 text-sm font-medium transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${className}`}
     >
-      Dashboard
+      {signedIn ? "Dashboard" : "Sign up"}
       <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white/15 dark:bg-white">
         <ArrowUpRight aria-hidden="true" className="size-3.5 motion-safe:transition-transform group-hover:translate-x-0.5" />
       </span>
@@ -52,6 +65,7 @@ export function Navbar() {
   const [activeTab, setActiveTab] = useState(pageTab);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const signedIn = useSignedIn();
 
   useEffect(() => {
     const updateScrollState = () => setIsScrolled(window.scrollY > 24);
@@ -115,12 +129,11 @@ export function Navbar() {
       <div className="pointer-events-auto hidden items-center justify-self-end gap-1 md:flex md:pr-1">
         <GithubLink />
         <ThemeToggle className={themeToggleClass} />
-        <Link href="/login" className="rounded-full px-2 py-2 text-sm font-medium whitespace-nowrap hover:bg-accent">Log in</Link>
-        <DashboardLink className="ml-1" />
+        <DashboardLink signedIn={signedIn} className="ml-1" />
       </div>
 
       <div className="flex shrink-0 items-center gap-1 md:hidden">
-        <DashboardLink />
+        <DashboardLink signedIn={signedIn} />
         <button
           type="button"
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
@@ -146,7 +159,7 @@ export function Navbar() {
           >
             <SlidingSelector options={tabs} value={activeTab} onSelect={selectTab} label="Sections" variant="mobile" />
             <div className="mt-2 flex items-center gap-1 border-t border-(--glass-border) px-2 pt-2">
-              <Link href="/login" className="mr-auto px-2 py-2 font-medium">Log in</Link>
+              <span className="mr-auto" />
               <GithubLink />
               <ThemeToggle className={themeToggleClass} />
             </div>

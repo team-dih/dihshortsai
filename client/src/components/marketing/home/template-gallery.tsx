@@ -83,7 +83,8 @@ export function TemplateGallery() {
         </div>
 
         <LayoutGroup id="template-gallery">
-          <motion.ul layout className="isolate grid content-start gap-1 sm:grid-cols-2 lg:order-1">
+          <div className="@container min-w-0 lg:order-1">
+          <motion.ul layout className="isolate grid content-start gap-1 @xl:grid-cols-2">
             <AnimatePresence mode="popLayout" initial={false}>
               {visible.map((template) => (
                 <motion.li
@@ -104,6 +105,7 @@ export function TemplateGallery() {
               ))}
             </AnimatePresence>
           </motion.ul>
+          </div>
         </LayoutGroup>
       </div>
     </section>

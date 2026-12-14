@@ -62,7 +62,7 @@ export function AuthForm({ signup }: { signup: boolean }) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const password = String(fields.get("password") ?? "");
-    const token = String(fields.get("code") ?? "").trim();
+    const token = String(fields.get("code") ?? "").replace(/\D/g, "");
     const address = email.trim();
 
     void run(async () => {
@@ -190,7 +190,10 @@ export function AuthForm({ signup }: { signup: boolean }) {
               {step === "verify" ? "Enter the verification code sent to " : "If an account exists, we sent a reset code to "}
               <strong className="font-medium text-foreground">{email.trim()}</strong>.
             </p>
-            <Field id="code" label={step === "verify" ? "Verification code" : "Reset code"} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="6-digit code" autoFocus />
+            <Field id="code" label={step === "verify" ? "Verification code" : "Reset code"} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,8}" placeholder="8-digit code" autoFocus onInput={(event) => {
+              const input = event.currentTarget;
+              input.value = input.value.replace(/\D/g, "").slice(0, 8);
+            }} />
           </>
         )}
         {(credentials || step === "new-password") && (
