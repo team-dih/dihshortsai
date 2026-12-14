@@ -1,28 +1,31 @@
 "use client";
 
-import { ChevronsUpDown, CreditCard, LogOut, Settings, Sparkles } from "lucide-react";
+import { ChevronsUpDown, CircleArrowUp, CreditCard, LogOut, Moon, Plus, Settings, Sun, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/auth-js";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  Menu, MenuPopup, MenuGroup, MenuItem, MenuGroupLabel, MenuSeparator, MenuTrigger,
-} from "@/components/ui/menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Menu, MenuPopup, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { toastManager } from "@/components/ui/toast";
 import { authConfigured, getAuthClient } from "@/lib/supabase-auth";
+import { cn } from "@/lib/utils";
 
 export type AccountPlan = "free" | "creator" | "pro";
 
 export type Account = {
   name: string;
+  email?: string;
   avatarUrl?: string;
   plan: AccountPlan;
+  credits?: number;
 };
 
-const planLabels: Record<AccountPlan, string> = { free: "Free plan", creator: "Creator plan", pro: "Pro plan" };
+const planLabels: Record<AccountPlan, string> = { free: "Free", creator: "Creator", pro: "Pro" };
 
 // Fallback identity for the guest workspace.
 export const demoAccount: Account = { name: "Demo User", plan: "free" };
@@ -33,12 +36,21 @@ function initials(name: string) {
 
 export function AccountCard({ account: fallback = demoAccount }: { account?: Account }) {
   const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
   const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(authConfigured);
   const [signingOut, setSigningOut] = useState(false);
   const { isMobile, setOpenMobile } = useSidebar();
-  const fullName: unknown = user?.user_metadata.full_name;
-  const account = user
-    ? { ...fallback, name: typeof fullName === "string" && fullName.trim() ? fullName : user.email ?? "Cliploom user" }
+  const meta = user?.user_metadata ?? {};
+  const fullName: unknown = meta.full_name;
+  const avatar: unknown = meta.avatar_url ?? meta.picture;
+  const account: Account = user
+    ? {
+      ...fallback,
+      name: typeof fullName === "string" && fullName.trim() ? fullName : user.email ?? "Cliploom user",
+      email: user.email,
+      avatarUrl: typeof avatar === "string" ? avatar : fallback.avatarUrl,
+    }
     : fallback;
   const plan = planLabels[account.plan];
   const close = () => { if (isMobile) setOpenMobile(false); };
@@ -47,6 +59,7 @@ export function AccountCard({ account: fallback = demoAccount }: { account?: Acc
     if (!authConfigured) return;
     const { data: { subscription } } = getAuthClient().onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+      setLoading(false);
     });
     return () => subscription.unsubscribe();
   }, []);
@@ -65,44 +78,96 @@ export function AccountCard({ account: fallback = demoAccount }: { account?: Acc
     }
   }
 
-  const identity = <>
-    <Avatar className="size-9 rounded-lg after:rounded-lg">
-      {account.avatarUrl && <AvatarImage src={account.avatarUrl} alt="" />}
-      <AvatarFallback className="rounded-lg">{initials(account.name)}</AvatarFallback>
+  const identity = (size: string) => <>
+    <Avatar className={cn(size, "rounded-full")}>
+      {account.avatarUrl && <AvatarImage src={account.avatarUrl} alt="" referrerPolicy="no-referrer" />}
+      <AvatarFallback className="rounded-full text-xs bg-secondary">{initials(account.name)}</AvatarFallback>
     </Avatar>
     <span className="grid min-w-0 flex-1 text-left leading-tight">
-      <span className="truncate text-[13px] text-muted-foreground">{plan}</span>
-      <span className="truncate text-[15px] font-medium">{account.name}</span>
+      <span className="truncate text-[14px] font-medium text-foreground">{account.name}</span>
+      <span className="truncate text-[12.5px] text-muted-foreground">{account.email ?? `${plan} plan`}</span>
     </span>
   </>;
+
+  const item = "gap-3 rounded-lg px-2.5 py-2 text-[14px] [&_svg]:size-[18px] [&_svg]:text-muted-foreground";
+
+  if (loading) return (
+    <div aria-hidden="true" className="flex h-[52px] items-center gap-2.5 rounded-2xl bg-sidebar-accent/60 px-2 group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-1">
+      <Skeleton className="size-9 shrink-0 rounded-full" />
+      <div className="grid flex-1 gap-1.5 group-data-[collapsible=icon]:hidden">
+        <Skeleton className="h-3.5 w-24" />
+        <Skeleton className="h-3 w-32" />
+      </div>
+    </div>
+  );
 
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <Menu>
           <MenuTrigger
-            render={<SidebarMenuButton size="lg" tooltip={`${account.name} · ${plan}`} aria-label={`Account: ${account.name}, ${plan}`}
-              className="h-[60px] gap-2.5 rounded-xl border border-sidebar-border bg-(--studio-raised) px-2.5 shadow-(--studio-lift) hover:bg-sidebar-accent data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent" />}
+            render={<SidebarMenuButton size="lg" tooltip={account.name} aria-label={`Account: ${account.name}, ${plan} plan`}
+              className="h-[52px] gap-2.5 rounded-2xl! bg-muted hover:bg-secondary/60 px-2 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-1!" />}
           >
-            {identity}
-            <ChevronsUpDown className="ml-auto text-muted-foreground" aria-hidden="true" />
+            {identity("size-9")}
+            <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
           </MenuTrigger>
-          <MenuPopup align="start" side={isMobile ? "bottom" : "right"} sideOffset={8} className="studio-account-menu w-60">
-            <MenuGroup>
-              <MenuGroupLabel className="flex items-center gap-2.5 px-1.5 py-1.5 font-normal text-foreground">{identity}</MenuGroupLabel>
-            </MenuGroup>
-            <MenuSeparator />
-            {account.plan !== "pro" && <>
-              <MenuItem render={<Link href="/billing" />} onClick={close}><Sparkles aria-hidden="true" /> Upgrade plan</MenuItem>
-              <MenuSeparator />
-            </>}
-            <MenuItem render={<Link href="/settings" />} onClick={close}><Settings aria-hidden="true" /> Settings</MenuItem>
-            <MenuItem render={<Link href="/billing" />} onClick={close}><CreditCard aria-hidden="true" /> Billing</MenuItem>
-            {user && (
-              <MenuItem disabled={signingOut} onClick={() => void signOut()}>
-                <LogOut aria-hidden="true" /> Log out
+          <MenuPopup align="start" side={isMobile ? "bottom" : "right"} sideOffset={8}
+            className="bg-popover w-[min(18.5rem,calc(100vw-1.5rem))] rounded-2xl before:rounded-[calc(1rem-1px)] [&>div]:p-1.5">
+            <div className="flex items-center gap-2.5 px-2 pt-1.5 pb-2.5">
+              {identity("size-10")}
+              <span className="shrink-0 self-start rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{plan}</span>
+            </div>
+
+            <div className="mx-0.5 mb-1.5 rounded-xl border bg-sidebar/30 p-3">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                  <Zap aria-hidden="true" className="size-4 text-blue-500" /> Credits
+                </span>
+                <Link href="/billing" onClick={close}
+                  className="inline-flex h-7 items-center gap-1 rounded-full bg-muted px-2.5 text-[13px] font-medium transition-colors hover:bg-accent">
+                  <Plus aria-hidden="true" className="size-3.5" /> Add
+                </Link>
+              </div>
+              <p className="mt-1 text-xl font-semibold tabular-nums">
+                {(account.credits ?? 0).toLocaleString()} <span className="text-sm font-normal text-muted-foreground">left</span>
+              </p>
+              <div className="mt-2.5 h-1 rounded-full bg-foreground/10" />
+              <p className="mt-2.5 text-xs text-muted-foreground">Voiceovers, AI scripts and video exports</p>
+            </div>
+
+            {account.plan !== "pro" && (
+              <MenuItem className={cn(item, "[&_svg]:text-blue-500")} render={<Link href="/billing" />} onClick={close}>
+                <CircleArrowUp aria-hidden="true" /> Upgrade plan
               </MenuItem>
             )}
+            <MenuItem className={item} render={<Link href="/billing" />} onClick={close}>
+              <CreditCard aria-hidden="true" /> Usage and billing
+            </MenuItem>
+            <MenuSeparator className="my-1.5" />
+            <MenuItem className={item} render={<Link href="/settings" />} onClick={close}>
+              <Settings aria-hidden="true" /> Settings
+            </MenuItem>
+            <MenuSeparator className="my-1.5" />
+            <div className="flex items-center gap-3 px-2.5 py-1.5 text-[14px]">
+              <Moon aria-hidden="true" className="size-[18px] text-muted-foreground" />
+              Appearance
+              <div role="group" aria-label="Theme" className="ml-auto flex rounded-full bg-muted p-0.5">
+                {([["light", Sun], ["dark", Moon]] as const).map(([value, Icon]) => (
+                  <button key={value} type="button" aria-label={`${value} theme`} aria-pressed={resolvedTheme === value}
+                    onClick={() => setTheme(value)}
+                    className="grid size-7 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm">
+                    <Icon aria-hidden="true" className="size-4" />
+                  </button>
+                ))}
+              </div>
+            </div>
+            {user && <>
+              <MenuSeparator className="my-1.5" />
+              <MenuItem className={item} disabled={signingOut} onClick={() => void signOut()}>
+                <LogOut aria-hidden="true" /> Log out
+              </MenuItem>
+            </>}
           </MenuPopup>
         </Menu>
       </SidebarMenuItem>

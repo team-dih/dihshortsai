@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { CreditCard, FolderOpen, LayoutGrid, PanelsTopLeft, Settings, Share2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 
@@ -30,14 +30,24 @@ const sections = [
 
 export function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  // Highlight the clicked tab right away instead of waiting for the new page to load.
+  const [clicked, setClicked] = useState<{ id: string; from: string; at: number }>();
+  const navigating = Boolean(clicked && clicked.from === pathname && clicked.id !== pathname);
+  const activeItem = navigating ? clicked!.id : pathname;
 
   return (
     <AppSidebar
       title="Cliploom"
       sections={sections}
-      activeItem={pathname}
+      activeItem={activeItem}
+      onSelect={id => setClicked({ id, from: pathname, at: Date.now() })}
       action={<CreateVideoMenu />}
     >
+      {clicked && (
+        <div role="progressbar" aria-label="Loading page" className="fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden">
+          <div key={clicked.at} className="h-full w-full origin-left animate-[nav-progress_300ms_forwards] bg-foreground/80" />
+        </div>
+      )}
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-[clamp(1.25rem,5%,3.5rem)] pt-8 pb-16 md:pt-12">
         {children}
       </div>

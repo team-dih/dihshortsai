@@ -56,6 +56,7 @@ function WorkspaceNavigation({ title, sections, activeItem, onSelect, action, da
         <SidebarMenuItem key={id}>
           <SidebarMenuButton render={href ? <Link href={href} /> : undefined}
             aria-label={label} tooltip={label} isActive={activeItem === id}
+            className="transition-[background-color,box-shadow,color,width,height,padding]! duration-200! ease-out!"
             aria-current={activeItem === id ? (href ? "page" : "true") : undefined}
             onClick={() => select(id)}>
             <Icon /><span>{label}</span>{showChevron && !collapsed && <ChevronRight className="ml-auto" />}

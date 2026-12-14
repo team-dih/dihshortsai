@@ -17,7 +17,7 @@ export function TemplateStrip() {
           type="button"
           disabled={!ready || Boolean(starting)}
           onClick={() => start(id)}
-          className="flex items-center gap-5 bg-card p-4 text-left outline-none transition-colors duration-150 hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default sm:p-5"
+          className="flex items-center gap-5 bg-card p-4 text-left outline-none transition-colors duration-150 hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-pointer sm:p-5"
         >
           <TemplateThumb templateId={id} className="w-20 text-lg lg:w-24" />
           <span className="min-w-0 space-y-1">
