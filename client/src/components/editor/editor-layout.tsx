@@ -1,9 +1,10 @@
 "use client";
 
 import { Play } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { AppSidebar, type SidebarSection } from "@/components/app-sidebar";
+import { QuickstartFooter, QuickstartHeader } from "./quickstart";
 
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -45,6 +46,7 @@ type EditorLayoutProps = {
 export function EditorLayout({
   name, onRename, sections, activeItem, onSelect, heading, description, sectionAction, preview, action, status, projectPending, children,
 }: EditorLayoutProps) {
+  const guide = { sections, activeItem, onSelect };
   return (
     <AppSidebar dashboardHref="/projects" title="Cliploom" sections={sections} pending={projectPending && sections.length === 0} activeItem={activeItem} onSelect={onSelect}>
       <header className="sticky top-0 z-10 mx-auto w-full max-w-6xl bg-background px-4 sm:px-8 xl:px-12">
@@ -68,6 +70,7 @@ export function EditorLayout({
       </header>
       <div className="mx-auto grid w-full max-w-6xl items-start gap-10 px-4 pt-7 pb-12 sm:px-8 sm:pt-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,min(34%,38dvh))] xl:gap-12 xl:px-12">
         <section aria-labelledby="editor-section" className="grid min-w-0 gap-5">
+          {!projectPending && <Suspense><QuickstartHeader {...guide} /></Suspense>}
           <header className="grid gap-1">
             <div className="flex min-h-7 items-center justify-between gap-3">
               {heading ? <h1 id="editor-section" className="text-xl font-semibold tracking-tight">{heading}</h1>
@@ -77,6 +80,7 @@ export function EditorLayout({
             {description && <p className="text-sm leading-5 text-muted-foreground">{description}</p>}
           </header>
           {children}
+          {!projectPending && <Suspense><QuickstartFooter {...guide} /></Suspense>}
         </section>
         <section aria-labelledby="preview-heading" className="mx-auto grid w-full min-w-0 max-w-sm gap-5 lg:sticky lg:top-24">
           <header className="grid gap-1">

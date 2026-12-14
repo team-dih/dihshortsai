@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { useProjectsReady, useProjectStore } from "@/lib/project-store";
 import { editorHref, templates, type TemplateId } from "@/lib/templates";
+import { QUICKSTART_PARAM } from "@/components/editor/quickstart";
 
 export const templateIds = Object.keys(templates) as TemplateId[];
 export const templateIcons = { "fake-text": MessagesSquare, "would-you-rather": Columns2, "auto-captions": Captions, "reddit-stories": FileText, story: BookOpenText } satisfies Record<TemplateId, LucideIcon>;
@@ -28,7 +29,7 @@ export function useStartProject() {
       setStarting(id);
       const projectId = createProject(id);
       if (name?.trim()) updateProject(projectId, (project) => ({ ...project, name: name.trim() }));
-      router.push(editorHref(projectId));
+      router.push(`${editorHref(projectId)}?${QUICKSTART_PARAM}=1`);
     },
   };
 }

@@ -123,7 +123,7 @@ function ParticipantsPanel({ project, update }: EditorProps) {
                   }} />
                 <div className="flex items-center gap-2">
                   <Button type="button" variant="secondary" aria-label={avatarAction} title={avatarAction}
-                    className="size-10 shrink-0 overflow-hidden rounded-full p-0 hover:ring-2 hover:ring-ring/50"
+                    className="size-10! shrink-0 overflow-hidden rounded-full p-0! hover:ring-2 hover:ring-ring/50"
                     onClick={() => avatarInputs.current[index]?.click()}>
                     {participant.avater
                       ? <NextImage src={participant.avater} alt="" width={40} height={40} unoptimized className="size-full object-cover" />

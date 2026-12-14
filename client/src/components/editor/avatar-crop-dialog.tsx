@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogPanel, DialogTitle } from "@/components/ui/dialog";
@@ -14,7 +14,6 @@ export function AvatarCropDialog({ image, onCancel, onSave }: {
   onCancel: () => void;
   onSave: (avatar: string) => void;
 }) {
-  const preview = useRef<HTMLCanvasElement>(null);
   const [zoom, setZoom] = useState(1);
   const [horizontal, setHorizontal] = useState(50);
   const [vertical, setVertical] = useState(50);
@@ -22,8 +21,10 @@ export function AvatarCropDialog({ image, onCancel, onSave }: {
   const left = (image.naturalWidth - cropSize) * horizontal / 100;
   const top = (image.naturalHeight - cropSize) * vertical / 100;
 
-  useEffect(() => {
-    const context = preview.current?.getContext("2d");
+  // Draws the crop onto a canvas. A callback ref, because the dialog mounts the preview canvas after
+  // its first render (portal + open animation): an effect would run before it exists and leave it blank.
+  const draw = useCallback((canvas: HTMLCanvasElement | null) => {
+    const context = canvas?.getContext("2d");
     if (!context) return;
     context.clearRect(0, 0, size, size);
     context.drawImage(image, left, top, cropSize, cropSize, 0, 0, size, size);
@@ -38,7 +39,7 @@ export function AvatarCropDialog({ image, onCancel, onSave }: {
         </DialogHeader>
         <DialogPanel className="grid gap-4">
         <canvas
-          ref={preview}
+          ref={draw}
           width={size}
           height={size}
           role="img"
@@ -57,7 +58,11 @@ export function AvatarCropDialog({ image, onCancel, onSave }: {
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
           <Button type="button" onClick={() => {
-            if (preview.current) onSave(preview.current.toDataURL("image/webp", 0.9));
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            draw(canvas);
+            onSave(canvas.toDataURL("image/webp", 0.9));
           }}>Use picture</Button>
         </DialogFooter>
       </DialogContent>
