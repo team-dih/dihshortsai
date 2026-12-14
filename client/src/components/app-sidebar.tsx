@@ -32,11 +32,13 @@ type AppSidebarProps = {
   onSelect?: (id: string) => void;
   /** Primary action rendered above the navigation groups. */
   action?: ReactNode;
+  /** Replaces the navigation filter, e.g. with a command palette trigger. */
+  search?: ReactNode;
   /** Sections are not known yet: show placeholder rows. */
   pending?: boolean;
 };
 
-function WorkspaceNavigation({ title, sections, activeItem, onSelect, action, dashboardHref, pending }: AppSidebarProps) {
+function WorkspaceNavigation({ title, sections, activeItem, onSelect, action, dashboardHref, pending, search }: AppSidebarProps) {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = !isMobile && state === "collapsed";
   const [query, setQuery] = useState("");
@@ -74,10 +76,10 @@ function WorkspaceNavigation({ title, sections, activeItem, onSelect, action, da
           <BrandLogo mark={collapsed} alt="" />
         </Link>
         <AccountCard />
-        {!collapsed && <label className="studio-search">
+        {search ?? (!collapsed && <label className="studio-search">
           <Search aria-hidden="true" />
           <SidebarInput type="search" placeholder="Search" aria-label="Search navigation" value={query} onChange={event => setQuery(event.target.value)} />
-        </label>}
+        </label>)}
       </SidebarHeader>
       <SidebarContent>
         {action && <SidebarGroup className="studio-action">{action}</SidebarGroup>}
