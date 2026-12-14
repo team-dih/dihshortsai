@@ -1,16 +1,13 @@
-import { siInstagram, siTiktok, siYoutube } from "simple-icons";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { platformInfo, type Platform } from "@/lib/social/platforms";
 
-const icons = { youtube: siYoutube, instagram: siInstagram, tiktok: siTiktok };
-
-/** The platform's logo in its brand colour (TikTok's black follows the text colour so it shows in dark mode). */
+/** The platform's logo in its brand colour, with a light TikTok mark in dark mode. */
 export function PlatformIcon({ platform, className }: { platform: Platform; className?: string }) {
-  const icon = icons[platform];
-  return <svg role="img" aria-label={platformInfo[platform].name} viewBox="0 0 24 24" className={cn("size-4 shrink-0", className)}
-    fill={platform === "tiktok" ? "currentColor" : `#${icon.hex}`}>
-    <path d={icon.path} />
-  </svg>;
+  return (
+    <Image src={`/brand/${platform}.png`} alt={platformInfo[platform].name} width={16} height={16} unoptimized
+      className={cn("size-4 shrink-0", platform === "tiktok" && "dark:invert", className)} />
+  );
 }
 
 /** The logo on a small bordered tile, for rows and lists. */

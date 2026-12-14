@@ -9,7 +9,7 @@ export function Hero() {
     <section id="home" className="relative isolate flex flex-col items-center px-4 pt-28 text-center sm:pt-36">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -bottom-16 -z-10 bg-[url('/brand/navbar-grain.png')] opacity-55 [mask-image:radial-gradient(ellipse_at_50%_59%,black_14%,rgb(0_0_0/0.72)_35%,transparent_74%)] dark:opacity-70"
+        className="pointer-events-none absolute inset-x-0 top-0 -bottom-16 -z-10 bg-[url('/brand/navbar-grain.png')] opacity-55 mask-[radial-gradient(ellipse_at_50%_59%,black_14%,rgb(0_0_0/0.72)_35%,transparent_74%)] dark:opacity-70"
       />
       <Link
         href="/#templates"

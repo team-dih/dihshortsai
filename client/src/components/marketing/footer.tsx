@@ -21,6 +21,8 @@ const pageLinks: FooterLink[] = [
   { label: 'Home', href: '/' },
   { label: 'Templates', href: '/#templates' },
   { label: 'Pricing', href: '/pricing' },
+  { label: 'Sign up', href: '/signup' },
+  { label: 'Log in', href: '/login' },
   { label: 'Dashboard', href: '/dashboard' },
 ];
 
@@ -64,7 +66,7 @@ export function Footer() {
         {/* left */}
         <div className="w-full sm:pl-12">
           <Link href="/" aria-label="Cliploom home" className="mb-4 inline-flex rounded-sm">
-            <BrandLogo format="png" alt="" className="h-8" />
+            <BrandLogo alt="" className="h-8" />
           </Link>
           <p className="text-muted-foreground text-sm">
             © 2026 Cliploom. All rights reserved.

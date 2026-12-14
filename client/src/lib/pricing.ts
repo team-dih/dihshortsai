@@ -2,7 +2,7 @@
  * Cliploom pricing, in one place. Everything on /pricing is derived from this file.
  *
  * These numbers are a draft (the page says so via `pricingNotice`). Billing is not wired
- * up yet; plan CTAs only link to the dashboard with the chosen plan and period.
+ * up yet; plan CTAs link to a checkout preview with the chosen plan and period.
  */
 
 export const pricingNotice =
@@ -107,6 +107,16 @@ export function videoCredits(video: VideoEstimate) {
     const cost = creditCosts.find((c) => c.id === step.cost);
     return sum + (cost ? cost.credits * step.quantity : 0);
   }, 0);
+}
+
+export function planFeatures(plan: Plan) {
+  return [
+    `${plan.creditsPerMonth.toLocaleString("en-US")} monthly credits`,
+    `About ${Math.floor(plan.creditsPerMonth / videoCredits(referenceVideo))} one-minute videos`,
+    "AI voiceovers and captions",
+    "1080p video rendering",
+    `Top up at ${plan.topUpCreditsPerDollar} credits per dollar`,
+  ];
 }
 
 export function priceForPeriod(plan: Plan, period: BillingPeriod) {

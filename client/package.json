@@ -18,6 +18,7 @@
     "@remotion/player": "^4.0.547",
     "@remotion/web-renderer": "^4.0.547",
     "@remotion/whisper-web": "4.0.547",
+    "@supabase/auth-js": "2.120.0",
     "@vercel/blob": "^2.9.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

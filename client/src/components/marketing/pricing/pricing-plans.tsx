@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { SlidingSelector } from "@/components/marketing/sliding-selector";
 import {
   billingPeriods, defaultBillingPeriod, formatUsd, plans, priceForPeriod,
-  pricingNotice, referenceVideo, videoCredits,
+  planFeatures, pricingNotice, referenceVideo, videoCredits,
 } from "@/lib/pricing";
 import styles from "./pricing-plans.module.css";
 
@@ -33,19 +33,13 @@ export function PricingPlans() {
       <div className={styles.grid}>
         {plans.map((plan) => {
           const { perMonth, total } = priceForPeriod(plan, period);
-          const features = [
-            `${plan.creditsPerMonth.toLocaleString("en-US")} monthly credits`,
-            `About ${Math.floor(plan.creditsPerMonth / referenceCredits)} one-minute videos`,
-            "AI voiceovers and captions",
-            "1080p video rendering",
-            `Top up at ${plan.topUpCreditsPerDollar} credits per dollar`,
-          ];
+          const features = planFeatures(plan);
           return (
             <Card key={plan.id} render={<article />} className={styles.card} data-featured={plan.highlighted}>
               <h2>{plan.name}</h2>
               <p className={styles.price}>{formatUsd(perMonth)} <small>/ month</small></p>
               <p className={styles.tagline}>{plan.tagline}</p>
-              <Button render={<Link href="/billing" />} className={styles.action}>Choose {plan.name}</Button>
+              <Button render={<Link href={`/checkout?plan=${plan.id}&period=${period.id}`} />} className={styles.action}>Choose {plan.name}</Button>
               <p className={styles.billing}>{period.months === 1 ? "Billed monthly" : `Billed ${formatUsd(total)} ${period.months === 12 ? "yearly" : "every 3 months"}`}</p>
               <div className={styles.features}>
                 <h3>{plan.name} plan includes</h3>
