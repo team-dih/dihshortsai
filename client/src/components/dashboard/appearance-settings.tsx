@@ -1,5 +1,9 @@
 "use client";
 
+import { Monitor, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useSyncExternalStore } from "react";
+
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { setPalette, usePalette, type Palette } from "@/lib/palette";
 import { cn } from "@/lib/utils";
@@ -30,6 +34,29 @@ export function ColorSchemeSetting() {
           {option.label}
         </SegmentedControlItem>
       ))}
+    </SegmentedControl>
+  );
+}
+
+/** Light / dark / system theme picker. */
+export function ThemeSetting() {
+  const { theme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const themes = [
+    { id: "light", label: "Light", icon: Sun },
+    { id: "dark", label: "Dark", icon: Moon },
+    { id: "system", label: "System", icon: Monitor },
+  ];
+  return (
+    <SegmentedControl role="radiogroup" aria-labelledby="theme-label">
+      {themes.map(({ id, label, icon: Icon }) => {
+        const checked = mounted && theme === id;
+        return (
+          <SegmentedControlItem key={id} role="radio" aria-checked={checked} data-checked={checked ? "" : undefined} onClick={() => setTheme(id)}>
+            <Icon aria-hidden="true" /> {label}
+          </SegmentedControlItem>
+        );
+      })}
     </SegmentedControl>
   );
 }

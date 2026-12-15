@@ -1,4 +1,5 @@
-import { ColorSchemeSetting } from "@/components/dashboard/appearance-settings";
+import { ColorSchemeSetting, ThemeSetting } from "@/components/dashboard/appearance-settings";
+import { DeleteEverything, DeleteProjects, DeleteUploads, StorageUsage } from "@/components/dashboard/storage-settings";
 import { PageHeading, SectionHeading } from "@/components/dashboard/page-heading";
 import { Card } from "@/components/ui/card";
 
@@ -25,14 +26,27 @@ export default function SettingsPage() {
           <Row id="color-scheme-label" title="Color scheme" description="Neutral greys with blue for focus and progress, or plain grayscale with no colour at all.">
             <ColorSchemeSetting />
           </Row>
-          <Row title="Light and dark" description="Switch with the button at the bottom of the sidebar." />
+          <Row id="theme-label" title="Theme" description="Light, dark, or follow your device setting.">
+            <ThemeSetting />
+          </Row>
         </Card>
       </section>
 
       <section aria-labelledby="storage" className="space-y-3">
         <SectionHeading id="storage" title="Storage" />
-        <Card framed className="overflow-hidden">
-          <Row title="Project storage" description="Projects are saved in this browser. Clearing site data removes them, and they do not sync to other devices." />
+        <Card framed className="divide-y overflow-hidden">
+          <Row title="Space used" description="Projects and files are saved in this browser only. They don't sync to other devices.">
+            <StorageUsage />
+          </Row>
+          <Row title="Uploads and generated files" description="Backgrounds, pictures and music you uploaded, plus generated voiceovers. Projects are kept.">
+            <DeleteUploads />
+          </Row>
+          <Row title="Projects" description="Every project saved in this browser.">
+            <DeleteProjects />
+          </Row>
+          <Row title="All site data" description="Projects, uploads, generated files and cached models. Starts this browser fresh.">
+            <DeleteEverything />
+          </Row>
         </Card>
       </section>
     </>

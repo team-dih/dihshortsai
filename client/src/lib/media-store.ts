@@ -61,3 +61,12 @@ export async function runMediaTransaction<T>(
 }
 
 
+
+/** Deletes every uploaded and generated file (backgrounds, voiceovers, images, music) kept in this browser. */
+export async function clearMedia(): Promise<void> {
+  for (const name of ["backgrounds", "speech", "images", "music"] as const) {
+    await runMediaTransaction(name, "readwrite", store => store.clear());
+  }
+  mediaCache.clear();
+  cachedBytes = 0;
+}

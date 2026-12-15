@@ -9,26 +9,27 @@ export const pricingNotice =
   "Cliploom is in early access. Prices, credit amounts and plan limits may change before billing launches.";
 
 export type BillingPeriod = {
-  id: "monthly" | "quarterly" | "yearly";
+  id: "monthly" | "yearly";
   label: string;
   months: number;
-  /** Fraction taken off the monthly price, e.g. 0.2 = 20% off. */
+  /** Approximate saving shown on the period toggle; real prices live on each plan. */
   discount: number;
 };
 
 export const billingPeriods: BillingPeriod[] = [
   { id: "monthly", label: "Monthly", months: 1, discount: 0 },
-  { id: "quarterly", label: "3 months", months: 3, discount: 0.2 },
   { id: "yearly", label: "Yearly", months: 12, discount: 0.3 },
 ];
 
-export const defaultBillingPeriod: BillingPeriod["id"] = "quarterly";
+export const defaultBillingPeriod: BillingPeriod["id"] = "yearly";
 
 export type Plan = {
   id: string;
   name: string;
   tagline: string;
   monthlyPriceUsd: number;
+  /** Billed once a year. Must match the yearly plan in Whop. */
+  yearlyPriceUsd: number;
   creditsPerMonth: number;
   /** Credits you get for $1 when topping up on this plan. */
   topUpCreditsPerDollar: number;
@@ -41,6 +42,7 @@ export const plans: Plan[] = [
     name: "Creator",
     tagline: "For posting a few shorts a week.",
     monthlyPriceUsd: 12,
+    yearlyPriceUsd: 99,
     creditsPerMonth: 1000,
     topUpCreditsPerDollar: 80,
   },
@@ -49,6 +51,7 @@ export const plans: Plan[] = [
     name: "Pro",
     tagline: "For daily posting across a couple of channels.",
     monthlyPriceUsd: 29,
+    yearlyPriceUsd: 239,
     creditsPerMonth: 3000,
     topUpCreditsPerDollar: 100,
     highlighted: true,
@@ -58,6 +61,7 @@ export const plans: Plan[] = [
     name: "Studio",
     tagline: "For running several channels at volume.",
     monthlyPriceUsd: 59,
+    yearlyPriceUsd: 489,
     creditsPerMonth: 8000,
     topUpCreditsPerDollar: 120,
   },
@@ -120,8 +124,8 @@ export function planFeatures(plan: Plan) {
 }
 
 export function priceForPeriod(plan: Plan, period: BillingPeriod) {
-  const perMonth = plan.monthlyPriceUsd * (1 - period.discount);
-  return { perMonth, total: perMonth * period.months };
+  const total = period.id === "yearly" ? plan.yearlyPriceUsd : plan.monthlyPriceUsd * period.months;
+  return { perMonth: total / period.months, total };
 }
 
 export function formatUsd(value: number) {

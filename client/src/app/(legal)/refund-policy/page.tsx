@@ -15,7 +15,7 @@ export default function Page() {
         <p>Paddle is the seller for Cliploom purchases made through Paddle checkout and handles billing, cancellations and refunds for those purchases.</p>
       }
       summary={[
-        ["Billing periods.", <>Compare the monthly, quarterly and yearly options on our <Link href="/pricing">pricing page</Link>.</>],
+        ["Billing periods.", <>Compare the monthly and yearly options on our <Link href="/pricing">pricing page</Link>.</>],
         ["Cancellations.", <>Use <strong>Manage subscription</strong> in your Paddle confirmation email to stop future renewals.</>],
         ["Refunds and billing issues.", <>Use the support link on your Paddle receipt or contact <a href={paddleSupportUrl}>Paddle buyer support</a>.</>],
         ["Product support.", <>Get help with missing credits, failed voiceovers or failed exports by <a href={cliploomDiscordUrl}>joining the Cliploom Discord</a> or emailing <Contact />.</>],

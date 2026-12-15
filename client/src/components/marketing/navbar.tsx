@@ -45,20 +45,6 @@ function DashboardLink({ signedIn, className = "" }: { signedIn: boolean; classN
   );
 }
 
-function GithubLink() {
-  return (
-    <a
-      href="https://github.com/ItzFalco08"
-      target="_blank"
-      rel="noreferrer"
-      aria-label="GitHub"
-      className="flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent"
-    >
-      <Image src="/brand/github.png" alt="" width={20} height={20} unoptimized className="dark:invert" />
-    </a>
-  );
-}
-
 export function Navbar() {
   const pathname = usePathname();
   const pageTab = tabs.find(({ href }) => href === pathname)?.label ?? "";
@@ -127,7 +113,6 @@ export function Navbar() {
       </div>
 
       <div className="pointer-events-auto hidden items-center justify-self-end gap-1 md:flex md:pr-1">
-        <GithubLink />
         <ThemeToggle className={themeToggleClass} />
         <DashboardLink signedIn={signedIn} className="ml-1" />
       </div>
@@ -160,7 +145,6 @@ export function Navbar() {
             <SlidingSelector options={tabs} value={activeTab} onSelect={selectTab} label="Sections" variant="mobile" />
             <div className="mt-2 flex items-center gap-1 border-t border-(--glass-border) px-2 pt-2">
               <span className="mr-auto" />
-              <GithubLink />
               <ThemeToggle className={themeToggleClass} />
             </div>
           </motion.div>

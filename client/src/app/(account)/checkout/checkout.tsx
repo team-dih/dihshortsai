@@ -29,7 +29,7 @@ export function Checkout() {
     ?? billingPeriods.find((p) => p.id === defaultBillingPeriod)!;
   const { total, perMonth } = priceForPeriod(plan, period);
   const subtotal = plan.monthlyPriceUsd * period.months;
-  const cadence = period.months === 3 ? "every 3 months" : period.id;
+  const cadence = period.id;
 
   return (
     <div className="grid items-start gap-8 md:grid-cols-[1.13fr_1fr] lg:gap-12">
@@ -58,9 +58,9 @@ export function Checkout() {
         </details>
         <dl className="grid gap-3 text-sm tabular-nums">
           <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Subtotal ({period.label.toLowerCase()})</dt><dd>{formatUsd(subtotal)}</dd></div>
-          {period.discount > 0 && (
+          {subtotal > total && (
             <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">Plan discount ({Math.round(period.discount * 100)}%)</dt><dd>−{formatUsd(subtotal - total)}</dd>
+              <dt className="text-muted-foreground">Yearly discount</dt><dd>−{formatUsd(subtotal - total)}</dd>
             </div>
           )}
           <div className="mt-1 flex items-center justify-between gap-3 border-t border-foreground/10 pt-4 font-medium">
