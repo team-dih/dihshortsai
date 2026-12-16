@@ -25,8 +25,10 @@ const nextConfig: NextConfig = {
       // Cross-origin isolation, set on every page so client-side navigation keeps it. Auto Captions
       // transcribes on-device with @remotion/whisper-web, which needs SharedArrayBuffer.
       // "credentialless" still lets cross-origin media (voice previews) load, without cookies.
+      // /checkout is left out: the Whop payment iframe and its wallet popups can't load under them.
+      // Links into and out of /checkout are plain <a> tags so each side gets its own headers.
       {
-        source: "/:path*",
+        source: "/((?!checkout(?:/|$)).*)",
         headers: [
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },

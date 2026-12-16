@@ -22,3 +22,29 @@ export function getAuthClient() {
     detectSessionInUrl: false,
   });
 }
+
+/** fetch() to this app's API with the signed-in user's access token. */
+export async function authFetch(path: string, init?: RequestInit) {
+  const { data } = await getAuthClient().getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Not signed in.");
+  return fetch(path, { ...init, headers: { ...init?.headers, Authorization: `Bearer ${token}` } });
+}
+
+const afterAuthKey = "cliploom:after-auth";
+
+/** Remembers a page to return to once the user has logged in (survives the Google redirect). */
+export function returnAfterAuth(path: string) {
+  sessionStorage.setItem(afterAuthKey, path);
+}
+
+/**
+ * Where to go after logging in. A remembered page is opened with a full page load: checkout
+ * needs response headers that a client-side navigation would not pick up.
+ */
+export function goAfterAuth(router: { replace: (href: string) => void }) {
+  const path = sessionStorage.getItem(afterAuthKey);
+  sessionStorage.removeItem(afterAuthKey);
+  if (path?.startsWith("/") && !path.startsWith("//")) window.location.assign(path);
+  else router.replace("/dashboard");
+}

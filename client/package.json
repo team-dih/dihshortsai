@@ -20,6 +20,8 @@
     "@remotion/whisper-web": "4.0.547",
     "@supabase/auth-js": "2.120.0",
     "@vercel/blob": "^2.9.0",
+    "@whop/checkout": "^0.7.0",
+    "@whop/sdk": "^2.8.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.79.0",

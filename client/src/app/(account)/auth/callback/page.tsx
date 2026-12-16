@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getAuthClient } from "@/lib/supabase-auth";
+import { getAuthClient, goAfterAuth } from "@/lib/supabase-auth";
 
 export default function AuthCallback() {
   const router = useRouter();
@@ -19,7 +19,7 @@ export default function AuthCallback() {
         if (!code) throw new Error("Missing authorization code");
         const { data, error } = await getAuthClient().exchangeCodeForSession(code);
         if (error || !data.session) throw new Error("Could not complete authorization");
-        router.replace("/dashboard");
+        goAfterAuth(router);
       } catch {
         setFailed(true);
       }

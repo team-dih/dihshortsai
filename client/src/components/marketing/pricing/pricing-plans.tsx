@@ -1,7 +1,6 @@
 ﻿"use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Check, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,7 +38,7 @@ export function PricingPlans() {
               <h2>{plan.name}</h2>
               <p className={styles.price}>{formatUsd(perMonth)} <small>/ month</small></p>
               <p className={styles.tagline}>{plan.tagline}</p>
-              <Button render={<Link href={`/checkout?plan=${plan.id}&period=${period.id}`} />} className={styles.action}>Choose {plan.name}</Button>
+              <Button render={<a href={`/checkout?plan=${plan.id}&period=${period.id}`} />} className={styles.action}>Choose {plan.name}</Button>
               <p className={styles.billing}>{period.months === 1 ? "Billed monthly" : `Billed ${formatUsd(total)} ${period.months === 12 ? "yearly" : "every 3 months"}`}</p>
               <div className={styles.features}>
                 <h3>{plan.name} plan includes</h3>

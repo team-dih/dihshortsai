@@ -1,26 +1,21 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { ArrowLeft, Check, ChevronDown, CreditCard, Landmark, LockKeyhole, Wallet } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Check, ChevronDown, CircleCheck } from "lucide-react";
+import { WhopCheckoutEmbed } from "@whop/checkout/react";
 import { BrandLogo } from "@/components/brand-logo";
 import { createButtonClass } from "@/components/marketing/create-link";
 import { ThemeToggle } from "@/components/marketing/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { billingPeriods, defaultBillingPeriod, formatUsd, planFeatures, plans, priceForPeriod } from "@/lib/pricing";
+import { authConfigured, authFetch, getAuthClient, returnAfterAuth } from "@/lib/supabase-auth";
 import { cn } from "@/lib/utils";
 
-const methods = [
-  { name: "Apple Pay", logo: "apple-pay.png", detail: "Confirm the subscription in your Apple Wallet." },
-  { name: "Google Pay", logo: "google.svg", detail: "Choose a saved payment method in Google Pay." },
-  { name: "Card", icon: CreditCard, detail: "Enter your credit or debit card details with the payment provider." },
-  { name: "ACH", icon: Landmark, detail: "Connect a US bank account and authorize a bank transfer." },
-  { name: "PayPal", logo: "paypal.png", detail: "Sign in to PayPal to approve the subscription." },
-];
+// Checkout is served without cross-origin isolation so the Whop iframe can load. Links out of it
+// are plain <a> tags: a full page load gives the next page its isolation headers back.
 
 export function Checkout() {
   const params = useSearchParams();
@@ -29,23 +24,23 @@ export function Checkout() {
     ?? billingPeriods.find((p) => p.id === defaultBillingPeriod)!;
   const { total, perMonth } = priceForPeriod(plan, period);
   const subtotal = plan.monthlyPriceUsd * period.months;
-  const cadence = period.id;
 
   return (
     <div className="grid items-start gap-8 md:grid-cols-[1.13fr_1fr] lg:gap-12">
       <section aria-labelledby="checkout-plan" className="rounded-3xl bg-muted p-6 sm:p-8 dark:bg-accent">
         <header className="mb-7 flex items-center justify-between gap-3">
-          <Link href="/pricing" className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground hover:text-foreground">
+          <a href="/pricing" className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft aria-hidden className="size-3.5" /> Back to plans
-          </Link>
-          <Link href="/" aria-label="Cliploom home"><BrandLogo alt="" className="h-5" /></Link>
+          </a>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- full page load restores isolation headers */}
+          <a href="/" aria-label="Cliploom home"><BrandLogo alt="" className="h-5" /></a>
         </header>
         <p className="text-xs tracking-widest text-muted-foreground uppercase">Your plan</p>
         <h1 id="checkout-plan" className="mt-1.5 text-3xl font-medium tracking-tight">Cliploom {plan.name}</h1>
         <p className="mt-3 flex items-baseline gap-1.5 text-sm text-muted-foreground">
           <strong className="text-4xl font-medium tracking-tight text-foreground tabular-nums">{formatUsd(perMonth)}</strong> / month
         </p>
-        <p className="mt-1 text-sm text-muted-foreground">Billed {cadence}. Renews automatically. Cancel anytime.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Billed {period.id}. Renews automatically. Cancel anytime.</p>
         <details open className="group my-6 border-y border-foreground/10 py-5 text-sm">
           <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
             What’s included <ChevronDown className="size-4 group-open:rotate-180" />
@@ -68,63 +63,101 @@ export function Checkout() {
           </div>
         </dl>
       </section>
-      <PaymentForm key={plan.id + period.id} total={formatUsd(total)} cadence={cadence} />
+      <PaymentPanel key={plan.id + period.id} planId={plan.id} periodId={period.id} />
     </div>
   );
 }
 
-function PaymentForm({ total, cadence }: { total: string; cadence: string }) {
-  const [method, setMethod] = useState(methods[0].name);
-  const [review, setReview] = useState(false);
+type Session =
+  | { status: "loading" }
+  | { status: "login" }
+  | { status: "error"; message: string }
+  | { status: "ready"; sessionId: string; email?: string }
+  | { status: "done" };
+
+function PaymentPanel({ planId, periodId }: { planId: string; periodId: string }) {
+  const { resolvedTheme } = useTheme();
+  const [session, setSession] = useState<Session>({ status: "loading" });
+
+  useEffect(() => {
+    let cancelled = false;
+    const start = async () => {
+      if (!authConfigured) return { status: "error", message: "Accounts aren’t set up on this server yet." } as const;
+      const { data } = await getAuthClient().getSession();
+      if (!data.session) return { status: "login" } as const;
+      const response = await authFetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: planId, period: periodId }),
+      });
+      const body = await response.json().catch(() => ({})) as { sessionId?: string; error?: string };
+      if (response.status === 401) return { status: "login" } as const;
+      if (!response.ok || !body.sessionId) return { status: "error", message: body.error ?? "Couldn’t start checkout. Try again." } as const;
+      return { status: "ready", sessionId: body.sessionId, email: data.session.user.email } as const;
+    };
+    start()
+      .catch(() => ({ status: "error", message: "Couldn’t start checkout. Try again." } as const))
+      .then((next) => { if (!cancelled) setSession(next); });
+    return () => { cancelled = true; };
+  }, [planId, periodId]);
+
+  function logIn() {
+    returnAfterAuth(window.location.pathname + window.location.search);
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full page load restores isolation headers
+    window.location.assign("/login");
+  }
 
   return (
-    <form className="grid gap-5 bg-background pt-2" onSubmit={(event) => { event.preventDefault(); setReview(true); }} onChange={() => setReview(false)}>
+    <div className="grid gap-5 pt-2">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-medium tracking-tight">Checkout</h2>
         <ThemeToggle className="rounded-full" />
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="receipt">Receipt email</Label>
-          <Input required id="receipt" type="email" autoComplete="email" placeholder="you@example.com" className="rounded-xl py-1.5 shadow-none before:shadow-none" />
-      </div>
-      <fieldset className="min-w-0">
-        <legend className="mb-2 text-sm font-medium">Payment method</legend>
-        <div className="divide-y overflow-hidden rounded-xl bg-muted/30">
-          {methods.map(({ name, icon: Icon, logo, detail }) => (
-            <label key={name} className="block cursor-pointer px-4 py-3.5 text-sm hover:bg-foreground/3 has-checked:bg-foreground/4">
-              <span className="flex items-center gap-3 font-medium">
-                <input type="radio" name="method" value={name} checked={method === name} onChange={() => setMethod(name)} className="size-4 accent-blue-600" />
-                <span className="flex h-5.5 w-8.5 shrink-0 items-center justify-center rounded-sm bg-white text-zinc-900">
-                  {Icon ? <Icon className="size-4" /> : (
-                    <Image src={`/brand/${logo}`} alt="" width={24} height={24} unoptimized className={name === "PayPal" ? "size-4" : "h-full w-auto"} />
-                  )}
-                </span>
-                {name}
-              </span>
-              {method === name && (
-                <span className="mt-4 ml-7 flex gap-3 pb-2 text-muted-foreground">
-                  <Wallet className="size-4 shrink-0" />{detail}
-                </span>
-              )}
-            </label>
-          ))}
+
+      {session.status === "loading" && (
+        <div role="status" aria-label="Loading checkout" className="grid gap-3">
+          <Skeleton className="h-11 rounded-xl" />
+          <Skeleton className="h-40 rounded-xl" />
+          <Skeleton className="h-12 rounded-full" />
         </div>
-      </fieldset>
-      <Button type="submit" className={cn(createButtonClass, "h-12 w-full justify-center sm:h-12")}>
-        <LockKeyhole /> Review payment · {total}
-      </Button>
-      <div className="space-y-2 text-center text-sm text-muted-foreground [&_a]:underline [&_a]:underline-offset-4">
-        <p className="mx-auto max-w-72">
-          By continuing, you agree to Whop’s{" "}
-          <a href="https://whop.com/buyer-terms/">Buyer Terms of Service</a> and{" "}
-          <a href="https://whop.com/privacy/">Privacy Policy</a>.
-        </p>
-        <p>Powered by <span className="font-semibold">Whop</span></p>
-        <p className="pt-3">By paying you agree to our <Link href="/terms">Terms</Link> and <Link href="/refund-policy">Refund Policy</Link>.</p>
-      </div>
-      <p role="status" className="text-center text-xs text-muted-foreground">
-        {review ? `Preview only. You selected ${method} for ${total} ${cadence} before tax. No payment was taken.` : "Checkout preview only. Billing hasn’t launched yet."}
+      )}
+
+      {session.status === "login" && (
+        <div className="grid gap-4 text-sm text-muted-foreground">
+          <p>Log in or create an account first. Credits are added to the account you subscribe with.</p>
+          <Button onClick={logIn} className={cn(createButtonClass, "h-12 w-full justify-center sm:h-12")}>Log in to continue</Button>
+        </div>
+      )}
+
+      {session.status === "error" && (
+        <div className="grid gap-4 text-sm">
+          <p role="alert" className="text-destructive-foreground">{session.message}</p>
+          <Button variant="outline" className="h-11 w-full rounded-full" onClick={() => window.location.reload()}>Try again</Button>
+        </div>
+      )}
+
+      {session.status === "ready" && (
+        <WhopCheckoutEmbed
+          sessionId={session.sessionId}
+          theme={resolvedTheme === "dark" ? "dark" : "light"}
+          prefill={session.email ? { email: session.email } : undefined}
+          skipRedirect
+          onComplete={() => setSession({ status: "done" })}
+          fallback={<Skeleton className="h-96 rounded-xl" />}
+        />
+      )}
+
+      {session.status === "done" && (
+        <div role="status" className="grid gap-4 text-sm">
+          <p className="flex items-center gap-2 text-base font-medium"><CircleCheck aria-hidden className="size-5 text-emerald-500" /> You’re subscribed</p>
+          <p className="text-muted-foreground">Your credits will show up in your account within a minute.</p>
+          <Button render={<a href="/dashboard" />} className={cn(createButtonClass, "h-12 w-full justify-center sm:h-12")}>Go to dashboard</Button>
+        </div>
+      )}
+
+      <p className="text-center text-sm text-muted-foreground [&_a]:underline [&_a]:underline-offset-4">
+        By paying you agree to our <a href="/terms">Terms</a> and <a href="/refund-policy">Refund Policy</a>.
       </p>
-    </form>
+    </div>
   );
 }

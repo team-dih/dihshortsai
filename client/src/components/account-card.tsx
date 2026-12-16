@@ -4,7 +4,7 @@ import { ChevronsUpDown, CircleArrowUp, CreditCard, LogOut, Moon, Plus, Settings
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/auth-js";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -12,10 +12,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Menu, MenuPopup, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { toastManager } from "@/components/ui/toast";
-import { authConfigured, getAuthClient } from "@/lib/supabase-auth";
+import { authConfigured, authFetch, getAuthClient } from "@/lib/supabase-auth";
 import { cn } from "@/lib/utils";
 
-export type AccountPlan = "free" | "creator" | "pro";
+export type AccountPlan = "free" | "creator" | "pro" | "studio";
 
 export type Account = {
   name: string;
@@ -23,12 +23,26 @@ export type Account = {
   avatarUrl?: string;
   plan: AccountPlan;
   credits?: number;
+  /** Plan credits granted each month, for the usage bar. */
+  monthlyCredits?: number;
+  planCredits?: number;
 };
 
-const planLabels: Record<AccountPlan, string> = { free: "Free", creator: "Creator", pro: "Pro" };
+type CreditBalance = { plan: string; monthlyCredits: number; planCredits: number; topupCredits: number };
+
+const planLabels: Record<AccountPlan, string> = { free: "Free", creator: "Creator", pro: "Pro", studio: "Studio" };
 
 // Fallback identity for the guest workspace.
 export const demoAccount: Account = { name: "Demo User", plan: "free" };
+
+async function fetchBalance(): Promise<CreditBalance | null> {
+  try {
+    const response = await authFetch("/api/credits");
+    return response.ok ? await response.json() as CreditBalance : null;
+  } catch {
+    return null;
+  }
+}
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]!.toUpperCase()).join("") || "?";
@@ -40,6 +54,7 @@ export function AccountCard({ account: fallback = demoAccount }: { account?: Acc
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(authConfigured);
   const [signingOut, setSigningOut] = useState(false);
+  const [balance, setBalance] = useState<CreditBalance | null>(null);
   const { isMobile, setOpenMobile } = useSidebar();
   const meta = user?.user_metadata ?? {};
   const fullName: unknown = meta.full_name;
@@ -50,10 +65,18 @@ export function AccountCard({ account: fallback = demoAccount }: { account?: Acc
       name: typeof fullName === "string" && fullName.trim() ? fullName : user.email ?? "Cliploom user",
       email: user.email,
       avatarUrl: typeof avatar === "string" ? avatar : fallback.avatarUrl,
+      ...(balance && {
+        plan: balance.plan in planLabels ? balance.plan as AccountPlan : "free",
+        credits: balance.planCredits + balance.topupCredits,
+        planCredits: balance.planCredits,
+        monthlyCredits: balance.monthlyCredits,
+      }),
     }
     : fallback;
   const plan = planLabels[account.plan];
+  const usage = account.monthlyCredits ? Math.min(1, (account.planCredits ?? 0) / account.monthlyCredits) : 0;
   const close = () => { if (isMobile) setOpenMobile(false); };
+  const userId = user?.id;
 
   useEffect(() => {
     if (!authConfigured) return;
@@ -63,6 +86,13 @@ export function AccountCard({ account: fallback = demoAccount }: { account?: Acc
     });
     return () => subscription.unsubscribe();
   }, []);
+
+  // On failure the last balance stays; the next open of the menu tries again.
+  const refreshCredits = useCallback(() => fetchBalance().then(next => { if (next) setBalance(next); }), []);
+
+  useEffect(() => {
+    if (userId) void refreshCredits();
+  }, [userId, refreshCredits]);
 
   async function signOut() {
     setSigningOut(true);
@@ -104,7 +134,7 @@ export function AccountCard({ account: fallback = demoAccount }: { account?: Acc
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <Menu>
+        <Menu onOpenChange={(open) => { if (open && userId) void refreshCredits(); }}>
           <MenuTrigger
             render={<SidebarMenuButton size="lg" tooltip={account.name} aria-label={`Account: ${account.name}, ${plan} plan`}
               className="h-[52px] gap-2.5 rounded-2xl! bg-muted hover:bg-secondary/60 px-2 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-1!" />}
@@ -132,11 +162,13 @@ export function AccountCard({ account: fallback = demoAccount }: { account?: Acc
               <p className="mt-1 text-xl font-semibold tabular-nums">
                 {(account.credits ?? 0).toLocaleString()} <span className="text-sm font-normal text-muted-foreground">left</span>
               </p>
-              <div className="mt-2.5 h-1 rounded-full bg-foreground/10" />
+              <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-foreground/10">
+                <div className="h-full rounded-full bg-blue-500 transition-[width]" style={{ width: `${usage * 100}%` }} />
+              </div>
               <p className="mt-2.5 text-xs text-muted-foreground">Voiceovers, AI scripts and video exports</p>
             </div>
 
-            {account.plan !== "pro" && (
+            {account.plan !== "studio" && (
               <MenuItem className={cn(item, "[&_svg]:text-blue-500")} render={<Link href="/billing" />} onClick={close}>
                 <CircleArrowUp aria-hidden="true" /> Upgrade plan
               </MenuItem>

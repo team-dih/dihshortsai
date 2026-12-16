@@ -9,7 +9,7 @@ import { Serif } from "@/components/marketing/section-heading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authConfigured, getAuthClient, googleAuthEnabled } from "@/lib/supabase-auth";
+import { authConfigured, getAuthClient, goAfterAuth, googleAuthEnabled } from "@/lib/supabase-auth";
 import { cn } from "@/lib/utils";
 
 type Step = "credentials" | "verify" | "forgot" | "recovery" | "new-password";
@@ -83,7 +83,7 @@ export function AuthForm({ signup }: { signup: boolean }) {
         if (error) throw error;
         if (!data.session) throw new Error("The code could not be verified. Request a new code.");
         if (step === "verify") {
-          router.replace("/dashboard");
+          goAfterAuth(router);
         } else {
           setRecoveryUserId(data.session.user.id);
           setStep("new-password");
@@ -100,7 +100,7 @@ export function AuthForm({ signup }: { signup: boolean }) {
         }
         const { error } = await auth.updateUser({ password });
         if (error) throw error;
-        router.replace("/dashboard");
+        goAfterAuth(router);
         return;
       }
 
@@ -111,7 +111,7 @@ export function AuthForm({ signup }: { signup: boolean }) {
           options: { data: { full_name: String(fields.get("name") ?? "").trim() } },
         });
         if (error) throw error;
-        if (data.session) router.replace("/dashboard");
+        if (data.session) goAfterAuth(router);
         else setStep("verify");
       } else {
         const { error } = await auth.signInWithPassword({ email: address, password });
@@ -121,7 +121,7 @@ export function AuthForm({ signup }: { signup: boolean }) {
         } else if (error) {
           throw error;
         } else {
-          router.replace("/dashboard");
+          goAfterAuth(router);
         }
       }
     });

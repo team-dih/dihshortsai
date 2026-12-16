@@ -1,8 +1,8 @@
 /**
  * Cliploom pricing, in one place. Everything on /pricing is derived from this file.
  *
- * These numbers are a draft (the page says so via `pricingNotice`). Billing is not wired
- * up yet; plan CTAs link to a checkout preview with the chosen plan and period.
+ * Plans are sold through Whop. Each plan and period maps to a Whop plan id, and the prices
+ * here must match the prices set on those Whop plans.
  */
 
 export const pricingNotice =
@@ -34,6 +34,8 @@ export type Plan = {
   /** Credits you get for $1 when topping up on this plan. */
   topUpCreditsPerDollar: number;
   highlighted?: boolean;
+  /** Whop plan ids. NEXT_PUBLIC_ variables must be read literally so Next can inline them. */
+  whopPlanIds: Record<BillingPeriod["id"], string | undefined>;
 };
 
 export const plans: Plan[] = [
@@ -42,18 +44,26 @@ export const plans: Plan[] = [
     name: "Creator",
     tagline: "For posting a few shorts a week.",
     monthlyPriceUsd: 12,
-    yearlyPriceUsd: 99,
+    yearlyPriceUsd: 100,
     creditsPerMonth: 1000,
     topUpCreditsPerDollar: 80,
+    whopPlanIds: {
+      monthly: process.env.NEXT_PUBLIC_WHOP_PLAN_CREATOR_MONTHLY,
+      yearly: process.env.NEXT_PUBLIC_WHOP_PLAN_CREATOR_YEARLY,
+    },
   },
   {
     id: "pro",
     name: "Pro",
     tagline: "For daily posting across a couple of channels.",
     monthlyPriceUsd: 29,
-    yearlyPriceUsd: 239,
+    yearlyPriceUsd: 243,
     creditsPerMonth: 3000,
     topUpCreditsPerDollar: 100,
+    whopPlanIds: {
+      monthly: process.env.NEXT_PUBLIC_WHOP_PLAN_PRO_MONTHLY,
+      yearly: process.env.NEXT_PUBLIC_WHOP_PLAN_PRO_YEARLY,
+    },
     highlighted: true,
   },
   {
@@ -61,9 +71,13 @@ export const plans: Plan[] = [
     name: "Studio",
     tagline: "For running several channels at volume.",
     monthlyPriceUsd: 59,
-    yearlyPriceUsd: 489,
+    yearlyPriceUsd: 495,
     creditsPerMonth: 8000,
     topUpCreditsPerDollar: 120,
+    whopPlanIds: {
+      monthly: process.env.NEXT_PUBLIC_WHOP_PLAN_STUDIO_MONTHLY,
+      yearly: process.env.NEXT_PUBLIC_WHOP_PLAN_STUDIO_YEARLY,
+    },
   },
 ];
 
@@ -121,6 +135,12 @@ export function planFeatures(plan: Plan) {
     "1080p video rendering",
     `Top up at ${plan.topUpCreditsPerDollar} credits per dollar`,
   ];
+}
+
+export function findPlan(planId: unknown, periodId: unknown) {
+  const plan = plans.find((p) => p.id === planId);
+  const period = billingPeriods.find((p) => p.id === periodId);
+  return plan && period ? { plan, period } : undefined;
 }
 
 export function priceForPeriod(plan: Plan, period: BillingPeriod) {
