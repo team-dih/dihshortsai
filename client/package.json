@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "bun scripts/migrate-db.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -20,7 +21,7 @@
     "@remotion/whisper-web": "4.0.547",
     "@supabase/auth-js": "2.120.0",
     "@vercel/blob": "^2.9.0",
-    "@whop/checkout": "^0.7.0",
+    "@whop/elements": "^1.10.0",
     "@whop/sdk": "^2.8.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
@@ -40,6 +41,7 @@
     "@next/playwright": "16.4.6",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/bun": "^1.4.5",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

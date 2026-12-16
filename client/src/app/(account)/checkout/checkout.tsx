@@ -2,9 +2,10 @@
 
 import { useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronDown, CircleCheck } from "lucide-react";
-import { WhopCheckoutEmbed } from "@whop/checkout/react";
+import { loadWhop } from "@whop/elements";
+import type { CheckoutHandle } from "@whop/elements/checkout";
 import { BrandLogo } from "@/components/brand-logo";
 import { createButtonClass } from "@/components/marketing/create-link";
 import { ThemeToggle } from "@/components/marketing/theme-toggle";
@@ -137,13 +138,12 @@ function PaymentPanel({ planId, periodId }: { planId: string; periodId: string }
       )}
 
       {session.status === "ready" && (
-        <WhopCheckoutEmbed
-          sessionId={session.sessionId}
-          theme={resolvedTheme === "dark" ? "dark" : "light"}
-          prefill={session.email ? { email: session.email } : undefined}
-          skipRedirect
+        <WhopCheckout
+          configurationId={session.sessionId}
+          email={session.email}
+          dark={resolvedTheme === "dark"}
           onComplete={() => setSession({ status: "done" })}
-          fallback={<Skeleton className="h-96 rounded-xl" />}
+          onError={() => setSession({ status: "error", message: "Couldn’t load the payment form. Try again." })}
         />
       )}
 
@@ -158,6 +158,55 @@ function PaymentPanel({ planId, periodId }: { planId: string; periodId: string }
       <p className="text-center text-sm text-muted-foreground [&_a]:underline [&_a]:underline-offset-4">
         By paying you agree to our <a href="/terms">Terms</a> and <a href="/refund-policy">Refund Policy</a>.
       </p>
+    </div>
+  );
+}
+
+const appearance = (dark: boolean) => ({ theme: { appearance: dark ? "dark" : "light", accentColor: "blue" } } as const);
+
+/**
+ * Whop's checkout element (@whop/elements), opened from the checkout configuration our server
+ * created. Everything about the order is fixed when it mounts; only the theme updates live.
+ */
+function WhopCheckout({ configurationId, email, dark, onComplete, onError }: {
+  configurationId: string;
+  email?: string;
+  dark: boolean;
+  onComplete: () => void;
+  onError: () => void;
+}) {
+  const target = useRef<HTMLDivElement>(null);
+  const handle = useRef<CheckoutHandle | null>(null);
+  const [loading, setLoading] = useState(true);
+  const callbacks = useRef({ onComplete, onError, dark });
+  useEffect(() => { callbacks.current = { onComplete, onError, dark }; });
+
+  useEffect(() => {
+    let destroyed = false;
+    loadWhop().then((WhopElements) => {
+      if (destroyed || !target.current) return;
+      const checkout = WhopElements().checkout.create({
+        checkoutConfiguration: configurationId,
+        appearance: appearance(callbacks.current.dark),
+        onLoadingChange: setLoading,
+        onComplete: () => callbacks.current.onComplete(),
+      });
+      checkout.create("checkout", email ? { buyerEmail: email } : {}).mount(target.current);
+      handle.current = checkout;
+    }, () => { if (!destroyed) callbacks.current.onError(); });
+    return () => {
+      destroyed = true;
+      handle.current?.destroy();
+      handle.current = null;
+    };
+  }, [configurationId, email]);
+
+  useEffect(() => { handle.current?.update({ appearance: appearance(dark) }); }, [dark]);
+
+  return (
+    <div className="relative min-h-96">
+      {loading && <Skeleton aria-label="Loading payment form" className="absolute inset-0 rounded-xl" />}
+      <div ref={target} />
     </div>
   );
 }
