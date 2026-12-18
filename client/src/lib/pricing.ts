@@ -81,9 +81,9 @@ export const plans: Plan[] = [
   },
 ];
 
-/** What a single step of making a video costs. */
+/** What a single step of making a video costs. The editor and the API charge from these rates. */
 export type CreditCost = {
-  id: string;
+  id: "render" | "captions" | "script" | "voice" | "voice-own-key" | "clipper";
   service: string;
   unit: string;
   credits: number;
@@ -91,12 +91,22 @@ export type CreditCost = {
 };
 
 export const creditCosts: CreditCost[] = [
-  { id: "script", service: "AI script draft (local model)", unit: "per script", credits: 5, available: false },
-  { id: "voice", service: "Voiceover (local text-to-speech)", unit: "per 1,000 characters (~1 min)", credits: 15, available: true },
-  { id: "captions", service: "Captions", unit: "per minute of video", credits: 5, available: true },
-  { id: "render", service: "Video render, 1080p", unit: "per minute of video", credits: 10, available: true },
-  { id: "clipper", service: "AI Clipper analysis", unit: "per 10 minutes of source video", credits: 20, available: false },
+  { id: "render", service: "Video export, 1080p", unit: "per 1 min of video", credits: 10, available: true },
+  { id: "captions", service: "Auto captions (speech to text)", unit: "per 1 min of video", credits: 10, available: true },
+  { id: "script", service: "AI script", unit: "per script", credits: 5, available: true },
+  { id: "voice", service: "Speechify text to speech", unit: "per 1,000 characters (approx. 1 min of audio)", credits: 30, available: true },
+  { id: "voice-own-key", service: "ElevenLabs text to speech", unit: "with your own ElevenLabs key, billed by ElevenLabs", credits: 0, available: true },
+  { id: "clipper", service: "AI Clipper analysis", unit: "per 10 min of source video", credits: 20, available: false },
 ];
+
+export const creditRate = (id: CreditCost["id"]) => creditCosts.find((cost) => cost.id === id)!.credits;
+
+/** Use is prorated and rounded up to a whole credit. */
+export const voiceCredits = (text: string) => Math.max(1, Math.ceil((Array.from(text).length * creditRate("voice")) / 1000));
+
+export const minuteCredits = (id: "render" | "captions", seconds: number) => Math.max(1, Math.ceil((seconds * creditRate(id)) / 60));
+
+export const formatCredits = (credits: number) => `${credits.toLocaleString("en-US")} ${credits === 1 ? "credit" : "credits"}`;
 
 /**
  * What a one-minute video of each type uses, for the "videos per plan" table.
@@ -108,16 +118,19 @@ export type VideoEstimate = {
   steps: { cost: CreditCost["id"]; quantity: number }[];
 };
 
+const narrated: VideoEstimate["steps"] = [{ cost: "script", quantity: 1 }, { cost: "voice", quantity: 1 }, { cost: "render", quantity: 1 }];
+
 export const videoEstimates: VideoEstimate[] = [
-  { name: "Fake text story", template: "fake-text", steps: [{ cost: "voice", quantity: 1 }, { cost: "render", quantity: 1 }] },
-  { name: "Would you rather", template: "would-you-rather", steps: [{ cost: "voice", quantity: 1 }, { cost: "render", quantity: 1 }] },
-  { name: "Reddit story", template: "reddit-stories", steps: [{ cost: "voice", quantity: 1 }, { cost: "captions", quantity: 1 }, { cost: "render", quantity: 1 }] },
-  { name: "Roblox rant", template: "roblox-rants", steps: [{ cost: "voice", quantity: 1 }, { cost: "captions", quantity: 1 }, { cost: "render", quantity: 1 }] },
-  { name: "Quiz video", template: "quiz-trivia", steps: [{ cost: "voice", quantity: 1 }, { cost: "render", quantity: 1 }] },
+  { name: "Fake text story", template: "fake-text", steps: narrated },
+  { name: "Reddit story", template: "reddit-stories", steps: narrated },
+  // Rounds are narrated with the user's own ElevenLabs key.
+  { name: "Would you rather", template: "would-you-rather", steps: [{ cost: "script", quantity: 1 }, { cost: "voice-own-key", quantity: 1 }, { cost: "render", quantity: 1 }] },
   { name: "Video captioning", template: "auto-captions", steps: [{ cost: "captions", quantity: 1 }, { cost: "render", quantity: 1 }] },
+  { name: "Roblox rant", template: "roblox-rants", steps: narrated },
+  { name: "Quiz video", template: "quiz-trivia", steps: narrated },
 ];
 
-/** The video the plan cards quote "about N videos" against: narrated and captioned, so a safe estimate. */
+/** The video the plan cards quote "about N videos" against: AI script and voiceover included, so a safe estimate. */
 export const referenceVideo = videoEstimates.find((v) => v.template === "reddit-stories") ?? videoEstimates[0];
 
 export function videoCredits(video: VideoEstimate) {
@@ -135,6 +148,18 @@ export function planFeatures(plan: Plan) {
     "1080p video rendering",
     `Top up at ${plan.topUpCreditsPerDollar} credits per dollar`,
   ];
+}
+
+/** Top-up amounts offered on the billing page, in dollars. */
+export const topUpAmountsUsd = [5, 10, 25, 50] as const;
+
+export function findTopUp(amount: unknown) {
+  return topUpAmountsUsd.find((a) => a === Number(amount));
+}
+
+/** There is no free plan: "none" means no active subscription. */
+export function hasActivePlan(planId: string | null | undefined) {
+  return plans.some((p) => p.id === planId);
 }
 
 export function findPlan(planId: unknown, periodId: unknown) {
@@ -163,6 +188,10 @@ export const pricingFaq = [
     answer: pricingNotice,
   },
   {
+    question: "Is there a free plan?",
+    answer: "You can build and preview videos without paying. Exporting them, AI scripts, voiceovers and captions need an active Creator, Pro or Studio plan. You can cancel any time.",
+  },
+  {
     question: "How do I cancel my plan?",
     answer:
       "You can cancel any time from your account. Your plan stays active until the end of the period you paid for and won't renew after that.",
@@ -180,7 +209,7 @@ export const pricingFaq = [
   {
     question: "What if I need more credits?",
     answer:
-      "Top up at your plan's rate whenever you like, or move to a bigger plan. Larger plans get more credits per dollar.",
+      "Buy more credits from the billing page whenever you like, at your plan's rate: 80 credits per dollar on Creator, 100 on Pro and 120 on Studio. Or move to a bigger plan.",
   },
   {
     question: "How many videos can I make a month?",
@@ -190,6 +219,16 @@ export const pricingFaq = [
   {
     question: "What happens if a render fails?",
     answer: "Failed steps don't use credits. When you retry, only the steps that still need to run are charged.",
+  },
+  {
+    question: "How are credits counted?",
+    answer:
+      "By what you use, rounded up to a whole credit. A 30-second export uses 5 credits, and a short voiced message uses 1. Captions on narrated stories are included; Auto Captions for your own videos are charged by the minute.",
+  },
+  {
+    question: "Can I use my own ElevenLabs voices?",
+    answer:
+      "Yes. Connect your ElevenLabs key in the editor and those voiceovers use no Cliploom credits. ElevenLabs bills you for them directly.",
   },
   {
     question: "Are there extra charges for voiceover, captions or exports?",

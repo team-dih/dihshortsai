@@ -8,6 +8,7 @@ import { QuickstartFooter, QuickstartHeader } from "./quickstart";
 
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatCredits } from "@/lib/pricing";
 import { Button } from "@/components/ui/button";
 
 export function PreviewSkeleton() {
@@ -39,12 +40,14 @@ type EditorLayoutProps = {
   preview: ReactNode;
   action: ReactNode;
   status: string;
+  /** What exporting the video costs. */
+  exportCredits?: number;
   projectPending?: boolean;
   children: ReactNode;
 };
 
 export function EditorLayout({
-  name, onRename, sections, activeItem, onSelect, heading, description, sectionAction, preview, action, status, projectPending, children,
+  name, onRename, sections, activeItem, onSelect, heading, description, sectionAction, preview, action, status, exportCredits, projectPending, children,
 }: EditorLayoutProps) {
   const guide = { sections, activeItem, onSelect };
   return (
@@ -85,7 +88,7 @@ export function EditorLayout({
         <section aria-labelledby="preview-heading" className="mx-auto grid w-full min-w-0 max-w-sm gap-5 lg:sticky lg:top-24">
           <header className="grid gap-1">
             <h2 id="preview-heading" className="text-lg leading-7 font-medium">Preview</h2>
-            <span className="text-xs leading-5 text-muted-foreground">1080 × 1920</span>
+            <span className="text-xs leading-5 text-muted-foreground">1080 × 1920{exportCredits !== undefined && ` · Export uses ${formatCredits(exportCredits)}`}</span>
           </header>
           <div className="relative flex aspect-[9/16] w-full flex-col items-center justify-center overflow-hidden rounded-xl bg-card text-center ring-1 ring-border">
             {preview}

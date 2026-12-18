@@ -32,27 +32,27 @@ export function AuthPage({ signup }: { signup: boolean }) {
       <aside className="relative m-3 ml-0 hidden flex-col overflow-hidden rounded-[2rem] bg-foreground/[.035] bg-[url('/brand/navbar-grain.png')] p-10 ring-1 ring-foreground/5 lg:flex">
         <div aria-hidden className="relative my-auto aspect-[1.22] w-full max-w-[min(38rem,75vh)] self-center text-[clamp(12px,1vw,15px)]">
           {["/demos/wyr.webp", "/backgrounds/bg2.mp4.webp"].map((src, i) => (
-            <div key={src} className={`glass absolute top-[18%] aspect-9/16 w-[32%] overflow-hidden rounded-3xl border-4 border-background/60 brightness-75 ${i ? "right-[8%] rotate-9" : "left-[8%] -rotate-9"}`}>
+            <div key={src} className={`absolute top-[18%] backdrop-blur-xl shadow-(--glass-shadow) aspect-9/16 w-[32%] overflow-hidden rounded-3xl border-4 border-background/60 brightness-75 ${i ? "right-[8%] rotate-9" : "left-[8%] -rotate-9"}`}>
               <Image src={src} alt="" fill unoptimized className="object-cover" />
             </div>
           ))}
-          <div className="glass absolute bottom-[4%] left-[29%] flex aspect-9/16 w-[42%] flex-col justify-center gap-2 overflow-hidden rounded-[2rem] border-[5px] border-background/70 px-[3%]">
+          <div className="absolute isolate bottom-[4%] left-[29%] bg-background shadow-(--glass-shadow) flex aspect-9/16 w-[42%] flex-col justify-center gap-2 overflow-hidden rounded-[2rem] border-[5px] border-background/70 px-[3%]">
             <Image src="/backgrounds/bg1.mp4.webp" alt="" fill unoptimized className="-z-10 object-cover brightness-75" />
             <span className="self-start rounded-2xl rounded-bl-sm bg-zinc-800 px-3 py-2 text-white">Did you hear that?</span>
             <span className="self-end rounded-2xl rounded-br-sm bg-blue-600 px-3 py-2 text-white">I thought it was you 👀</span>
             <span className="self-start rounded-2xl rounded-bl-sm bg-zinc-800 px-3 py-2 text-white">I’m still at school.</span>
           </div>
-          <div className="glass absolute top-[2%] left-[2%] w-[44%] rounded-2xl p-4">
+          <div className="absolute backdrop-blur-xs shadow-(--glass-shadow) top-[2%] left-[2%] w-[44%] rounded-2xl p-4">
             <p className="mb-2 text-[.72em] tracking-widest text-muted-foreground uppercase">Your idea</p>
             <p className="font-medium">Two friends hear footsteps in an empty house.</p>
           </div>
-          <span className="glass absolute top-[64%] right-0 flex items-center gap-2 rounded-full px-4 py-3">
+          <span className="absolute backdrop-blur-xs shadow-(--glass-shadow) top-[64%] right-0 flex items-center gap-2 rounded-full px-4 py-3">
             <Mic className="size-4 text-blue-500" /> Voiceover
             <span className="flex items-center gap-0.5">
               {[6, 12, 8, 18, 11, 22, 14, 7, 11, 5].map((height, i) => <i key={i} className="w-0.5 rounded-full bg-blue-500" style={{ height }} />)}
             </span>
           </span>
-          <span className="glass absolute bottom-[10%] left-[3%] flex items-center gap-2 rounded-full px-4 py-3">
+          <span className="absolute backdrop-blur-xs shadow-(--glass-shadow) bottom-[10%] left-[3%] flex items-center gap-2 rounded-full px-4 py-3">
             <Captions className="size-5" /> Auto captions
           </span>
         </div>

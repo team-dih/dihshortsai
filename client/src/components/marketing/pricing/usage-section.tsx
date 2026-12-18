@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Reveal } from "@/components/marketing/reveal";
 import { StatusBadge } from "@/components/marketing/template-screen";
-import { creditCosts, plans, videoCredits, videoEstimates } from "@/lib/pricing";
+import { creditCosts, formatCredits, plans, videoCredits, videoEstimates } from "@/lib/pricing";
 import { templates } from "@/lib/template-catalog";
 
 const isAvailable = (slug: string) => templates.find((t) => t.slug === slug)?.status === "available";
@@ -30,8 +30,8 @@ export function UsageSection() {
         title="How many videos can I create with each plan?"
         description={
           <>
-            It depends on the video type and the voice option. Here is the estimate{" "}
-            <em>(assuming each video is 1 minute long)</em>.
+            Estimates for <em>1-minute videos</em> with an AI script, Speechify voiceover and one export. Would You Rather
+            is narrated with your own ElevenLabs key.
           </>
         }
       >
@@ -67,7 +67,7 @@ export function UsageSection() {
 
       <TableCard
         title="Credit cost breakdown"
-        description="What each service costs, so you can work out a video before you render it."
+        description="What each service costs. You only pay for the part you use, rounded up to a whole credit."
       >
         <table className="w-full min-w-[32rem] text-left text-[15px]">
           <caption className="sr-only">Credit cost of each service</caption>
@@ -89,7 +89,7 @@ export function UsageSection() {
                 </th>
                 <td className={`${bodyCell} text-foreground/85 first-letter:uppercase`}>{cost.unit}</td>
                 <td className={`${bodyCell} text-right font-semibold whitespace-nowrap text-foreground tabular-nums`}>
-                  {cost.credits} credits
+                  {cost.credits ? formatCredits(cost.credits) : "Free"}
                 </td>
               </tr>
             ))}

@@ -3,6 +3,8 @@
 import { Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { formatCredits } from "@/lib/pricing";
+import { withPlan } from "@/components/pricing-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { isElevenVoice, restoreElevenLabs, useElevenLabs } from "@/lib/elevenlabs";
 import { runMediaTransaction } from "@/lib/media-store";
+import { voiceoverCredits } from "@/lib/message-audio";
 import { generateNarration } from "@/lib/narration";
 import { hasPostCard, narrationSegments, type RedditSettings } from "@/lib/reddit-story";
 import { defaultSpeechSettings, validVoice } from "@/lib/speech-config";
@@ -38,6 +41,7 @@ export function RedditNarration({ settings, change }: Props) {
   const speech = narration.speech ?? defaultSpeechSettings;
   const segments = narrationSegments(settings);
   const ready = segments.filter(segment => narration.clips?.[segment.key]).length;
+  const credits = segments.reduce((sum, segment) => sum + (narration.clips?.[segment.key] ? 0 : voiceoverCredits(segment.script, narration.voiceId)), 0);
   const [run, setRun] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState("");
   const active = useRef(true);
@@ -99,11 +103,12 @@ export function RedditNarration({ settings, change }: Props) {
           </div>
           <Progress value={Math.round((run.done / Math.max(1, run.total)) * 100)} aria-label="Narration progress" />
         </div> : <div className="flex flex-wrap items-center gap-3">
-          <Button disabled={!!voiceProblem || ready === segments.length} onClick={() => void generate()}>
+          <Button disabled={!!voiceProblem || ready === segments.length} onClick={() => void withPlan(generate, credits)}>
             <Sparkles aria-hidden="true" />{ready && ready < segments.length ? "Generate the rest" : "Generate narration"}
           </Button>
           {segments.length > 0 && <span role="status" className="text-sm text-muted-foreground">
             {ready === segments.length ? "Narration is up to date" : `${ready} of ${segments.length} ${segments.length === 1 ? "part" : "parts"} ready`}
+            {!voiceProblem && credits > 0 && ` · Uses ${formatCredits(credits)}`}
           </span>}
         </div>}
         {voiceProblem && !run && <p className="text-sm text-muted-foreground">{voiceProblem}</p>}

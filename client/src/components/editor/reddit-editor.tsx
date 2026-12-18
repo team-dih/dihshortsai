@@ -8,10 +8,10 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import type { GeneratedScripts } from "@/lib/ai-script";
 import { restoreElevenLabs } from "@/lib/elevenlabs";
 import { estimateSpeechMs } from "@/lib/narration";
 import { defaultCardStyle, hasPostCard, newRedditSettings, redditCaptionBase, usernameInitial, type CaptionStart, type RedditCardStyle, type RedditPost, type RedditSettings } from "@/lib/reddit-story";
@@ -23,7 +23,9 @@ import { BackgroundPanel } from "./background-panel";
 import { CaptionStylePanel, ToggleRow } from "./captions-editor";
 import { SettingSlider, SettingsCard } from "./choice-settings";
 import { EditorLayout } from "./editor-layout";
+import { GenerateScriptDialog } from "./generate-script-dialog";
 import { RedditNarration } from "./reddit-narration";
+import { Segments } from "./segments";
 import { useRedditReel } from "./use-reddit-reel";
 
 const descriptions: Record<Section, string> = {
@@ -56,7 +58,26 @@ export function RedditEditor({ project, update, backgrounds, backgroundListFaile
 
   const change: ChangeSettings = updateSettings => update(current => ({ ...current, reddit: updateSettings(current.reddit ?? newRedditSettings()) }));
   const items = sections.flatMap(section => [...section.items]);
-  const sectionAction = active === "background"
+
+  function applyScript(script: GeneratedScripts["story"] | GeneratedScripts["reddit-stories"]) {
+    let previous: RedditSettings | undefined;
+    change(current => {
+      previous = current;
+      const post = "title" in script
+        ? { ...current.post, title: script.title, community: script.community || current.post.community }
+        : current.post;
+      return { ...current, story: script.story, post };
+    });
+    return () => change(current => previous ? {
+      ...current, story: previous.story,
+      post: { ...current.post, title: previous.post.title, community: previous.post.community },
+    } : current);
+  }
+
+  const hasScript = !!settings.story.trim() || (withPost && settings.post.title !== newRedditSettings().post.title);
+  const sectionAction = active === "post" || active === "story"
+    ? <GenerateScriptDialog template={withPost ? "reddit-stories" : "story"} hasContent={hasScript} onGenerated={applyScript} />
+    : active === "background"
     ? <Button size="sm" variant="outline" onClick={() => backgroundUpload.current?.click()}><Upload aria-hidden="true" /> Upload</Button>
     : active === "card" && settings.card
       ? <Button size="sm" variant="ghost" onClick={() => change(current => ({ ...current, card: undefined }))}><RotateCcw aria-hidden="true" /> Reset to defaults</Button>
@@ -184,19 +205,6 @@ function StoryPanel({ settings, change, durationSeconds }: { settings: RedditSet
       <span>Video length {formatTimestamp(durationSeconds * 1000).replace(/\.\d$/, "")}</span>
     </div>
     {durationSeconds > 180 && <p className="text-xs text-muted-foreground">Shorts and Reels allow up to 3 minutes; TikTok allows longer videos.</p>}
-  </div>;
-}
-
-function Segments<T extends string>({ label, value, options, onChange }: {
-  label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (value: T) => void;
-}) {
-  const id = `segments-${label.toLowerCase().replace(/\W+/g, "-")}`;
-  return <div className="grid gap-2">
-    <span id={id} className="text-sm font-medium">{label}</span>
-    <SegmentedControl role="radiogroup" aria-labelledby={id}>
-      {options.map(([option, text]) => <SegmentedControlItem key={option} role="radio" aria-checked={value === option}
-        data-checked={value === option ? "" : undefined} onClick={() => onChange(option)}>{text}</SegmentedControlItem>)}
-    </SegmentedControl>
   </div>;
 }
 

@@ -15,7 +15,7 @@ type SlidingSelectorProps<T extends string> = {
 
 const styles = {
   plan: {
-    group: "relative isolate grid grid-cols-3 gap-1 rounded-full bg-muted p-1",
+    group: "relative isolate grid grid-cols-2 gap-1 rounded-full bg-muted p-1",
     item: "grid min-h-12 min-w-0 cursor-pointer place-items-center rounded-full px-1.5 py-2 text-center font-medium text-foreground has-focus-visible:z-20 has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring sm:px-2",
     indicator: "grain-button",
   },
@@ -88,7 +88,7 @@ export function SlidingSelector<T extends string>({
       {variant === "plan" && selectedIndex >= 0 && (
         <span
           aria-hidden="true"
-          className="grain-button pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-1rem)/3)] rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out"
+          className="grain-button pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-0.75rem)/2)] rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out"
           style={{ transform: `translateX(calc(${selectedIndex} * (100% + 0.25rem)))` }}
         />
       )}

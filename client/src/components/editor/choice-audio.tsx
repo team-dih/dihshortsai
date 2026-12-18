@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { withPlan } from "@/components/pricing-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -106,7 +107,7 @@ export function ChoiceAudio({ project, update, onChange }: {
             onChange={voiceId => { setVoiceError(""); onChange({ voiceId }); }} /></fieldset>}
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="outline" disabled={generating || !connected || !settings.voiceId || !rounds.some(round => roundScript(round))}
-              onClick={() => void generate()}>{generating ? "Generating narration…" : "Generate narration"}</Button>
+              onClick={() => void withPlan(generate)}>{generating ? "Generating narration…" : "Generate narration"}</Button>
             {settings.voiceId && <span role="status" className="text-sm text-muted-foreground">{ready} of {rounds.length} rounds ready</span>}
           </div>
           {rounds.some(round => !roundScript(round)) && <p className="text-sm text-muted-foreground">Fill in both choices to narrate a round.</p>}

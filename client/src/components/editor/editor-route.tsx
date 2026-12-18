@@ -15,6 +15,7 @@ import type { TemplateId } from "@/lib/templates";
 import type { BackgroundClip } from "@/types/fake_text";
 
 import type { SidebarSection } from "@/components/app-sidebar";
+import { PricingDialog } from "@/components/pricing-dialog";
 import { VideoReadyDialog } from "@/components/social/video-ready-dialog";
 
 type EditorComponent = typeof import("./fake-text-editor").FakeTextEditor;
@@ -163,5 +164,6 @@ export function EditorRoute({ backgroundList }: { backgroundList: Promise<Backgr
     <Editor key={projectId} project={record.project} backgrounds={library?.clips} backgroundListFailed={library?.failed}
       update={(update) => updateProject(projectId, update)} />
     <VideoReadyDialog />
+    <PricingDialog />
   </>;
 }

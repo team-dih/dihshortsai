@@ -11,6 +11,9 @@ import type { VideoProject } from "@/types/fake_text";
 import { ReelComposition, type ReelProps } from "./reel-composition";
 
 import { buildChoiceTimeline } from "@/lib/choice-reel";
+import { payForDeviceWork } from "@/lib/billing/client";
+import { minuteCredits } from "@/lib/pricing";
+import { withPlan } from "@/components/pricing-dialog";
 import { showFinishedVideo } from "@/components/social/video-ready-dialog";
 
 type Media = Awaited<ReturnType<typeof loadReelMedia>>;
@@ -69,6 +72,8 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
     contactHeader: project.appearence.contactHeader ?? "first",
   });
 
+  const exportCredits = minuteCredits("render", durationInFrames / reelFps);
+
   async function exportVideo() {
     if (activeExport.current) return;
     const controller = new AbortController();
@@ -97,8 +102,11 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
         inputProps, container: "mp4", muted: options.muted, audioCodec, signal: controller.signal,
         onProgress: ({ progress }) => setProgress(Math.round(progress * 100)),
       });
+      const blob = await result.getBlob();
+      controller.signal.throwIfAborted();
+      await payForDeviceWork("render", durationInFrames / reelFps);
       // Preview, download, or post it to connected accounts.
-      showFinishedVideo(await result.getBlob(), (project.name.trim() || "Message reel"));
+      showFinishedVideo(blob, (project.name.trim() || "Message reel"));
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "MP4 export failed.");
     } finally {
@@ -109,7 +117,8 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
   }
 
   return {
-    action: <Button size="lg" className="ml-auto cursor-pointer" disabled={!media || !(project.rounds ?? timeline.bubbles).length || progress !== null} onClick={() => void exportVideo()}>
+    exportCredits,
+    action: <Button size="lg" className="ml-auto cursor-pointer" disabled={!media || !(project.rounds ?? timeline.bubbles).length || progress !== null} onClick={() => void withPlan(exportVideo, exportCredits)}>
       <Film aria-hidden="true" />{progress === null ? "Generate Video" : `Rendering ${progress}%`}
     </Button>,
     preview: media ? <Player component={ReelComposition} inputProps={props(media)} fps={reelFps}

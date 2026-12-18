@@ -24,8 +24,12 @@ import { DeliverySettings } from "./delivery-settings";
 import { defaultSpeechSettings, validVoice } from "@/lib/speech-config";
 import { AudioPanel } from "./audio-panel";
 import { VoiceSelector } from "@/components/editor/voice-selector";
+import { GenerateScriptDialog } from "./generate-script-dialog";
 import { MessageComposer } from "./message-composer";
-import { attachMessageAudio, generateMessageAudio, messageAudioHint } from "@/lib/message-audio";
+import type { GeneratedScripts } from "@/lib/ai-script";
+import { formatCredits } from "@/lib/pricing";
+import { attachMessageAudio, generateMessageAudio, messageAudioHint, voiceoverCredits } from "@/lib/message-audio";
+import { withPlan } from "@/components/pricing-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -178,6 +182,8 @@ function ConversationPanel({ project, update }: EditorProps) {
     return messageAudioHint(message.text, voiceId, elevenConnected) ? [] : [{ message, voiceId, index, settings }];
   });
 
+  const credits = pending.reduce((sum, { message, voiceId }) => sum + voiceoverCredits(message.text, voiceId), 0);
+
   async function generateAudio() {
     if (progress || !pending.length) return;
     if (pending.some(({ voiceId }) => validVoice(voiceId))) showSpeechifyNotice();
@@ -253,9 +259,10 @@ function ConversationPanel({ project, update }: EditorProps) {
         <Button variant="outline" onClick={addMessage}>
           <Plus aria-hidden="true" /> Add message
         </Button>
-        <Button disabled={!!progress || !pending.length} onClick={() => void generateAudio()}>
+        <Button disabled={!!progress || !pending.length} onClick={() => void withPlan(generateAudio, credits)}>
           <AudioLines aria-hidden="true" /> {progress || "Generate Audio"}
         </Button>
+        {credits > 0 && !progress && <span className="self-center text-sm text-muted-foreground">Uses {formatCredits(credits)}</span>}
       </div>
       {batchError && <p role="alert" className="text-sm text-destructive">{batchError}</p>}
     </div>
@@ -456,6 +463,14 @@ function TimingPanel({ project, update }: EditorProps) {
   );
 }
 
+/** The contact at the top of the chat. */
+const contactOf = (project: VideoProject) => project.participants.find(person => person.role === "incomming");
+
+function renameContact(project: VideoProject, displayName = "") {
+  return displayName ? project.participants.map(person =>
+    person.role === "incomming" ? { ...person, displayName } : person) as VideoProject["participants"] : project.participants;
+}
+
 const panels = {
   participants: ParticipantsPanel,
   conversation: ConversationPanel,
@@ -495,6 +510,25 @@ export function FakeTextEditor({ project, update, backgrounds, backgroundListFai
       ? { chatPosition: undefined, contactHeader: undefined, chatWidth: undefined, borderRadius: undefined, textSize: undefined, textWeight: undefined }
       : null;
 
+  const contactName = contactOf(project)?.displayName.trim();
+
+  function applyScript(script: GeneratedScripts["fake-text"]) {
+    let previous: VideoProject | undefined;
+    update(current => {
+      previous = current;
+      return {
+        ...current,
+        participants: renameContact(current, script.contactName),
+        messages: script.messages.map(({ sender, text, boom }) => ({
+          id: crypto.randomUUID(), senderId: sender === "me" ? "outgoing" : "incomming", text, vineBoom: boom || undefined,
+        })),
+      };
+    });
+    return () => update(current => previous ? {
+      ...current, messages: previous.messages, participants: renameContact(current, contactOf(previous)?.displayName),
+    } : current);
+  }
+
   return (
     <EditorLayout
       name={project.name}
@@ -507,7 +541,10 @@ export function FakeTextEditor({ project, update, backgrounds, backgroundListFai
       }}
       heading={sidebarItems.find((item) => item.id === activeItem)!.label}
       description={Panel ? descriptions[activeItem] : undefined}
-      sectionAction={resetSettings ? (
+      sectionAction={activeItem === "conversation" ? (
+        <GenerateScriptDialog template="fake-text" hasContent={project.messages.length > 0}
+          contactName={contactName === "Participant 1" ? undefined : contactName} onGenerated={applyScript} />
+      ) : resetSettings ? (
         <Button size="sm" variant="ghost" onClick={() => update(current => ({
           ...current, appearence: { ...current.appearence, ...resetSettings },
         }))}>

@@ -10,6 +10,9 @@ import { captionPages, resolveCaptionStyle, type CaptionsSettings } from "@/lib/
 import { reelFps } from "@/lib/reel-timeline";
 import { CaptionsComposition, type CaptionsReelProps } from "./captions-composition";
 import { PreviewSkeleton } from "./editor-layout";
+import { payForDeviceWork } from "@/lib/billing/client";
+import { minuteCredits } from "@/lib/pricing";
+import { withPlan } from "@/components/pricing-dialog";
 import { showFinishedVideo } from "@/components/social/video-ready-dialog";
 
 /** Preview and MP4 export for an Auto Captions project. */
@@ -47,6 +50,8 @@ export function useCaptionsReel(name: string, settings: CaptionsSettings) {
   const activeExport = useRef<AbortController | null>(null);
   useEffect(() => () => activeExport.current?.abort(), []);
 
+  const exportCredits = minuteCredits("render", durationInFrames / reelFps);
+
   async function exportVideo() {
     if (activeExport.current || !inputProps.video) return;
     const controller = new AbortController();
@@ -68,8 +73,11 @@ export function useCaptionsReel(name: string, settings: CaptionsSettings) {
         inputProps, container: "mp4", audioCodec, signal: controller.signal,
         onProgress: ({ progress }) => setProgress(Math.round(progress * 100)),
       });
+      const blob = await result.getBlob();
+      controller.signal.throwIfAborted();
+      await payForDeviceWork("render", durationInFrames / reelFps);
       // Preview, download, or post it to connected accounts.
-      showFinishedVideo(await result.getBlob(), (name.trim() || "Captioned video"));
+      showFinishedVideo(blob, (name.trim() || "Captioned video"));
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "MP4 export failed.");
     } finally {
@@ -80,7 +88,8 @@ export function useCaptionsReel(name: string, settings: CaptionsSettings) {
 
   const sourceError = video && source?.id === video.id ? source.error : undefined;
   return {
-    action: <Button size="lg" className="ml-auto cursor-pointer" disabled={!inputProps.video || progress !== null} onClick={() => void exportVideo()}>
+    exportCredits,
+    action: <Button size="lg" className="ml-auto cursor-pointer" disabled={!inputProps.video || progress !== null} onClick={() => void withPlan(exportVideo, exportCredits)}>
       <Film aria-hidden="true" />{progress === null ? "Generate Video" : `Rendering ${progress}%`}
     </Button>,
     preview: !video ? <p className="px-6 text-sm text-muted-foreground">Upload a video to preview your captions.</p>

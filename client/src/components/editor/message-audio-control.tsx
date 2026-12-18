@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { MessageAction } from "./message-action";
 import { showSpeechifyNotice } from "./speechify-notice";
 import { validVoice } from "@/lib/speech-config";
+import { withPlan } from "@/components/pricing-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useElevenLabs } from "@/lib/elevenlabs";
-import { generateMessageAudio, messageAudioHint } from "@/lib/message-audio";
+import { formatCredits } from "@/lib/pricing";
+import { generateMessageAudio, messageAudioHint, voiceoverCredits } from "@/lib/message-audio";
 import type { SpeechSettings } from "@/lib/speech-config";
 import { readVoiceClip } from "@/lib/voice-clips";
 import { effectSpeed, voiceClipId, type VoiceEffect } from "@/lib/voice-effects";
@@ -84,6 +86,7 @@ export function MessageAudioControl({ text, voiceId, settings, effect, audio, ou
   }
 
   const label = generating ? "Generating audio" : loading ? "Loading audio" : url ? "Regenerate audio" : "Generate audio";
+  const credits = voiceoverCredits(text, voiceId);
   const status = error || (clip && !url ? "Saved audio is unavailable. Generate it again." : "");
   return (
     <>
@@ -98,7 +101,7 @@ export function MessageAudioControl({ text, voiceId, settings, effect, audio, ou
           <span className="px-0.5 text-xs tabular-nums text-muted-foreground">{(audio.durationSeconds / effectSpeed(effect)).toFixed(1)} s</span>
         </>
       )}
-      <MessageAction label={label} tooltip={hint || label} disabled={generating || loading || Boolean(hint)} onClick={() => void generate()}>
+      <MessageAction label={label} tooltip={hint || (credits && !generating && !loading ? `${label} · ${formatCredits(credits)}` : label)} disabled={generating || loading || Boolean(hint)} onClick={() => void withPlan(generate, credits)}>
         {generating || loading ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : url ? <RotateCw aria-hidden="true" /> : <AudioLines aria-hidden="true" />}
       </MessageAction>
       {outdated && !generating && <span className="px-1 text-xs text-muted-foreground">Audio outdated</span>}

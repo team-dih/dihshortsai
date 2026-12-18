@@ -8,11 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import type { GeneratedScripts } from "@/lib/ai-script";
 import { runMediaTransaction } from "@/lib/media-store";
 import { newRound } from "@/lib/templates";
 import { defaultChoiceAppearance, type ChoiceSettings } from "@/lib/choice-reel";
 import type { Choice, ChoiceRound, VideoProject } from "@/types/fake_text";
 import { EditorLayout } from "./editor-layout";
+import { GenerateScriptDialog } from "./generate-script-dialog";
 import { useReel } from "./use-reel";
 import { ChoiceAudio } from "./choice-audio";
 import { ChoiceAppearance, ChoiceTiming } from "./choice-settings";
@@ -30,11 +32,21 @@ export function ChoiceEditor({ project, update }: EditorProps) {
   function changeSettings(patch: Partial<ChoiceSettings>) {
     update(current => ({ ...current, choiceSettings: { ...current.choiceSettings, ...patch } }));
   }
+  function applyScript({ rounds }: GeneratedScripts["would-you-rather"]) {
+    let previous: ChoiceRound[] | undefined;
+    update(current => {
+      previous = current.rounds;
+      return { ...current, rounds: rounds.map(round => ({ ...round, id: crypto.randomUUID() })) };
+    });
+    return () => update(current => ({ ...current, rounds: previous }));
+  }
   return <EditorLayout name={project.name} onRename={name => update(current => ({ ...current, name }))}
     sections={choiceSections} activeItem={active} onSelect={setActive} heading={heading ?? "Rounds"}
     description={active === "timing" ? "Thinking time starts after the narrator finishes reading both choices." : undefined}
-    sectionAction={active === "appearance" && <Button variant="outline" size="sm"
-      onClick={() => changeSettings({ appearance: undefined })}>Reset to defaults</Button>}
+    sectionAction={active === "rounds"
+      ? <GenerateScriptDialog template="would-you-rather" hasContent={!!project.rounds?.length} onGenerated={applyScript} />
+      : active === "appearance" && <Button variant="outline" size="sm"
+        onClick={() => changeSettings({ appearance: undefined })}>Reset to defaults</Button>}
     {...reel}>
     {active === "rounds" && <RoundsPanel project={project} update={update} />}
     {active === "appearance" && <ChoiceAppearance appearance={{ ...defaultChoiceAppearance, ...settings.appearance }}

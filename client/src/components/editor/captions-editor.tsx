@@ -6,6 +6,9 @@ import type { WhisperWebLanguage } from "@remotion/whisper-web";
 import { Download, FileUp, Plus, RefreshCw, Sparkles, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
+import { payForDeviceWork } from "@/lib/billing/client";
+import { formatCredits, minuteCredits } from "@/lib/pricing";
+import { withPlan } from "@/components/pricing-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -171,6 +174,7 @@ function TranscriptPanel({ settings, onChange, onUpload }: PanelProps & { onUplo
       const file = await readBackgroundFile(video.id);
       if (!file) throw new Error("This video is no longer saved in this browser. Upload it again in Video.");
       const words = await transcribeMedia({ file, quality, language, onProgress: (stage, progress) => setRun({ stage, progress }) });
+      await payForDeviceWork("captions", video.durationSeconds);
       onChange({ words });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Transcription failed.");
@@ -227,10 +231,10 @@ function TranscriptPanel({ settings, onChange, onUpload }: PanelProps & { onUplo
           <span className="tabular-nums text-muted-foreground">{Math.round(run.progress * 100)}%</span></div>
         <Progress value={Math.round(run.progress * 100)} aria-label={transcriptionStageLabels[run.stage]} />
       </div> : <div className="flex flex-wrap items-center gap-3">
-        <Button disabled={!!unsupported} onClick={() => void generate()}>
+        <Button disabled={!!unsupported} onClick={() => void withPlan(generate, minuteCredits("captions", video.durationSeconds))}>
           <Sparkles aria-hidden="true" />{settings.words.length ? "Generate again" : "Generate captions"}
         </Button>
-        <span className="text-xs text-muted-foreground">Runs on your device. The model downloads once.</span>
+        <span className="text-xs text-muted-foreground">Uses {formatCredits(minuteCredits("captions", video.durationSeconds))}. Runs on your device. The model downloads once.</span>
       </div>}
       {unsupported && <p className="text-sm text-muted-foreground">{unsupported}</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

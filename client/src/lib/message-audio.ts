@@ -1,6 +1,8 @@
 import { isElevenVoice, restoreElevenLabs, synthesizeElevenVoice, useElevenLabs } from "./elevenlabs";
 import { defaultSpeechSettings, maxSpeechCharacters, sameSpeechSettings, speechModel, validVoice, type SpeechSettings } from "./speech-config";
 import type { MessageAudioRef, VideoProject } from "../types/fake_text";
+import { authFetch } from "./supabase-auth";
+import { voiceCredits } from "./pricing";
 import { readCachedMedia, runMediaTransaction } from "./media-store";
 
 type AudioAsset = MessageAudioRef & { blob: Blob };
@@ -13,6 +15,9 @@ export function messageAudioHint(text: string, voiceId: string, elevenConnected 
   if (Array.from(text).length > maxSpeechCharacters) return "Shorten this message to 2,000 characters.";
   return "";
 }
+
+/** Credits to voice a text. ElevenLabs voices run on the user's own key, so they are free. */
+export const voiceoverCredits = (text: string, voiceId: string) => isElevenVoice(voiceId) ? 0 : voiceCredits(text);
 
 export function readMessageAudio(assetId: string): Promise<AudioAsset | undefined> {
   return readCachedMedia<AudioAsset>("speech", assetId);
@@ -30,7 +35,7 @@ export function attachMessageAudio(project: VideoProject, id: string, text: stri
 async function generate(assetId: string, text: string, voiceId: string, settings: SpeechSettings): Promise<AudioAsset> {
   const cached = await readMessageAudio(assetId);
   if (cached) return cached;
-  const response = isElevenVoice(voiceId) ? await synthesizeElevenVoice(text, voiceId, settings.eleven) : await fetch("/api/speech", {
+  const response = isElevenVoice(voiceId) ? await synthesizeElevenVoice(text, voiceId, settings.eleven) : await authFetch("/api/speech", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text, voiceId, settings }),

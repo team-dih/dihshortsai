@@ -15,7 +15,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 Copy `client/.env.example` to `client/.env.local` for local development. The API runs as Next.js route handlers in `src/app/api`, so there is no separate server to start.
 
-- `SPEECHIFY_KEY`: used by `POST /api/speech` to generate Speechify voiceovers. It is read only on the server; never prefix it with `NEXT_PUBLIC_`.
+- `GROQ_API_KEY`: used by `POST /api/script` to write scripts with GPT-OSS 120B. Server-only. Each script spends 5 credits, so it also needs the billing variables and `bun db:migrate`.
+- `SPEECHIFY_KEY`: used by `POST /api/speech` to generate Speechify voiceovers. It is read only on the server; never prefix it with `NEXT_PUBLIC_`. Voiceovers need a signed-in user with a plan and spend credits, so the billing variables must be set too.
 - `ELEVENLABS_SESSION_SECRET`: encrypts the user's ElevenLabs key cookie for `POST /api/elevenlabs`. Required on Vercel or with multiple instances.
 
 In Vercel, set both in the project's Environment Variables. `/api/speech` sets `maxDuration` to 120 seconds to allow for slow Speechify responses.

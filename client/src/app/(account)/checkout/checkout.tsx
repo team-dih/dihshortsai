@@ -11,25 +11,30 @@ import { createButtonClass } from "@/components/marketing/create-link";
 import { ThemeToggle } from "@/components/marketing/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { billingPeriods, defaultBillingPeriod, formatUsd, planFeatures, plans, priceForPeriod } from "@/lib/pricing";
+import { billingPeriods, defaultBillingPeriod, findTopUp, formatUsd, planFeatures, plans, priceForPeriod } from "@/lib/pricing";
 import { authConfigured, authFetch, getAuthClient, returnAfterAuth } from "@/lib/supabase-auth";
 import { cn } from "@/lib/utils";
 
 // Checkout is served without cross-origin isolation so the Whop iframe can load. Links out of it
 // are plain <a> tags: a full page load gives the next page its isolation headers back.
 
+type Order = { plan: string; period: string } | { topup: number };
+
 export function Checkout() {
   const params = useSearchParams();
+  const topUp = findTopUp(params.get("topup"));
+  if (topUp) return <TopUpCheckout amount={topUp} />;
   const plan = plans.find((p) => p.id === params.get("plan")) ?? plans[0];
   const period = billingPeriods.find((p) => p.id === params.get("period"))
     ?? billingPeriods.find((p) => p.id === defaultBillingPeriod)!;
   const { total, perMonth } = priceForPeriod(plan, period);
-  const subtotal = plan.monthlyPriceUsd * period.months;
 
+  // The Whop form shows its own price, in the buyer's currency, with tax. This side only says
+  // what the plan is, so the page never shows two different totals.
   return (
-    <div className="grid items-start gap-8 md:grid-cols-[1.13fr_1fr] lg:gap-12">
-      <section aria-labelledby="checkout-plan" className="rounded-3xl bg-muted p-6 sm:p-8 dark:bg-accent">
-        <header className="mb-7 flex items-center justify-between gap-3">
+    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-12">
+      <section aria-labelledby="checkout-plan" className="min-w-0 rounded-3xl bg-muted p-5 sm:p-8 md:sticky md:top-8 dark:bg-accent">
+        <header className="mb-5 flex items-center justify-between gap-3 sm:mb-7">
           <a href="/pricing" className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft aria-hidden className="size-3.5" /> Back to plans
           </a>
@@ -37,14 +42,16 @@ export function Checkout() {
           <a href="/" aria-label="Cliploom home"><BrandLogo alt="" className="h-5" /></a>
         </header>
         <p className="text-xs tracking-widest text-muted-foreground uppercase">Your plan</p>
-        <h1 id="checkout-plan" className="mt-1.5 text-3xl font-medium tracking-tight">Cliploom {plan.name}</h1>
-        <p className="mt-3 flex items-baseline gap-1.5 text-sm text-muted-foreground">
-          <strong className="text-4xl font-medium tracking-tight text-foreground tabular-nums">{formatUsd(perMonth)}</strong> / month
+        <h1 id="checkout-plan" className="mt-1.5 text-2xl font-medium tracking-tight sm:text-3xl">Cliploom {plan.name}</h1>
+        <p className="mt-2 text-sm text-muted-foreground tabular-nums">
+          {period.id === "yearly"
+            ? `${formatUsd(total)} a year (${formatUsd(perMonth)}/month). `
+            : `${formatUsd(total)} a month. `}
+          Renews automatically. Cancel anytime.
         </p>
-        <p className="mt-1 text-sm text-muted-foreground">Billed {period.id}. Renews automatically. Cancel anytime.</p>
-        <details open className="group my-6 border-y border-foreground/10 py-5 text-sm">
+        <details className="group mt-5 border-t border-foreground/10 pt-4 text-sm" open>
           <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
-            What’s included <ChevronDown className="size-4 group-open:rotate-180" />
+            What’s included <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
           </summary>
           <ul className="mt-4 grid gap-3">
             {planFeatures(plan).map((feature) => (
@@ -52,19 +59,34 @@ export function Checkout() {
             ))}
           </ul>
         </details>
-        <dl className="grid gap-3 text-sm tabular-nums">
-          <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Subtotal ({period.label.toLowerCase()})</dt><dd>{formatUsd(subtotal)}</dd></div>
-          {subtotal > total && (
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">Yearly discount</dt><dd>−{formatUsd(subtotal - total)}</dd>
-            </div>
-          )}
-          <div className="mt-1 flex items-center justify-between gap-3 border-t border-foreground/10 pt-4 font-medium">
-            <dt>Total before tax</dt><dd className="text-2xl tracking-tight">{formatUsd(total)}</dd>
-          </div>
-        </dl>
       </section>
-      <PaymentPanel key={plan.id + period.id} planId={plan.id} periodId={period.id} />
+      <PaymentPanel key={plan.id + period.id} order={{ plan: plan.id, period: period.id }} />
+    </div>
+  );
+}
+
+/** Buying more credits. The number of credits depends on the plan, so the server works it out. */
+function TopUpCheckout({ amount }: { amount: number }) {
+  const [credits, setCredits] = useState<number>();
+  return (
+    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-12">
+      <section aria-labelledby="checkout-plan" className="min-w-0 rounded-3xl bg-muted p-5 sm:p-8 md:sticky md:top-8 dark:bg-accent">
+        <header className="mb-5 flex items-center justify-between gap-3 sm:mb-7">
+          <a href="/billing" className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft aria-hidden className="size-3.5" /> Back to billing
+          </a>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- full page load restores isolation headers */}
+          <a href="/" aria-label="Cliploom home"><BrandLogo alt="" className="h-5" /></a>
+        </header>
+        <p className="text-xs tracking-widest text-muted-foreground uppercase">Credit top-up</p>
+        <h1 id="checkout-plan" className="mt-1.5 text-2xl font-medium tracking-tight tabular-nums sm:text-3xl">
+          {credits ? `${credits.toLocaleString("en-US")} credits` : "More credits"}
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground tabular-nums">
+          {formatUsd(amount)}, paid once. Bought credits never expire and are used after your monthly plan credits.
+        </p>
+      </section>
+      <PaymentPanel key={amount} order={{ topup: amount }} onCredits={setCredits} />
     </div>
   );
 }
@@ -76,7 +98,11 @@ type Session =
   | { status: "ready"; sessionId: string; email?: string }
   | { status: "done" };
 
-function PaymentPanel({ planId, periodId }: { planId: string; periodId: string }) {
+function PaymentPanel({ order, onCredits }: { order: Order; onCredits?: (credits: number) => void }) {
+  const topUp = "topup" in order;
+  const orderJson = JSON.stringify(order);
+  const onCreditsRef = useRef(onCredits);
+  useEffect(() => { onCreditsRef.current = onCredits; });
   const { resolvedTheme } = useTheme();
   const [session, setSession] = useState<Session>({ status: "loading" });
 
@@ -89,9 +115,10 @@ function PaymentPanel({ planId, periodId }: { planId: string; periodId: string }
       const response = await authFetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: planId, period: periodId }),
+        body: orderJson,
       });
-      const body = await response.json().catch(() => ({})) as { sessionId?: string; error?: string };
+      const body = await response.json().catch(() => ({})) as { sessionId?: string; credits?: number; error?: string };
+      if (body.credits) onCreditsRef.current?.(body.credits);
       if (response.status === 401) return { status: "login" } as const;
       if (!response.ok || !body.sessionId) return { status: "error", message: body.error ?? "Couldn’t start checkout. Try again." } as const;
       return { status: "ready", sessionId: body.sessionId, email: data.session.user.email } as const;
@@ -100,7 +127,7 @@ function PaymentPanel({ planId, periodId }: { planId: string; periodId: string }
       .catch(() => ({ status: "error", message: "Couldn’t start checkout. Try again." } as const))
       .then((next) => { if (!cancelled) setSession(next); });
     return () => { cancelled = true; };
-  }, [planId, periodId]);
+  }, [orderJson]);
 
   function logIn() {
     returnAfterAuth(window.location.pathname + window.location.search);
@@ -109,9 +136,9 @@ function PaymentPanel({ planId, periodId }: { planId: string; periodId: string }
   }
 
   return (
-    <div className="grid gap-5 pt-2">
+    <div className="grid min-w-0 gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-medium tracking-tight">Checkout</h2>
+        <h2 className="text-xl font-medium tracking-tight">Payment</h2>
         <ThemeToggle className="rounded-full" />
       </div>
 
@@ -125,7 +152,7 @@ function PaymentPanel({ planId, periodId }: { planId: string; periodId: string }
 
       {session.status === "login" && (
         <div className="grid gap-4 text-sm text-muted-foreground">
-          <p>Log in or create an account first. Credits are added to the account you subscribe with.</p>
+          <p>Log in or create an account first. Credits are added to the account you pay with.</p>
           <Button onClick={logIn} className={cn(createButtonClass, "h-12 w-full justify-center sm:h-12")}>Log in to continue</Button>
         </div>
       )}
@@ -149,9 +176,9 @@ function PaymentPanel({ planId, periodId }: { planId: string; periodId: string }
 
       {session.status === "done" && (
         <div role="status" className="grid gap-4 text-sm">
-          <p className="flex items-center gap-2 text-base font-medium"><CircleCheck aria-hidden className="size-5 text-emerald-500" /> You’re subscribed</p>
+          <p className="flex items-center gap-2 text-base font-medium"><CircleCheck aria-hidden className="size-5 text-emerald-500" /> {topUp ? "Payment complete" : "You’re subscribed"}</p>
           <p className="text-muted-foreground">Your credits will show up in your account within a minute.</p>
-          <Button render={<a href="/dashboard" />} className={cn(createButtonClass, "h-12 w-full justify-center sm:h-12")}>Go to dashboard</Button>
+          <Button render={<a href={topUp ? "/billing" : "/dashboard"} />} className={cn(createButtonClass, "h-12 w-full justify-center sm:h-12")}>{topUp ? "Back to billing" : "Go to dashboard"}</Button>
         </div>
       )}
 
@@ -191,7 +218,11 @@ function WhopCheckout({ configurationId, email, dark, onComplete, onError }: {
         onLoadingChange: setLoading,
         onComplete: () => callbacks.current.onComplete(),
       });
-      checkout.create("checkout", email ? { buyerEmail: email } : {}).mount(target.current);
+      // The receipt goes to the Cliploom account email, so the buyer can find the payment later.
+      checkout.create("checkout", {
+        ...(email && { buyerEmail: email, lockBuyerEmail: true }),
+        onError: () => callbacks.current.onError(),
+      }).mount(target.current);
       handle.current = checkout;
     }, () => { if (!destroyed) callbacks.current.onError(); });
     return () => {
@@ -204,9 +235,9 @@ function WhopCheckout({ configurationId, email, dark, onComplete, onError }: {
   useEffect(() => { handle.current?.update({ appearance: appearance(dark) }); }, [dark]);
 
   return (
-    <div className="relative min-h-96">
+    <div className="relative min-h-96 w-full min-w-0 [&_iframe]:max-w-full">
       {loading && <Skeleton aria-label="Loading payment form" className="absolute inset-0 rounded-xl" />}
-      <div ref={target} />
+      <div ref={target} className="w-full" />
     </div>
   );
 }

@@ -11,7 +11,10 @@ import { QUICKSTART_PARAM } from "@/components/editor/quickstart";
 export const templateIds = Object.keys(templates) as TemplateId[];
 export const templateIcons = { "fake-text": MessagesSquare, "would-you-rather": Columns2, "auto-captions": Captions, "reddit-stories": FileText, story: BookOpenText } satisfies Record<TemplateId, LucideIcon>;
 
-/** Creates a project from a template and opens it in the editor. */
+/**
+ * Creates a project from a template and opens it in the editor. Anyone can build a video: a plan is
+ * only needed to export it or use a paid feature (see pricing-dialog.tsx).
+ */
 export function useStartProject() {
   const router = useRouter();
   const ready = useProjectsReady();

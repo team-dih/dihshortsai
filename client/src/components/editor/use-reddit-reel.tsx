@@ -11,6 +11,9 @@ import { reelFps } from "@/lib/reel-timeline";
 import { buildRedditTimeline, hasPostCard, builtInMusic, defaultCardStyle, redditCaptionBase, toCaptions, type RedditSettings } from "@/lib/reddit-story";
 import { PreviewSkeleton } from "./editor-layout";
 import { RedditComposition, type RedditReelProps } from "./reddit-composition";
+import { payForDeviceWork } from "@/lib/billing/client";
+import { minuteCredits } from "@/lib/pricing";
+import { withPlan } from "@/components/pricing-dialog";
 import { showFinishedVideo } from "@/components/social/video-ready-dialog";
 
 type Media = Awaited<ReturnType<typeof loadReelMedia>>;
@@ -65,6 +68,8 @@ export function useRedditReel(name: string, settings: RedditSettings, background
   const activeExport = useRef<AbortController | null>(null);
   useEffect(() => () => activeExport.current?.abort(), []);
 
+  const exportCredits = minuteCredits("render", timeline.durationInFrames / reelFps);
+
   async function exportVideo() {
     if (activeExport.current) return;
     const controller = new AbortController();
@@ -91,8 +96,11 @@ export function useRedditReel(name: string, settings: RedditSettings, background
         inputProps, container: "mp4", muted, audioCodec, signal: controller.signal,
         onProgress: ({ progress }) => setProgress(Math.round(progress * 100)),
       });
+      const blob = await result.getBlob();
+      controller.signal.throwIfAborted();
+      await payForDeviceWork("render", timeline.durationInFrames / reelFps);
       // Preview, download, or post it to connected accounts.
-      showFinishedVideo(await result.getBlob(), (name.trim() || "Story"));
+      showFinishedVideo(blob, (name.trim() || "Story"));
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "MP4 export failed.");
     } finally {
@@ -108,7 +116,8 @@ export function useRedditReel(name: string, settings: RedditSettings, background
     : "";
   return {
     timeline,
-    action: <Button size="lg" className="ml-auto cursor-pointer" disabled={!media || !hasContent || progress !== null} onClick={() => void exportVideo()}>
+    exportCredits,
+    action: <Button size="lg" className="ml-auto cursor-pointer" disabled={!media || !hasContent || progress !== null} onClick={() => void withPlan(exportVideo, exportCredits)}>
       <Film aria-hidden="true" />{progress === null ? "Generate Video" : `Rendering ${progress}%`}
     </Button>,
     preview: media ? <Player component={RedditComposition} inputProps={props(media)} fps={reelFps}

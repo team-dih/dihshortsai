@@ -17,6 +17,7 @@ export default function Page() {
       }
       summary={[
         ["Projects.", "Your browser saves your scripts, chat messages, media and editing preferences on this device."],
+        ["AI scripts.", "When you generate a script, Groq receives your idea and chosen options to write it."],
         ["AI voices.", "When you generate speech, the selected voice service receives the text and voice settings needed to create the audio."],
         ["Social accounts.", "Connecting a channel lets you choose where to publish a finished video."],
         ["Shared files.", "Some publishing tools use a temporary public link. Anyone with that link can access the file while it’s available."],
@@ -65,8 +66,9 @@ export default function Page() {
         },
         {
           id: "voices",
-          title: "AI voices and captions",
+          title: "AI scripts, voices and captions",
           clauses: [
+            "When you use Generate with AI, we send your idea, the options you choose and, for chat stories, the contact’s name to Groq, which runs the model that writes the script. Avoid including private details about real people.",
             "Depending on your selection, Speechify or ElevenLabs processes your script to generate narration. Avoid including private details that you don’t need in the recording.",
             "Automatic captions use a transcription model that runs in your browser. Your device downloads the model to process the audio.",
           ],
