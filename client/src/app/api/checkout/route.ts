@@ -13,6 +13,8 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null) as { plan?: unknown; period?: unknown; topup?: unknown } | null;
   const balance = await getCredits(user.id);
+  // Without a redirect_url Whop sends the buyer to its own receipt page after paying.
+  const origin = process.env.APP_URL?.replace(/\/+$/, "") || new URL(request.url).origin;
 
   try {
     if (body?.topup !== undefined) {
@@ -32,6 +34,7 @@ export async function POST(request: Request) {
           ...(process.env.WHOP_TOPUP_PRODUCT_ID && { product_id: process.env.WHOP_TOPUP_PRODUCT_ID }),
         },
         metadata: { user_id: user.id, kind: "topup", credits, amount },
+        redirect_url: `${origin}/billing`,
       });
       return json({ sessionId: session.id, credits });
     }
@@ -47,6 +50,7 @@ export async function POST(request: Request) {
       account_id: process.env.WHOP_COMPANY_ID,
       variant_id: whopPlanId,
       metadata: { user_id: user.id, kind: "plan", plan: choice.plan.id, period: choice.period.id },
+      redirect_url: `${origin}/dashboard`,
     });
     return json({ sessionId: session.id });
   } catch (error) {

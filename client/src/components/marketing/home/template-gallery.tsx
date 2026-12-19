@@ -14,6 +14,7 @@ import {
   MessageCircle,
   Rows2,
   Scissors,
+  Trophy,
   Smile,
   Sparkles,
   Split,
@@ -41,6 +42,7 @@ const icons: Record<string, LucideIcon> = {
   "narrated-slideshows": Images,
   "auto-captions": Captions,
   "ai-clipper": Scissors,
+  "top-5": Trophy,
 };
 
 type Filter = "All" | TemplateCategory;

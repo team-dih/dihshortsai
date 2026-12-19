@@ -5,7 +5,7 @@ import { Film, GripVertical, Plus, Settings2, Trash2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { captionsSections, choiceSections, editorSections, redditSections, storySections } from "./editor-sections";
+import { captionsSections, choiceSections, editorSections, redditSections, splitSections, storySections, topListSections } from "./editor-sections";
 import { EditorLayout, PreviewSkeleton } from "./editor-layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,6 +26,8 @@ const loadEditor = {
   "auto-captions": () => import("./captions-editor").then(module => module.CaptionsEditor),
   "reddit-stories": loadReddit,
   story: loadReddit,
+  "top-5": () => import("./top-list-editor").then(module => module.TopListEditor),
+  "split-screen": () => import("./split-editor").then(module => module.SplitEditor),
 } satisfies Record<TemplateId, () => Promise<EditorComponent>>;
 
 const loadingViews: Record<TemplateId, { sections: readonly SidebarSection[]; active: string; heading?: string; body: ReactNode }> = {
@@ -34,6 +36,8 @@ const loadingViews: Record<TemplateId, { sections: readonly SidebarSection[]; ac
   "auto-captions": { sections: captionsSections, active: "", body: <PanelSkeleton /> },
   story: { sections: storySections, active: "story", heading: "Story", body: <PanelSkeleton /> },
   "reddit-stories": { sections: redditSections, active: "post", heading: "Post", body: <PanelSkeleton /> },
+  "top-5": { sections: topListSections, active: "clips", heading: "Clips", body: <PanelSkeleton /> },
+  "split-screen": { sections: splitSections, active: "video", heading: "Clip", body: <PanelSkeleton /> },
 };
 
 /** Shown until saved projects load. The template is read from storage, so each one gets its own skeleton. */

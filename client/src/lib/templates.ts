@@ -1,6 +1,8 @@
 import { newProjectSpeechSettings } from "./speech-config";
 import { newCaptionsSettings } from "./captions";
 import { newRedditSettings, newStorySettings } from "./reddit-story";
+import { newTopListSettings } from "./top-list";
+import { newSplitSettings } from "./split-screen";
 import type { ChoiceRound, VideoProject } from "@/types/fake_text";
 
 function newProject(): VideoProject {
@@ -54,6 +56,24 @@ export const templates = {
     createProject: (): VideoProject => ({
       ...newProject(), name: "Untitled Reddit Story", reddit: newRedditSettings(),
       background: { source: "library", name: "bg1.mp4", url: "/backgrounds/bg1.mp4", crop: { zoom: 1, horizontal: 50, vertical: 50 } },
+    }),
+  },
+  "top-5": {
+    name: "Top 5",
+    description: "Rank your clips and count down to #1 with voiceover and bass drops.",
+    createProject: (): VideoProject => ({
+      ...newProject(), name: "Untitled Top 5", topList: newTopListSettings(),
+      // The gameplay under the clips in the split-screen layout.
+      background: { source: "library", name: "bg2.mp4", url: "/backgrounds/bg2.mp4", crop: { zoom: 1, horizontal: 50, vertical: 50 } },
+    }),
+  },
+  "split-screen": {
+    name: "Split Screen",
+    description: "Your clip on top, gameplay below, captions on the seam.",
+    createProject: (): VideoProject => ({
+      ...newProject(), name: "Untitled Split Screen", split: newSplitSettings(),
+      captions: newCaptionsSettings(),
+      background: { source: "library", name: "bg3.mp4", url: "/backgrounds/bg3.mp4", crop: { zoom: 1, horizontal: 50, vertical: 50 } },
     }),
   },
 };

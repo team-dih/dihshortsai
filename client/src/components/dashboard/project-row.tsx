@@ -24,6 +24,11 @@ export function projectDetail(templateId: TemplateId, project: VideoProject) {
     const words = project.reddit?.story.trim().split(/\s+/).filter(Boolean).length ?? 0;
     return words ? plural(words, "story word") : "No story yet";
   }
+  if (templateId === "top-5") {
+    const list = project.topList;
+    return list ? `${list.items.slice(0, list.count).filter(item => item.video).length} of ${list.count} clips` : "No clips yet";
+  }
+  if (templateId === "split-screen") return project.captions?.video ? (project.captions.words.length ? plural(project.captions.words.length, "captioned word") : "No captions yet") : "No clip yet";
   if (templateId === "auto-captions") return project.captions?.video ? plural(project.captions.words.length, "captioned word") : "No video yet";
   return plural(project.messages.length, "message");
 }

@@ -116,6 +116,8 @@ function Placeholder({ preview, active }: { preview: TemplatePreview; active: bo
       return <CaptionsPreview preview={preview} active={active} />;
     case "clipper":
       return <ClipperPreview active={active} />;
+    case "ranking":
+      return <RankingPreview preview={preview} active={active} />;
   }
 }
 
@@ -462,6 +464,46 @@ function ClipperPreview({ active }: { active: boolean }) {
           </motion.div>
         ))}
       </div>
+    </div>
+  );
+}
+
+const rankColors = ["#ffd23f", "#d9dde3", "#e0904a"];
+
+/** A countdown: the list fills in from the last spot to #1, with a black flash between clips. */
+function RankingPreview({ preview, active }: { preview: Extract<TemplatePreview, { kind: "ranking" }>; active: boolean }) {
+  const count = preview.items.length;
+  const step = useLoopStep(count + 1, 1300, active);
+  const revealedFrom = count - Math.min(step, count);
+
+  return (
+    <div className="absolute inset-0 bg-[#0b0b0d]">
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={step}
+          className="absolute inset-x-[4cqw] top-[52%] bottom-[5%] rounded-[3cqw] bg-linear-to-br from-[#3a4766] to-[#141925]"
+          initial={{ opacity: 0, scale: 1.08 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+        />
+      </AnimatePresence>
+      <div className="absolute inset-x-[6cqw] top-[8cqw] grid justify-items-center">
+        <span className="rounded-[1.6cqw] bg-white px-[2.4cqw] py-[0.6cqw] text-center text-[6cqw] font-black uppercase leading-tight text-black">
+          {preview.title}
+        </span>
+      </div>
+      <ol className="absolute inset-x-[7cqw] top-[24%] grid gap-[1.6cqw] text-[6cqw] font-black uppercase leading-none [text-shadow:0_0_0.8cqw_#000]">
+        {preview.items.map((item, index) => (
+          <li key={item} className="flex gap-[2cqw]">
+            <span style={{ color: rankColors[index] ?? "#fff" }}>{index + 1}.</span>
+            <motion.span initial={false} animate={{ opacity: index >= revealedFrom ? 1 : 0, scale: index >= revealedFrom ? 1 : 0.6 }}
+              className="origin-left truncate text-white">
+              {item}{index === 0 ? " 👑" : ""}
+            </motion.span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

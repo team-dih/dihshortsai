@@ -64,9 +64,10 @@ export function CaptionsEditor({ project, update }: EditorProps) {
   </EditorLayout>;
 }
 
-type PanelProps = { settings: CaptionsSettings; onChange: (patch: Partial<CaptionsSettings>) => void };
+export type PanelProps = { settings: CaptionsSettings; onChange: (patch: Partial<CaptionsSettings>) => void };
 
-function readVideo(file: File) {
+/** Reads a video file's size and length, rejecting files the browser can't play. */
+export function readVideo(file: File) {
   const element = document.createElement("video");
   const src = URL.createObjectURL(file);
   return new Promise<{ width: number; height: number; durationSeconds: number }>((resolve, reject) => {
@@ -84,7 +85,7 @@ function readVideo(file: File) {
 
 const maxMinutes = 10;
 
-function VideoPanel({ settings, onChange, onUploaded }: PanelProps & { onUploaded: () => void }) {
+export function VideoPanel({ settings, onChange, onUploaded }: PanelProps & { onUploaded: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -150,7 +151,7 @@ function VideoPanel({ settings, onChange, onUploaded }: PanelProps & { onUploade
   </>;
 }
 
-function TranscriptPanel({ settings, onChange, onUpload }: PanelProps & { onUpload: () => void }) {
+export function TranscriptPanel({ settings, onChange, onUpload }: PanelProps & { onUpload: () => void }) {
   const [language, setLanguage] = useState<WhisperWebLanguage>("en");
   const [quality, setQuality] = useState<TranscriptionQuality>("fast");
   const [unsupported, setUnsupported] = useState<string | null>(null);

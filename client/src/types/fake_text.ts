@@ -3,6 +3,8 @@ import type { VoiceEffect } from "../lib/voice-effects";
 import type { ChoiceSettings, RoundNarration } from "../lib/choice-reel";
 import type { CaptionsSettings } from "../lib/captions";
 import type { RedditSettings } from "../lib/reddit-story";
+import type { TopListSettings } from "../lib/top-list";
+import type { SplitSettings } from "../lib/split-screen";
 
 interface Participant {
     displayName: string,
@@ -65,6 +67,8 @@ export interface VideoProject {
     choiceSettings?: ChoiceSettings;
     captions?: CaptionsSettings;
     reddit?: RedditSettings;
+    topList?: TopListSettings;
+    split?: SplitSettings;
     id: string,
     name: string,
     participants: [Participant, Participant],

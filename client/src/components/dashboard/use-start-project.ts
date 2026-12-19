@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenText, Captions, Columns2, FileText, MessagesSquare, type LucideIcon } from "lucide-react";
+import { BookOpenText, Captions, Columns2, FileText, MessagesSquare, Rows2, Trophy, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -9,7 +9,7 @@ import { editorHref, templates, type TemplateId } from "@/lib/templates";
 import { QUICKSTART_PARAM } from "@/components/editor/quickstart";
 
 export const templateIds = Object.keys(templates) as TemplateId[];
-export const templateIcons = { "fake-text": MessagesSquare, "would-you-rather": Columns2, "auto-captions": Captions, "reddit-stories": FileText, story: BookOpenText } satisfies Record<TemplateId, LucideIcon>;
+export const templateIcons = { "fake-text": MessagesSquare, "would-you-rather": Columns2, "auto-captions": Captions, "reddit-stories": FileText, story: BookOpenText, "top-5": Trophy, "split-screen": Rows2 } satisfies Record<TemplateId, LucideIcon>;
 
 /**
  * Creates a project from a template and opens it in the editor. Anyone can build a video: a plan is

@@ -119,15 +119,14 @@ export function RedditNarration({ settings, change }: Props) {
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       </div>
     </SettingsCard>
-    <MusicSettings settings={settings} change={change} />
+    <MusicSettings music={settings.music} onChange={patch => change(current => ({ ...current, music: { ...current.music, ...patch } }))} />
   </>;
 }
 
-function MusicSettings({ settings, change }: Props) {
-  const music = settings.music;
+/** Background music: off, the built-in track or an uploaded file. */
+export function MusicSettings({ music, onChange: setMusic }: { music: RedditSettings["music"]; onChange: (patch: Partial<RedditSettings["music"]>) => void }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
-  const setMusic = (patch: Partial<RedditSettings["music"]>) => change(current => ({ ...current, music: { ...current.music, ...patch } }));
 
   async function upload(file: File) {
     setError("");

@@ -19,7 +19,8 @@ export type TemplatePreview =
   | { kind: "quiz"; prompt: string; options: string[]; answer?: number; big?: string }
   | { kind: "story"; title: string; meta: string; caption: string; layout: "post" | "gameplay" | "split" }
   | { kind: "captions"; words: string[]; slides?: boolean }
-  | { kind: "clipper" };
+  | { kind: "clipper" }
+  | { kind: "ranking"; title: string; items: string[] };
 
 export type Template = {
   slug: string;
@@ -81,6 +82,18 @@ export const templates: Template[] = [
       meta: "Posted by u/throwaway · 4h",
       caption: "so it started when",
       layout: "post",
+    },
+  },
+  {
+    slug: "top-5",
+    name: "Top 5 Rankings",
+    category: "Interactive",
+    status: "available",
+    description: "Upload your clips, rank them and count down to #1 with voiceover and bass-boosted transitions.",
+    preview: {
+      kind: "ranking",
+      title: "Top 5 craziest clutches",
+      items: ["Last-second save", "Water bucket MLG", "1 HP escape", "Blind shot", "Bed defended"],
     },
   },
   {
@@ -180,13 +193,13 @@ export const templates: Template[] = [
     slug: "split-screen",
     name: "Split-Screen Videos",
     category: "Tools",
-    status: "coming-soon",
-    description: "Stack your clip over a second video so viewers have something to watch while they listen.",
+    status: "available",
+    description: "Your clip on top, gameplay below and word-by-word captions on the seam, transcribed on your device.",
     preview: {
       kind: "story",
       title: "Your clip",
       meta: "Top",
-      caption: "Background video",
+      caption: "Gameplay",
       layout: "split",
     },
   },

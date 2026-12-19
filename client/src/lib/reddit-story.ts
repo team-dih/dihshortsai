@@ -137,7 +137,7 @@ export function storySegments(story: string): string[] {
 }
 
 /** A short, stable id for one narrated piece: text, voice and voice settings. */
-function segmentKey(script: string, voiceId: string, speech: SpeechSettings) {
+export function segmentKey(script: string, voiceId: string, speech: SpeechSettings) {
   const value = JSON.stringify([script, voiceId, speech]);
   let a = 0xdeadbeef, b = 0x41c6ce57;
   for (let index = 0; index < value.length; index++) {

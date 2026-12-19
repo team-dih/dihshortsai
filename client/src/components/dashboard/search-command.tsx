@@ -22,7 +22,7 @@ type Group = { value: string; items: Entry[] };
 const key = "h-5 min-w-5 rounded-md bg-muted px-1.5 text-[11px] font-semibold text-foreground/80 dark:bg-[#2e2e2e] dark:text-[#e9e9e9] [&_svg]:size-3";
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
-const tools = new Set<TemplateId>(["auto-captions"]);
+const tools = new Set<TemplateId>(["auto-captions", "split-screen"]);
 
 const pages = [
   { href: "/dashboard", label: "Dashboard", hint: "Home and overview", icon: LayoutGrid },
