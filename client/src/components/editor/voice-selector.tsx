@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { AudioLines, ChevronsUpDown, Pause, Play } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,7 @@ export function VoiceSelector({ value, onChange, settings }: {
   const elevenVoices = useElevenLabs(state => state.voices);
   const restoring = useElevenLabs(state => state.restoring);
   const connected = useElevenLabs(state => state.connected);
-  const catalog = [
+  const catalog = useMemo(() => [
     ...(connected ? [] : voices).map(voice => ({
       id: voice.id, name: voice.name, gender: voice.gender, description: `Speechify · ${voice.gender}`,
       preview: `https://vms.cdn.speechify.com/previews/${voice.preview}.mp3`,
@@ -28,7 +28,7 @@ export function VoiceSelector({ value, onChange, settings }: {
       description: [voice.description, voice.gender, "ElevenLabs"].filter(Boolean).join(" · "),
       preview: voice.preview_url,
     })),
-  ].sort((a, b) => a.name.localeCompare(b.name));
+  ].sort((a, b) => a.name.localeCompare(b.name)), [connected, elevenVoices]);
   const selected = catalog.find(voice => voice.id === value);
   const loadingSelectedVoice = restoring && isElevenVoice(value) && !selected;
   const [open, setOpen] = useState(false);
@@ -81,7 +81,7 @@ export function VoiceSelector({ value, onChange, settings }: {
   }
 
   const listClass = "min-h-0 space-y-1 overflow-y-auto p-1";
-  const searchResults = catalog.filter(voice => `${voice.name} ${voice.description}`.toLowerCase().includes(search));
+  const searchResults = search ? catalog.filter(voice => `${voice.name} ${voice.description}`.toLowerCase().includes(search)) : catalog;
   const tabs = connected
     ? ["Male", "Female", ...(catalog.some(voice => voice.gender !== "male" && voice.gender !== "female") ? ["Other"] : [])]
     : ["Male", "Female", "ElevenLabs"];

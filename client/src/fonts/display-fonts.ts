@@ -4,14 +4,15 @@ import type { TopListFont } from "@/lib/top-list";
 
 /**
  * Heavy display faces used by viral ranking videos. next/font serves them from this site, so the
- * preview and the MP4 export (which paints with the page's fonts) draw the same letters.
+ * preview and the MP4 export draw the same letters. loadDisplayFont requests the chosen
+ * font without preloading every alternative on unrelated editors and route prefetches.
  */
-const anton = Anton({ weight: "400", subsets: ["latin"], display: "block" });
-const bangers = Bangers({ weight: "400", subsets: ["latin"], display: "block" });
-const bebas = Bebas_Neue({ weight: "400", subsets: ["latin"], display: "block" });
-const luckiest = Luckiest_Guy({ weight: "400", subsets: ["latin"], display: "block" });
-const archivo = Archivo_Black({ weight: "400", subsets: ["latin"], display: "block" });
-const montserrat = Montserrat({ weight: ["800", "900"], subsets: ["latin"], display: "block" });
+const anton = Anton({ weight: "400", subsets: ["latin"], preload: false, display: "block" });
+const bangers = Bangers({ weight: "400", subsets: ["latin"], preload: false, display: "block" });
+const bebas = Bebas_Neue({ weight: "400", subsets: ["latin"], preload: false, display: "block" });
+const luckiest = Luckiest_Guy({ weight: "400", subsets: ["latin"], preload: false, display: "block" });
+const archivo = Archivo_Black({ weight: "400", subsets: ["latin"], preload: false, display: "block" });
+const montserrat = Montserrat({ weight: ["800", "900"], subsets: ["latin"], preload: false, display: "block" });
 
 const emoji = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
 

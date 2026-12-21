@@ -7,6 +7,8 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { templates, type TemplateId } from "@/lib/templates";
 import type { VideoProject } from "@/types/fake_text";
 
+export const projectStorageKey = "shorts-studio-projects";
+
 type ProjectRecord = {
   templateId: TemplateId;
   project: VideoProject;
@@ -48,7 +50,7 @@ export const useProjectStore = create<ProjectStore>()(
         set(({ projects }) => ({ projects: projects.filter(({ project }) => project.id !== id) })),
     }),
     {
-      name: "shorts-studio-projects",
+      name: projectStorageKey,
       storage: createJSONStorage(() => ({
         getItem: (key) => localStorage.getItem(key),
         setItem: (key, value) => localStorage.setItem(key, value),
@@ -81,7 +83,7 @@ let peeked: { raw: string | null; templates: Map<string, TemplateId> } | undefin
 
 /** The template of a saved project, read straight from storage so it is known before the store hydrates. */
 function storedTemplateId(projectId: string): TemplateId | null {
-  const raw = localStorage.getItem("shorts-studio-projects");
+  const raw = localStorage.getItem(projectStorageKey);
   if (peeked?.raw !== raw) {
     const templateIds = new Map<string, TemplateId>();
     try {

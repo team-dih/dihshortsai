@@ -1,10 +1,16 @@
 "use client"
 
-import { ElementType, useEffect, useMemo, useRef } from "react"
-import type { CSSProperties } from "react"
+import type { ComponentPropsWithRef, CSSProperties, ElementType } from "react"
 import { motion, ValueAnimationTransition } from "motion/react"
 
 import { cn } from "@/lib/utils"
+
+const MotionText = motion.create(function TextTag({
+  as: Tag = "span",
+  ...props
+}: ComponentPropsWithRef<"span"> & { as?: ElementType }) {
+  return <Tag {...props} />
+})
 
 interface UnderlineProps {
   /**
@@ -64,35 +70,6 @@ export const UnderlineToBackground = ({
   underlineColor = "currentColor",
   ...props
 }: UnderlineProps) => {
-  const textRef = useRef<HTMLSpanElement>(null)
-
-  // Create custom motion component based on the 'as' prop
-  const MotionComponent = useMemo(() => motion.create(as ?? "span"), [as])
-
-  // Update CSS custom properties based on font size
-  useEffect(() => {
-    const updateUnderlineStyles = () => {
-      if (textRef.current) {
-        const fontSize = parseFloat(getComputedStyle(textRef.current).fontSize)
-        const underlineHeight = fontSize * underlineHeightRatio
-        const underlinePadding = fontSize * underlinePaddingRatio
-        textRef.current.style.setProperty(
-          "--underline-height",
-          `${underlineHeight}px`
-        )
-        textRef.current.style.setProperty(
-          "--underline-padding",
-          `${underlinePadding}px`
-        )
-      }
-    }
-
-    updateUnderlineStyles()
-    window.addEventListener("resize", updateUnderlineStyles)
-
-    return () => window.removeEventListener("resize", updateUnderlineStyles)
-  }, [underlineHeightRatio, underlinePaddingRatio])
-
   // Animation variants for the underline background
   const underlineVariants = {
     idle: {
@@ -105,21 +82,22 @@ export const UnderlineToBackground = ({
   }
 
   return (
-    <MotionComponent
+    <MotionText
+      as={as}
       className={cn("group/underline relative inline-block cursor-pointer", className)}
       initial={false}
       animate="idle"
       whileHover="target"
-      ref={textRef}
       {...props}
     >
       <motion.div
         className="pointer-events-none absolute w-full"
         style={{
+          "--underline-height": `${underlineHeightRatio}em`,
           height: "var(--underline-height)",
-          bottom: "calc(-1 * var(--underline-padding))",
+          bottom: `${-underlinePaddingRatio}em`,
           backgroundColor: underlineColor,
-        }}
+        } as CSSProperties}
         variants={underlineVariants}
         aria-hidden="true"
       />
@@ -129,7 +107,7 @@ export const UnderlineToBackground = ({
       >
         {children}
       </span>
-    </MotionComponent>
+    </MotionText>
   )
 }
 

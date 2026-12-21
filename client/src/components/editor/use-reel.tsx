@@ -8,7 +8,7 @@ import { PreviewSkeleton } from "./editor-layout";
 import { loadReelMedia, type ReelMediaRequest } from "@/lib/reel-media";
 import { buildReelTimeline, messageFont, defaultChatBorderRadius, defaultMessageEasing, defaultVoiceEndTrimMs, reelFps } from "@/lib/reel-timeline";
 import type { VideoProject } from "@/types/fake_text";
-import { ReelComposition, type ReelProps } from "./reel-composition";
+import { MessageComposition, type ReelProps } from "./reel-composition";
 
 import { buildChoiceTimeline } from "@/lib/choice-reel";
 import { payForDeviceWork } from "@/lib/billing/client";
@@ -20,6 +20,7 @@ type Media = Awaited<ReturnType<typeof loadReelMedia>>;
 
 export function useReel(project: VideoProject, background: ReelMediaRequest["background"], waitingForBackground = false) {
   const [loaded, setLoaded] = useState<{ key: string; media?: Media; error?: string }>();
+  const [renderer, setRenderer] = useState<typeof import("./reel-with-media")>();
   const imageRatios = loaded?.media?.imageRatios;
   const trimVoiceEndMs = project.appearence.trimVoiceEndMs ?? defaultVoiceEndTrimMs;
   const textWeight = project.appearence.textWeight;
@@ -45,10 +46,22 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
     choiceReel: !!choiceTimeline,
   };
   const key = JSON.stringify(request);
+  const needsRenderer = Boolean(choiceTimeline || background || request.audioIds.length || timeline.booms.length);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
   const activeExport = useRef<AbortController | null>(null);
   useEffect(() => () => activeExport.current?.abort(), []);
+  // Load codecs alongside the assets. A silent conversation only needs the shared chat layer.
+  const [rendererError, setRendererError] = useState<string>();
+  useEffect(() => {
+    if (!needsRenderer || renderer) return;
+    let active = true;
+    import("./reel-with-media").then(
+      module => { if (active) setRenderer(module); },
+      error => { if (active) setRendererError(error.message); },
+    );
+    return () => { active = false; };
+  }, [needsRenderer, renderer]);
   useEffect(() => {
     let active = true;
     let media: Media | undefined;
@@ -60,8 +73,9 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
     return () => { active = false; media?.dispose(); };
   }, [key]);
 
-  const media = !waitingForBackground && loaded?.key === key ? loaded.media : undefined;
-  const mediaError = loaded?.key === key ? loaded.error : undefined;
+  const PreviewComposition = renderer?.ReelComposition ?? MessageComposition;
+  const media = !waitingForBackground && (!needsRenderer || renderer) && loaded?.key === key ? loaded.media : undefined;
+  const mediaError = needsRenderer && !renderer && rendererError ? rendererError : loaded?.key === key ? loaded.error : undefined;
   const props = (assets: Media): ReelProps => ({
     choice: choiceTimeline && project.rounds ? { rounds: project.rounds, timeline: choiceTimeline, settings, musicSrc: assets.musicSrc } : undefined,
     background: assets.background, voices: assets.voices, timeline,
@@ -82,7 +96,10 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
     setProgress(0);
     let snapshot: Media | undefined;
     try {
-      const { renderMediaOnWeb, canRenderMediaOnWeb } = await import("@remotion/web-renderer");
+      const [{ renderMediaOnWeb, canRenderMediaOnWeb }, { ReelComposition }] = await Promise.all([
+        import("@remotion/web-renderer"),
+        import("./reel-with-media"),
+      ]);
       const hasSound = choiceTimeline
         ? (settings.music !== "off" && settings.musicVolume !== 0) || settings.effectsVolume !== 0 || voiceIds.length > 0
         : voiceIds.length > 0 || (timeline.booms.length > 0 && (project.audio.boomVolume ?? 100) > 0);
@@ -121,7 +138,7 @@ export function useReel(project: VideoProject, background: ReelMediaRequest["bac
     action: <Button size="lg" className="ml-auto cursor-pointer" disabled={!media || !(project.rounds ?? timeline.bubbles).length || progress !== null} onClick={() => void withPlan(exportVideo, exportCredits)}>
       <Film aria-hidden="true" />{progress === null ? "Generate Video" : `Rendering ${progress}%`}
     </Button>,
-    preview: media ? <Player component={ReelComposition} inputProps={props(media)} fps={reelFps}
+    preview: media ? <Player component={PreviewComposition} inputProps={props(media)} fps={reelFps}
       compositionWidth={1080} compositionHeight={1920} durationInFrames={durationInFrames}
       controls style={{ width: "100%", height: "100%" }}
       errorFallback={({ error }) => <p role="alert">Preview unavailable: {error.message}</p>}

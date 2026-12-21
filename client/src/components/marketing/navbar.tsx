@@ -24,7 +24,7 @@ function useSignedIn() {
   useEffect(() => {
     if (!authConfigured) return;
     const auth = getAuthClient();
-    void auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+    // Supabase emits INITIAL_SESSION when the subscription starts.
     const { data } = auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session)));
     return () => data.subscription.unsubscribe();
   }, []);

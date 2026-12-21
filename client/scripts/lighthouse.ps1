@@ -22,12 +22,12 @@ try {
   $tools = "$root/lh-tools"
   if (!(Test-Path "$tools/node_modules/.bin/lighthouse.cmd")) {
     New-Item -ItemType Directory -Force -Path $tools | Out-Null
-    npm.cmd install --prefix $tools --no-save --no-package-lock --no-audit --no-fund lighthouse
+    npm.cmd install --prefix $tools --no-save --no-package-lock --no-audit --no-fund lighthouse@13.9.1
     if ($LASTEXITCODE) { throw "Lighthouse installation failed" }
   }
   foreach ($phase in "before", "after") {
     $port = $ports[$phase]
-    $build = "$root/$phase"
+    $build = if ($phase -eq "after") { "$root/optimized" } else { "$root/before" }
     if (!(Test-Path "$build/BUILD_ID")) { throw "Missing snapshot $build" }
     $server = Start-Process node -ArgumentList "scripts/serve-audit-build.mjs", $build, $port -PassThru -WindowStyle Hidden
     $servers += $server

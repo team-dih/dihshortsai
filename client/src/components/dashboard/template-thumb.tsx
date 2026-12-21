@@ -13,10 +13,10 @@ const posters: Record<TemplateId, string> = {
 };
 
 /** A 9:16 still of what the template produces. */
-export function TemplateThumb({ templateId, className }: { templateId: TemplateId; className?: string }) {
+export function TemplateThumb({ templateId, className, eager }: { templateId: TemplateId; className?: string; eager?: boolean }) {
   return (
     <span className={cn("relative block aspect-9/16 shrink-0 overflow-hidden rounded-md bg-black ring-1 ring-foreground/10", className)}>
-      <img src={posters[templateId]} alt="" loading="lazy" className="size-full object-cover" />
+      <img src={posters[templateId]} alt="" loading={eager ? "eager" : "lazy"} className="size-full object-cover" />
       {templateId === "auto-captions" && (
         <span aria-hidden="true" className="absolute inset-x-0 top-[58%] text-center text-[0.7em] leading-none font-extrabold tracking-tight text-white uppercase [text-shadow:0_1px_3px_#000]">
           nobody <span className="text-[#ffd60a]">skips</span>

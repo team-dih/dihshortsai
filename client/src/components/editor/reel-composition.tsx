@@ -1,11 +1,11 @@
-import { Audio, Video } from "@remotion/media";
+import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Video as VideoIcon } from "lucide-react";
-import { AbsoluteFill, Easing, Img, interpolate, Sequence, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolate, useCurrentFrame } from "remotion";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { VideoProject } from "@/types/fake_text";
-import { bubbleGap, bubblePaddingY, boomFrames, chatPaddingX, defaultMessageFontWeight, messageFontFamily, messageEasings, type MessageEasing, type buildReelTimeline } from "@/lib/reel-timeline";
+import { bubbleGap, bubblePaddingY, chatPaddingX, defaultMessageFontWeight, messageFontFamily, messageEasings, type MessageEasing, type buildReelTimeline } from "@/lib/reel-timeline";
 
-import { ChoiceComposition, type ChoiceReelProps } from "./choice-composition";
+import type { ChoiceReelProps } from "./choice-composition";
 
 export type ReelProps = {
   choice?: ChoiceReelProps;
@@ -21,12 +21,10 @@ export type ReelProps = {
   contactHeader: NonNullable<VideoProject["appearence"]["contactHeader"]>;
 };
 
-export function ReelComposition(props: ReelProps) {
-  if (props.choice) return <ChoiceComposition {...props.choice} images={props.images} voices={props.voices} />;
-  return <MessageComposition {...props} />;
-}
-
-function MessageComposition({ timeline, images, borderRadius, boomVolume, voices, background, contact, position, contactHeader, messageEasing }: ReelProps) {
+// Shared by text-only previews, media previews and export.
+export function MessageComposition({
+  timeline, images, borderRadius, contact, position, contactHeader, messageEasing, backdrop, soundtrack,
+}: ReelProps & { backdrop?: ReactNode; soundtrack?: ReactNode }) {
   const frame = useCurrentFrame();
   const completed = timeline.bubbles.filter(bubble => bubble.from <= frame);
   const last = completed.at(-1);
@@ -48,9 +46,7 @@ function MessageComposition({ timeline, images, borderRadius, boomVolume, voices
   const initials = name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join("").toLocaleUpperCase();
   return (
     <AbsoluteFill style={{ backgroundColor: "#14171c", color: "white", fontFamily: "Arial, sans-serif", textAlign: "left" }}>
-      {background && <Video src={background.src} muted loop objectFit="fill" style={{
-        position: "absolute", width: background.width, height: background.height, left: background.left, top: background.top,
-      }} />}
+      {backdrop}
       <AbsoluteFill style={{ justifyContent: position === "top" ? "flex-start" : position === "bottom" ? "flex-end" : "center", padding: "258px 15px 258px 5px" }}>
         <Card style={{ width: `${timeline.widthPercent}%`, alignSelf: "center", display: "flex", flexDirection: "column", padding: 0, gap: 0, backgroundColor: "#000", color: "#fff", borderRadius, overflow: "hidden", boxShadow: "none" }}>
           {showContactHeader && <CardHeader style={{
@@ -103,14 +99,7 @@ function MessageComposition({ timeline, images, borderRadius, boomVolume, voices
           </div>}
         </Card>
       </AbsoluteFill>
-      {boomVolume > 0 && timeline.booms.map(from => <Sequence key={from} from={from} durationInFrames={boomFrames} layout="none">
-        <Audio src="/audio/vine_boom.mp3" volume={boomVolume} />
-      </Sequence>)}
-      {timeline.narration.map(cue => voices[cue.assetId] && (
-        <Sequence key={cue.from} from={cue.from} durationInFrames={cue.frames} layout="none">
-          <Audio src={voices[cue.assetId]} trimAfter={cue.trimAfter} />
-        </Sequence>
-      ))}
+      {soundtrack}
     </AbsoluteFill>
   );
 }

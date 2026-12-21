@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useBilling } from "@/lib/billing/client";
+import { useBilling, useBillingStore } from "@/lib/billing/client";
 import type { CreditBalance, CreditEvent } from "@/lib/billing/types";
 import { billingPeriods, formatUsd, plans, pricingNotice, topUpAmountsUsd } from "@/lib/pricing";
 import { authFetch } from "@/lib/supabase-auth";
@@ -26,7 +26,8 @@ export function BillingOverview() {
 
   // Credits bought in another tab or just after checkout show up without a reload.
   useEffect(() => {
-    void refresh();
+    // The auth subscription already starts the initial balance request.
+    if (useBillingStore.getState().state.status !== "loading") void refresh();
     const onFocus = () => void refresh();
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);

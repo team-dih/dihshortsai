@@ -15,8 +15,6 @@ import type { TemplateId } from "@/lib/templates";
 import type { BackgroundClip } from "@/types/fake_text";
 
 import type { SidebarSection } from "@/components/app-sidebar";
-import { PricingDialog } from "@/components/pricing-dialog";
-import { VideoReadyDialog } from "@/components/social/video-ready-dialog";
 
 type EditorComponent = typeof import("./fake-text-editor").FakeTextEditor;
 const loadReddit = () => import("./reddit-editor").then(module => module.RedditEditor);
@@ -29,6 +27,16 @@ const loadEditor = {
   "top-5": () => import("./top-list-editor").then(module => module.TopListEditor),
   "split-screen": () => import("./split-editor").then(module => module.SplitEditor),
 } satisfies Record<TemplateId, () => Promise<EditorComponent>>;
+
+// The editor and its dialogs share modules. Start them together once storage identifies a project.
+async function loadWorkspace(templateId: TemplateId) {
+  const [Editor, { PricingDialog }, { VideoReadyDialog }] = await Promise.all([
+    loadEditor[templateId](),
+    import("@/components/pricing-dialog"),
+    import("@/components/social/video-ready-dialog"),
+  ]);
+  return { templateId, Editor, PricingDialog, VideoReadyDialog };
+}
 
 const loadingViews: Record<TemplateId, { sections: readonly SidebarSection[]; active: string; heading?: string; body: ReactNode }> = {
   "fake-text": { sections: editorSections, active: "conversation", heading: "Conversation", body: <MessagesSkeleton /> },
@@ -131,13 +139,13 @@ export function EditorRoute({ backgroundList }: { backgroundList: Promise<Backgr
   }, [backgroundList]);
 
   const templateId = record?.templateId;
-  const [loaded, setLoaded] = useState<{ templateId: TemplateId; Editor: EditorComponent }>();
+  const [loaded, setLoaded] = useState<Awaited<ReturnType<typeof loadWorkspace>>>();
   const [failure, setFailure] = useState<{ templateId: TemplateId; error: unknown }>();
   useEffect(() => {
     if (!templateId) return;
     let active = true;
-    loadEditor[templateId]().then(
-      Editor => { if (active) setLoaded({ templateId, Editor }); },
+    loadWorkspace(templateId).then(
+      workspace => { if (active) setLoaded(workspace); },
       error => { if (active) setFailure({ templateId, error }); },
     );
     return () => { active = false; };
@@ -163,7 +171,7 @@ export function EditorRoute({ backgroundList }: { backgroundList: Promise<Backgr
   }
 
   if (!loaded || loaded.templateId !== record.templateId) return <EditorLoading />;
-  const { Editor } = loaded;
+  const { Editor, PricingDialog, VideoReadyDialog } = loaded;
   return <>
     <Editor key={projectId} project={record.project} backgrounds={library?.clips} backgroundListFailed={library?.failed}
       update={(update) => updateProject(projectId, update)} />

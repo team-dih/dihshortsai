@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { preload } from "react-dom";
 import { useInView, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,11 +23,13 @@ const demos = [
   { file: "faketext", title: "Text story" },
 ];
 
+const initialSlide = 2;
 const count = demos.length;
 const wrap = (index: number) => (index + count) % count;
 
 export function DemoShowcase() {
-  const [active, setActive] = useState(2);
+  preload(`/demos/${demos[initialSlide].file}.webp`, { as: "image", fetchPriority: "high" });
+  const [active, setActive] = useState(initialSlide);
   const [open, setOpen] = useState(false);
   const track = useRef<HTMLDivElement>(null);
   const centerButton = useRef<HTMLButtonElement>(null);
@@ -85,8 +88,13 @@ export function DemoShowcase() {
                 aria-label={`Play ${title}, ${index + 1} of ${count}`}
                 onClick={() => setActive(index)}
               >
-                {center && visible && !reduceMotion && !open ? (
-                  <video className={styles.media} src={`${base}.mp4`} poster={`${base}.webp`} muted autoPlay loop playsInline />
+                {center && !open ? (
+                  <video
+                    className={styles.media}
+                    src={visible && !reduceMotion ? `${base}.mp4` : undefined}
+                    poster={`${base}.webp`}
+                    muted autoPlay loop playsInline
+                  />
                 ) : (
                   <Image className={styles.media} src={`${base}.webp`} alt="" fill unoptimized draggable={false} />
                 )}

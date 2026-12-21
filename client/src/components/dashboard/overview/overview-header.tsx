@@ -7,7 +7,7 @@ import { useStartProject } from "@/components/dashboard/use-start-project";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useProjectsReady, useProjectStore } from "@/lib/project-store";
+import { projectStorageKey, useProjectsReady, useProjectStore } from "@/lib/project-store";
 
 function greeting(hour: number) {
   if (hour < 5) return "Up late";
@@ -37,22 +37,35 @@ export function OverviewHeader() {
   );
 }
 
+const emptySummary = "Write a conversation, give each side a voice and export a vertical video for Shorts, Reels and TikTok.";
+// A missing key confirms an empty workspace without parsing saved projects before paint.
+// If storage is unavailable, leave the skeleton in place until the store is ready.
+const checkWorkspace = `try{if(!(${JSON.stringify(projectStorageKey)} in localStorage))document.documentElement.dataset.emptyWorkspace=""}catch{}`;
+
 function Summary() {
   const ready = useProjectsReady();
   const projects = useProjectStore((s) => s.projects);
-  if (!ready) return <Skeleton className="h-5 w-72 max-w-full" />;
+  if (!ready || !projects.length) return (
+    <div className="relative max-w-xl text-[15px] text-pretty text-muted-foreground">
+      <p className={ready ? undefined : "invisible in-data-empty-workspace:visible"}>{emptySummary}</p>
+      {!ready && <>
+        <Skeleton className="absolute top-0 left-0 h-5 w-72 max-w-full in-data-empty-workspace:hidden" />
+        <script dangerouslySetInnerHTML={{ __html: checkWorkspace }} />
+      </>}
+    </div>
+  );
 
-  const messages = projects.reduce((n, { project }) => n + project.messages.length, 0);
-  const voiced = projects.reduce((n, { project }) => n + project.messages.filter((m) => m.audio).length, 0);
+  let messages = 0;
+  let voiced = 0;
+  for (const { project } of projects) {
+    messages += project.messages.length;
+    for (const message of project.messages) if (message.audio) voiced++;
+  }
 
   return (
     <p className="max-w-xl text-[15px] text-pretty text-muted-foreground">
-      {projects.length === 0
-        ? "Write a conversation, give each side a voice and export a vertical video for Shorts, Reels and TikTok."
-        : <>
-            You have <span className="font-medium text-foreground tabular-nums">{plural(projects.length, "project")}</span>
-            {messages > 0 && <> with <span className="font-medium text-foreground tabular-nums">{plural(messages, "message")}</span>, {voiced.toLocaleString()} of them voiced</>}.
-          </>}
+      You have <span className="font-medium text-foreground tabular-nums">{plural(projects.length, "project")}</span>
+      {messages > 0 && <> with <span className="font-medium text-foreground tabular-nums">{plural(messages, "message")}</span>, {voiced.toLocaleString()} of them voiced</>}.
     </p>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, Upload } from "lucide-react";
-import { VoiceSelector } from "@/components/editor/voice-selector";
+import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,6 +13,9 @@ import { generateMessageAudio, voiceoverCredits } from "@/lib/message-audio";
 import { defaultSpeechSettings, maxSpeechCharacters, speechPresets, voices } from "@/lib/speech-config";
 import type { Tool } from "./catalog";
 import { processMedia } from "./process";
+
+// Only Voice Studio renders the voice picker and its tab controls.
+const VoiceSelector = dynamic(() => import("@/components/editor/voice-selector").then(mod => mod.VoiceSelector));
 
 const panel = "grid min-w-0 content-start gap-5 rounded-2xl border bg-card p-5 text-sm shadow-sm";
 const preview = "max-h-80 w-full rounded-xl bg-muted object-contain";

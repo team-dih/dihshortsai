@@ -9,7 +9,7 @@ export function TemplatePicker() {
   return (
     <section aria-labelledby="available" className="space-y-3">
       <SectionHeading id="available" title="Available now" />
-      <TemplateStrip />
+      <TemplateStrip aboveFold />
     </section>
   );
 }

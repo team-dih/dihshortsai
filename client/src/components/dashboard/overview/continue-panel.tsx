@@ -118,7 +118,8 @@ function Checklist({ steps }: { steps: ProgressStep[] }) {
 
 function ProjectSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading your latest project" className="space-y-5">
+    // In the stacked layout reserve the five checklist rows and actions above the video.
+    <div aria-busy="true" aria-label="Loading your latest project" className="space-y-5 max-lg:min-h-105">
       <div className="flex items-center gap-3.5">
         <Skeleton className="size-10 rounded-lg" />
         <div className="flex-1 space-y-2"><Skeleton className="h-4 w-48" /><Skeleton className="h-3 w-32" /></div>
