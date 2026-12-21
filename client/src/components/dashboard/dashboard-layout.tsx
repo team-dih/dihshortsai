@@ -4,6 +4,8 @@ import { useState, type ReactNode } from "react";
 import { CreditCard, FolderOpen, LayoutGrid, PanelsTopLeft, Settings, Share2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 
+import { toolLinks } from "@/components/tools/catalog";
+import { Wrench } from "lucide-react";
 import { AppSidebar, type SidebarSection } from "@/components/app-sidebar";
 import { CreateVideoMenu } from "@/components/dashboard/create-video-menu";
 import { SearchCommand } from "@/components/dashboard/search-command";
@@ -18,6 +20,7 @@ const sections = [
       { id: "/projects", href: "/projects", label: "My Projects", icon: FolderOpen },
     ],
   },
+  { id: "tools", label: "Tools", disclosure: Wrench, items: toolLinks },
   {
     id: "account",
     label: "Account",

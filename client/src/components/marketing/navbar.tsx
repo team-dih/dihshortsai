@@ -89,7 +89,7 @@ export function Navbar() {
         width: isScrolled ? "min(60rem, calc(100vw - 1.5rem))" : "min(48rem, calc(100vw - 1.5rem))",
       }}
       transition={{ type: "spring", stiffness: 260, damping: 28 }}
-      className="fixed left-1/2 top-3 z-50 flex -translate-x-1/2 items-center justify-between rounded-full bg-(--glass-bg) bg-[url('/brand/navbar-grain.png')] p-1.5 shadow-(--glass-shadow) backdrop-blur-sm md:grid md:grid-cols-[1fr_auto] md:gap-3"
+      className="fixed left-1/2 top-3 z-50 flex -translate-x-1/2 items-center justify-between rounded-full p-1.5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-full before:backdrop-blur-sm before:bg-(--glass-bg) before:shadow-(--glass-shadow) before:bg-[url('/brand/navbar-grain.png')] md:grid md:grid-cols-[1fr_auto] md:gap-3"
       style={{ borderRadius: "9999px", transformOrigin: "50% 50% 0px" }}
     >
       <div className="pointer-events-auto flex min-w-0 items-center">
@@ -104,7 +104,7 @@ export function Navbar() {
             alt=""
             width={110}
             height={24}
-            unoptimized
+            loading="eager"
             className="shrink-0 brightness-0 dark:brightness-100"
           />
         </Link>
@@ -140,7 +140,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="absolute left-0 right-0 top-[calc(100%+0.65rem)] rounded-3xl bg-(--glass-bg) p-2 shadow-(--glass-shadow) backdrop-blur-sm md:hidden"
+            className="absolute left-0 right-0 top-[calc(100%+0.65rem)] rounded-3xl bg-(--glass-bg) p-2 shadow-(--glass-shadow) backdrop-blur-[6px] md:hidden"
           >
             <SlidingSelector options={tabs} value={activeTab} onSelect={selectTab} label="Sections" variant="mobile" />
             <div className="mt-2 flex items-center gap-1 border-t border-(--glass-border) px-2 pt-2">

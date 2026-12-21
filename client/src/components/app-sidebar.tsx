@@ -21,6 +21,7 @@ export type SidebarItem = {
 export type SidebarSection = {
   id: string;
   label?: string;
+  disclosure?: LucideIcon;
   items: readonly SidebarItem[];
 };
 
@@ -81,12 +82,16 @@ function WorkspaceNavigation({ title, sections, activeItem, onSelect, action, da
           <SidebarInput type="search" placeholder="Search" aria-label="Search navigation" value={query} onChange={event => setQuery(event.target.value)} />
         </label>)}
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {action && <SidebarGroup className="studio-action">{action}</SidebarGroup>}
         <nav aria-label="Workspace">
-          {visible.map(section => <SidebarGroup key={section.id}>
-            {section.label && !collapsed && <SidebarGroupLabel className="studio-group-label">{section.label}</SidebarGroupLabel>}
-            {menu(section.items)}
+          {visible.map(section => <SidebarGroup key={section.id} className={section.disclosure ? "-mt-2 py-0" : undefined}>
+            {section.disclosure && section.label ? <Disclosure label={section.label} icon={section.disclosure} active={section.items.some(item => item.id === activeItem)}>
+              {menu(section.items)}
+            </Disclosure> : <>
+              {section.label && !collapsed && <SidebarGroupLabel className="studio-group-label">{section.label}</SidebarGroupLabel>}
+              {menu(section.items)}
+            </>}
           </SidebarGroup>)}
           {pending ? <SidebarGroup role="status" aria-label="Loading navigation">
             {!collapsed && <Skeleton aria-hidden="true" className="mt-3 mb-2 ml-2 h-3 w-16" />}
@@ -140,4 +145,33 @@ function ThemeToggle() {
       </SidebarMenuButton>
     </>
   );
+}
+
+function Disclosure({ label, icon: Icon, active, children }: {
+  label: string; icon: LucideIcon; active: boolean; children: ReactNode;
+}) {
+  const { state, isMobile, setOpen } = useSidebar();
+  const collapsed = !isMobile && state === "collapsed";
+  const [expanded, setExpanded] = useState(true);
+  const visible = expanded && !collapsed;
+  return <>
+    <SidebarMenuButton aria-label={label} tooltip={label} aria-expanded={visible} isActive={active && !visible}
+      onClick={() => {
+        if (collapsed) setOpen(true);
+        setExpanded(!visible);
+      }}>
+      <Icon /><span>{label}</span>
+      {!collapsed && <ChevronRight aria-hidden="true"
+        className={`ml-auto transition-transform duration-200 ease-out motion-reduce:transition-none ${visible ? "rotate-90" : ""}`} />}
+    </SidebarMenuButton>
+    {/* Stays mounted so it can animate: grid rows 0fr → 1fr eases the height open and closed. */}
+    <div inert={!visible} aria-hidden={!visible}
+      className={`grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.215,0.61,0.355,1)] motion-reduce:transition-none ${visible ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+      <div className="min-h-0 overflow-hidden">
+        <div className={`ml-3 border-l border-sidebar-border pl-1 transition-transform duration-250 ease-[cubic-bezier(0.215,0.61,0.355,1)] motion-reduce:transition-none ${visible ? "translate-y-0" : "-translate-y-1"}`}>
+          {children}
+        </div>
+      </div>
+    </div>
+  </>;
 }

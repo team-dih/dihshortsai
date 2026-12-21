@@ -2,7 +2,7 @@
 
 import { Copy, Ellipsis, ExternalLink, FolderOpen, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 
 import { NoMatchingProjects, ProjectFilterTabs, useProjectFilter } from "@/components/dashboard/project-filter";
 import { ProjectRow, ProjectRowsSkeleton, projectTitle } from "@/components/dashboard/project-row";
@@ -37,14 +37,12 @@ function ListHeader() {
 export function ProjectList({ limit }: { limit?: number }) {
   const ready = useProjectsReady();
   const projects = useProjectStore((state) => state.projects);
-  const updateProject = useProjectStore((state) => state.updateProject);
   const duplicateProject = useProjectStore((state) => state.duplicateProject);
   const deleteProject = useProjectStore((state) => state.deleteProject);
   const [action, setAction] = useState<{ type: "rename" | "delete"; projectId: string } | null>(null);
-  const [name, setName] = useState("");
   const renameInput = useRef<HTMLInputElement>(null);
   const { filter, setFilter, tabs, matching } = useProjectFilter(projects);
-  const selected = projects.find(({ project }) => project.id === action?.projectId)?.project;
+  const selected = action && projects.find(({ project }) => project.id === action.projectId)?.project;
 
   if (!ready) return (
     <Card framed className="overflow-hidden" aria-busy="true" aria-label="Saved projects">
@@ -93,7 +91,6 @@ export function ProjectList({ limit }: { limit?: number }) {
                         <ExternalLink aria-hidden="true" /> Open
                       </MenuItem>
                       <MenuItem onClick={() => {
-                        setName(project.name);
                         setAction({ type: "rename", projectId: project.id });
                       }}>
                         <Pencil aria-hidden="true" /> Rename
@@ -119,21 +116,7 @@ export function ProjectList({ limit }: { limit?: number }) {
             <DialogTitle>Rename project</DialogTitle>
             <DialogDescription>Give this project a new name.</DialogDescription>
           </DialogHeader>
-          <form className="flex min-h-0 flex-col" onSubmit={(event) => {
-            event.preventDefault();
-            if (!selected || !name.trim()) return;
-            updateProject(selected.id, (project) => ({ ...project, name: name.trim() }));
-            setAction(null);
-          }}>
-            <DialogPanel className="grid gap-2">
-              <Label htmlFor="rename-project">Project name</Label>
-              <Input id="rename-project" ref={renameInput} value={name} onChange={(event) => setName(event.target.value)} required />
-            </DialogPanel>
-            <DialogFooter>
-              <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-              <Button type="submit" disabled={!name.trim()}>Save name</Button>
-            </DialogFooter>
-          </form>
+          <RenameForm projectId={selected?.id} initialName={selected?.name ?? ""} inputRef={renameInput} onSaved={() => setAction(null)} />
         </DialogContent>
       </Dialog>
       <Dialog open={Boolean(selected) && action?.type === "delete"} onOpenChange={(open) => !open && setAction(null)}>
@@ -156,5 +139,32 @@ export function ProjectList({ limit }: { limit?: number }) {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+function RenameForm({ projectId, initialName, inputRef, onSaved }: {
+  projectId?: string;
+  initialName: string;
+  inputRef: RefObject<HTMLInputElement | null>;
+  onSaved: () => void;
+}) {
+  const [name, setName] = useState(initialName);
+  const updateProject = useProjectStore((state) => state.updateProject);
+  return (
+    <form className="flex min-h-0 flex-col" onSubmit={(event) => {
+      event.preventDefault();
+      if (!projectId || !name.trim()) return;
+      updateProject(projectId, (project) => ({ ...project, name: name.trim() }));
+      onSaved();
+    }}>
+      <DialogPanel className="grid gap-2">
+        <Label htmlFor="rename-project">Project name</Label>
+        <Input id="rename-project" ref={inputRef} value={name} onChange={(event) => setName(event.target.value)} required />
+      </DialogPanel>
+      <DialogFooter>
+        <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+        <Button type="submit" disabled={!name.trim()}>Save name</Button>
+      </DialogFooter>
+    </form>
   );
 }

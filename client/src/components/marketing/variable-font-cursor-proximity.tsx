@@ -76,9 +76,11 @@ export const VariableFontCursorProximity = forwardRef<
 
       const update = () => {
         frame = 0;
-        letterRefs.current.forEach((letter) => {
-          if (!letter) return;
-          const rect = letter.getBoundingClientRect();
+        // Read all positions before font weight changes invalidate layout.
+        const positions = letterRefs.current.map((letter) => letter?.getBoundingClientRect());
+        letterRefs.current.forEach((letter, index) => {
+          const rect = positions[index];
+          if (!letter || !rect) return;
           const distance = Math.hypot(pointer.x - (rect.left + rect.width / 2), pointer.y - (rect.top + rect.height / 2));
           if (distance >= radius) {
             if (letter.style.fontVariationSettings !== fromFontVariationSettings) {

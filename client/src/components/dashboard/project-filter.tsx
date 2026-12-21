@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import type { ProjectRecord } from "@/components/dashboard/project-row";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
@@ -11,15 +11,19 @@ export type ProjectFilter = "all" | TemplateId;
 /** Filter state for a project list: one tab for all projects, one per template, each with a count. */
 export function useProjectFilter(projects: ProjectRecord[]) {
   const [filter, setFilter] = useState<ProjectFilter>("all");
-  const tabs: { id: ProjectFilter; label: string; count: number }[] = [
-    { id: "all", label: "All", count: projects.length },
-    ...(Object.keys(templates) as TemplateId[]).map((id) => ({
-      id,
-      label: templates[id].name,
-      count: projects.filter((p) => p.templateId === id).length,
-    })),
-  ];
-  const matching = projects.filter((p) => filter === "all" || p.templateId === filter);
+  const tabs = useMemo(() => {
+    const counts = new Map<TemplateId, number>();
+    for (const { templateId } of projects) {
+      counts.set(templateId, (counts.get(templateId) ?? 0) + 1);
+    }
+    return [
+      { id: "all" as const, label: "All", count: projects.length },
+      ...(Object.keys(templates) as TemplateId[]).map((id) => ({
+        id, label: templates[id].name, count: counts.get(id) ?? 0,
+      })),
+    ];
+  }, [projects]);
+  const matching = filter === "all" ? projects : projects.filter((p) => p.templateId === filter);
   return { filter, setFilter, tabs, matching };
 }
 

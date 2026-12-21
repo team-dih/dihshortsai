@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   async headers() {
     const cacheControl = { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" };
     return [
-      ...["/demos/:path*", "/backgrounds/:path*", "/audio/:path*", "/wyr/:path*"].map((source) => ({
+      ...["/brand/:path*", "/demos/:path*", "/backgrounds/:path*", "/audio/:path*", "/wyr/:path*"].map((source) => ({
         source,
         headers: [cacheControl],
       })),

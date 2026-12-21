@@ -74,6 +74,7 @@ export function LivePreview({ playing, className }: { playing: boolean; classNam
         className="absolute inset-0 size-full object-cover"
         src="/backgrounds/bg1.mp4"
         poster="/backgrounds/bg1.mp4.webp"
+        preload="none"
         muted
         loop
         playsInline
