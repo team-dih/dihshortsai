@@ -21,7 +21,7 @@ export function CreateVideoMenu() {
             <span>Create Video</span>
             <ChevronRight className="ml-auto" aria-hidden="true" />
           </MenuTrigger>
-          <MenuPopup side={isMobile ? "bottom" : "right"} align="start" sideOffset={12} className="studio-glass-menu w-72 bg-popover/50! backdrop-blur-[6px]! backdrop-saturate-150!">
+          <MenuPopup side={isMobile ? "bottom" : "right"} align="start" sideOffset={12} className="studio-glass-menu w-72 bg-popover/88! backdrop-blur-xl! dark:bg-popover/50! dark:backdrop-blur-[6px]! backdrop-saturate-150!">
             <MenuGroup>
               <MenuGroupLabel>New project from template</MenuGroupLabel>
               {templateIds.map(id => {

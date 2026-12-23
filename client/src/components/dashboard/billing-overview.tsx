@@ -101,7 +101,7 @@ function PlanSummary({ balance }: { balance: CreditBalance }) {
 
         <dl className="grid gap-px bg-border sm:grid-cols-3">
           <div className="bg-card px-5 py-4 sm:px-6">
-            <dt className="flex items-center gap-1.5 text-[13px] text-muted-foreground"><Zap aria-hidden="true" className="size-4 text-blue-500" /> Credits left</dt>
+            <dt className="flex items-center gap-1.5 text-[13px] text-muted-foreground"><Zap aria-hidden="true" className="size-4 text-brand" /> Credits left</dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums">{total.toLocaleString()}</dd>
           </div>
           <div className="bg-card px-5 py-4 sm:px-6">
@@ -111,7 +111,7 @@ function PlanSummary({ balance }: { balance: CreditBalance }) {
               <span className="text-muted-foreground"> of {balance.monthlyCredits.toLocaleString()}</span>
             </dd>
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-foreground/10" aria-hidden="true">
-              <div className="h-full rounded-full bg-blue-500" style={{ width: `${used * 100}%` }} />
+              <div className="h-full rounded-full bg-brand" style={{ width: `${used * 100}%` }} />
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
               {balance.nextRefillAt ? `Refills ${formatDate(balance.nextRefillAt)}` : "Refill monthly with a plan"}

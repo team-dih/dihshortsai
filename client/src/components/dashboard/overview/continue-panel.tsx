@@ -31,7 +31,7 @@ export function ContinuePanel() {
           {!ready ? <ProjectSkeleton /> : latest ? <Latest record={latest} /> : <FirstProject />}
         </div>
 
-        <div className="flex flex-col items-center gap-4 border-t bg-muted px-5 pt-7 pb-4 lg:border-t-0 lg:border-l">
+        <div className="flex flex-col items-center gap-4 border-t bg-muted/60 px-5 pt-7 pb-4 lg:border-t-0 lg:border-l">
           <LivePreview playing={playing} className="w-[11.5rem]" />
           <div className="flex w-full items-center justify-between gap-3">
             <span className="text-[13px] whitespace-nowrap text-muted-foreground">1080 × 1920 MP4</span>
@@ -105,7 +105,7 @@ function Checklist({ steps }: { steps: ProgressStep[] }) {
         <li key={step.id} className="flex min-h-11 items-center gap-3 text-sm">
           {step.done
             ? <CircleCheck className="size-4 shrink-0 text-brand" aria-hidden="true" />
-            : <Circle className={cn("size-4 shrink-0", i === next ? "text-foreground" : "text-muted-foreground/60")} aria-hidden="true" />}
+            : <Circle className={cn("size-4 shrink-0", i === next ? "text-foreground" : "text-muted-foreground")} aria-hidden="true" />}
           <span className={cn(step.done ? "text-muted-foreground line-through decoration-foreground/20" : i === next ? "font-medium" : "text-muted-foreground")}>
             {step.label}
           </span>

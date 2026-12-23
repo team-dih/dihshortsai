@@ -107,7 +107,7 @@ export function AccountCard({ account: fallback = demoAccount }: { account?: Acc
   const item = "gap-3 rounded-lg px-2.5 py-2 text-[14px] [&_svg]:size-[18px] [&_svg]:text-muted-foreground";
 
   if (loading) return (
-    <div aria-hidden="true" className="flex h-[52px] items-center gap-2.5 rounded-2xl bg-sidebar-accent/60 px-2 group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-1">
+    <div aria-hidden="true" className="flex h-[52px] items-center gap-2.5 rounded-2xl border border-sidebar-border bg-card px-2 dark:border-transparent group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-1">
       <Skeleton className="size-9 shrink-0 rounded-full" />
       <div className="grid flex-1 gap-1.5 group-data-[collapsible=icon]:hidden">
         <Skeleton className="h-3.5 w-24" />
@@ -122,7 +122,7 @@ export function AccountCard({ account: fallback = demoAccount }: { account?: Acc
         <Menu onOpenChange={(open) => { if (open && userId) void refreshCredits(); }}>
           <MenuTrigger
             render={<SidebarMenuButton size="lg" tooltip={account.name} aria-label={`Account: ${account.name}, ${account.plan === "none" ? "no plan" : `${plan} plan`}`}
-              className="h-[52px] gap-2.5 rounded-2xl! bg-muted hover:bg-secondary/60 px-2 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-1!" />}
+              className="h-[52px] gap-2.5 rounded-2xl! border border-sidebar-border bg-card hover:bg-secondary/60 dark:border-transparent px-2 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-1!" />}
           >
             {identity("size-9")}
             <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
@@ -137,7 +137,7 @@ export function AccountCard({ account: fallback = demoAccount }: { account?: Acc
             <div className="mx-0.5 mb-1.5 rounded-xl border bg-sidebar/30 p-3">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
-                  <Zap aria-hidden="true" className="size-4 text-blue-500" /> Credits
+                  <Zap aria-hidden="true" className="size-4 text-brand" /> Credits
                 </span>
                 <Link href="/billing" onClick={close}
                   className="inline-flex h-7 items-center gap-1 rounded-full bg-muted px-2.5 text-[13px] font-medium transition-colors hover:bg-accent">
@@ -148,13 +148,13 @@ export function AccountCard({ account: fallback = demoAccount }: { account?: Acc
                 {(account.credits ?? 0).toLocaleString()} <span className="text-sm font-normal text-muted-foreground">left</span>
               </p>
               <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-foreground/10">
-                <div className="h-full rounded-full bg-blue-500 transition-[width]" style={{ width: `${usage * 100}%` }} />
+                <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${usage * 100}%` }} />
               </div>
               <p className="mt-2.5 text-xs text-muted-foreground">Voiceovers, AI scripts and video exports</p>
             </div>
 
             {account.plan !== "studio" && (
-              <MenuItem className={cn(item, "[&_svg]:text-blue-500")} render={<Link href="/billing" />} onClick={close}>
+              <MenuItem className={cn(item, "[&_svg]:text-brand")} render={<Link href="/billing" />} onClick={close}>
                 <CircleArrowUp aria-hidden="true" /> {account.plan === "none" ? "Choose a plan" : "Upgrade plan"}
               </MenuItem>
             )}

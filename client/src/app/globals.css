@@ -19,7 +19,8 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
+  /* coss: red text on a normal surface, not text on a red fill (that is always white). */
+  --destructive-foreground: var(--color-red-700);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -97,7 +98,7 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
+  --destructive-foreground: var(--color-red-400);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
@@ -645,6 +646,21 @@
   --sidebar-border: #232323;
   --sidebar-ring: #737373;
   --brand: #f2f2f2;
+}
+
+/* Grayscale has no accent hue, so informational badges and icons use ink as well. */
+:root:not([data-palette="neutral"]):has(.app-shell) {
+  --info: var(--foreground);
+  --info-foreground: var(--foreground);
+}
+
+/* Light app surfaces: an even frame from the active scheme. The marketing gradient starts
+ * at the page colour, which made the top of every dashboard panel fade out. */
+:root:not(.dark):has(.app-shell) .panel-frame {
+  --frame-top: var(--muted);
+  --frame-bottom: var(--muted);
+  --frame-edge-top: var(--border);
+  --frame-edge-bottom: var(--border);
 }
 
 /* ---------------------------------------------------------------------------

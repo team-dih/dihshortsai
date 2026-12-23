@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import Loading from "@/app/(dashboard)/loading";
+import { BackgroundRemover } from "@/components/tools/background-remover";
 import { tools } from "@/components/tools/catalog";
 import { MediaTool, VoiceStudio } from "@/components/tools/workspace";
 
@@ -10,20 +12,25 @@ export function generateStaticParams() {
 
 export default function ToolPage({ params }: PageProps<"/tools/[tool]">) {
   // Reading params inside Suspense lets client navigation show the shell instantly.
-  return <Suspense><Tool params={params} /></Suspense>;
+  return <Suspense fallback={<Loading />}><Tool params={params} /></Suspense>;
 }
 
 async function Tool({ params }: Pick<PageProps<"/tools/[tool]">, "params">) {
   const { tool } = await params;
   const entry = tools.find(([slug]) => slug === tool);
   if (!entry) notFound();
-  const [slug, title, Icon, description] = entry;
-  return <div className="mx-auto grid w-full max-w-4xl gap-7">
+  const [slug, title, , description] = entry;
+  const remover = slug === "remove-background";
+  const [first, ...rest] = remover ? ["Remove image", "background"] : title.split(" ");
+  return <div className="grid w-full gap-7">
     <header className="space-y-2">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground"><Icon size={16} /> Tools</div>
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-      <p className="text-sm text-muted-foreground">{description}</p>
+      <h1 className="text-4xl font-medium tracking-tighter">{first} <span className="text-muted-foreground">{rest.join(" ").toLowerCase()}</span></h1>
+      <p className="text-muted-foreground">
+        {slug === "video-compressor" ? "No uploads, 100% private. 100% free. Unlimited usage." :
+          remover ? "AI-powered background removal. 100% private, runs in your browser." :
+          slug === "voice-studio" ? description : description + " No uploads, 100% private."}
+      </p>
     </header>
-    {slug === "voice-studio" ? <VoiceStudio /> : <MediaTool key={slug} tool={slug} />}
+    {slug === "voice-studio" ? <VoiceStudio /> : remover ? <BackgroundRemover /> : <MediaTool key={slug} tool={slug} />}
   </div>;
 }

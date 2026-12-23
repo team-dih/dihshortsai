@@ -1,18 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Download, Upload } from "lucide-react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { Download, FileVideo, Scissors, Upload } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import { restoreElevenLabs, useElevenLabs } from "@/lib/elevenlabs";
 import { generateMessageAudio, voiceoverCredits } from "@/lib/message-audio";
 import { defaultSpeechSettings, maxSpeechCharacters, speechPresets, voices } from "@/lib/speech-config";
 import type { Tool } from "./catalog";
-import { processMedia } from "./process";
+import { CropEditor } from "./crop-editor";
+import { clock, TrimTimeline } from "./trim-timeline";
+import { UploadZone } from "./upload-zone";
+import { useAsset, type Asset } from "./use-asset";
+import { compressedSize, compressionLevels, measureBitrates, processMedia, type CompressionLevel } from "./process";
 
 // Only Voice Studio renders the voice picker and its tab controls.
 const VoiceSelector = dynamic(() => import("@/components/editor/voice-selector").then(mod => mod.VoiceSelector));
@@ -20,28 +26,16 @@ const VoiceSelector = dynamic(() => import("@/components/editor/voice-selector")
 const panel = "grid min-w-0 content-start gap-5 rounded-2xl border bg-card p-5 text-sm shadow-sm";
 const preview = "max-h-80 w-full rounded-xl bg-muted object-contain";
 
-type Asset<T extends Blob> = { blob: T; url: string };
-
-function useAsset<T extends Blob>() {
-  const [asset, setAsset] = useState<Asset<T>>();
-  useEffect(() => () => {
-    if (asset) URL.revokeObjectURL(asset.url);
-  }, [asset]);
-  return [asset, (blob?: T) => setAsset(blob && { blob, url: URL.createObjectURL(blob) })] as const;
-}
-
-function Result({ asset: { blob, url }, name }: { asset: Asset<Blob>; name: string }) {
+function Result({ asset: { blob, url }, name, className }: { asset: Asset<Blob>; name: string; className?: string }) {
   const mime = blob.type.split(";")[0];
   const extension = mime === "audio/mpeg" ? "mp3" : mime === "audio/x-wav" ? "wav" : mime.split("/")[1];
-  return <section className={panel}>
+  return <section className={cn(panel, className)}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <strong>Export · {(blob.size / 1e6).toFixed(2)} MB</strong>
       <Button render={<a href={url} download={name + "." + extension} />}><Download /> Download {extension.toUpperCase()}</Button>
     </div>
     {blob.type.startsWith("audio") ? <audio controls className="w-full" src={url} /> :
-      blob.type.startsWith("video") ? <video controls playsInline className={preview} src={url} /> :
-      // eslint-disable-next-line @next/next/no-img-element
-      <img className={preview} alt="Transparent cutout" src={url} />}
+      <video controls playsInline className={preview} src={url} />}
   </section>;
 }
 
@@ -103,57 +97,88 @@ export function VoiceStudio() {
   </>;
 }
 
-type Size = { width: number; height: number; duration: number; bitrate?: number; corner?: string };
+type Size = { width: number; height: number; duration: number };
 
-function Settings({ tool, size }: { tool: Tool; size: Size }) {
+const megabytes = (bytes: number) => (bytes / 1e6).toFixed(bytes < 1e6 ? 2 : 1) + " MB";
+
+function CompressionSettings({ file, duration }: { file: File; duration: number }) {
+  const [level, setLevel] = useState<CompressionLevel>("Medium");
+  // undefined while measuring, null when the file could not be measured.
+  const [source, setSource] = useState<Awaited<ReturnType<typeof measureBitrates>> | null>();
+  useEffect(() => {
+    let live = true;
+    measureBitrates(file).then(rates => live && setSource(rates), () => live && setSource(null));
+    return () => { live = false; };
+  }, [file]);
+  const expected = source ? compressedSize(file.size, duration, source, level) : undefined;
+  const saved = expected === undefined ? 0 : Math.round((1 - expected / file.size) * 100);
+  return <>
+    <div className="grid gap-2">
+      <span>Compression level</span>
+      <SegmentedControl role="radiogroup" aria-label="Compression level" className="w-full">
+        {(Object.keys(compressionLevels) as CompressionLevel[]).map(option =>
+          <SegmentedControlItem key={option} role="radio" aria-checked={level === option} className="flex-1"
+            data-checked={level === option ? "" : undefined} onClick={() => setLevel(option)}>{option}</SegmentedControlItem>)}
+      </SegmentedControl>
+      <input type="hidden" name="level" value={level} />
+      <p className="text-xs text-muted-foreground">Higher compression makes a smaller file with lower quality.</p>
+    </div>
+    <div className="grid gap-1" aria-live="polite">
+      <span className="text-muted-foreground">Expected size</span>
+      {expected === undefined ? <span>{source === undefined ? "Estimating..." : "Not available for this file"}</span> :
+        <span><span className="text-2xl font-medium tracking-tight tabular-nums">~{megabytes(expected)}</span>
+          <span className="ml-2 text-muted-foreground">{saved > 0 ? saved + "% smaller" : "Already as small as it can get"}</span></span>}
+    </div>
+  </>;
+}
+
+function Settings({ tool, size, file, video }: { tool: Tool; size: Size; file: File; video: RefObject<HTMLVideoElement | null> }) {
   const number = (name: string, label: string, value: number, min: number, max: number, step: number | string = 1) =>
     <label className="grid gap-2">{label}
       <Input required type="number" name={name} defaultValue={value} min={min} max={max} step={step} />
     </label>;
-  const crop = tool === "video-cropper";
   switch (tool) {
     case "video-trimmer":
-      return <>
-        {number("start", "Start (seconds)", 0, 0, size.duration, "any")}
-        {number("end", "End (seconds)", size.duration, 0, size.duration, "any")}
-      </>;
+      return <TrimTimeline file={file} duration={size.duration} video={video} />;
     case "video-compressor":
-      return number("bitrate", "Target video bitrate (Mbps)", Math.min(50, Math.max(0.1, Math.floor((size.bitrate ?? 2) * 5) / 10)), 0.1, 50, 0.1);
-    case "video-cropper":
+      return <CompressionSettings file={file} duration={size.duration} />;
     case "video-resizer":
       return <>
         <div className="grid grid-cols-2 gap-3">
-          {crop && <>
-            {number("left", "Left (px)", 0, 0, size.width - 2)}
-            {number("top", "Top (px)", 0, 0, size.height - 2)}
-          </>}
-          {number("width", "Width (px)", crop ? size.width & ~1 : 1080, 2, crop ? size.width : 4096, 2)}
-          {number("height", "Height (px)", crop ? size.height & ~1 : 1920, 2, crop ? size.height : 4096, 2)}
+          {number("width", "Width (px)", 1080, 2, 4096, 2)}
+          {number("height", "Height (px)", 1920, 2, 4096, 2)}
         </div>
-        {!crop && <Choice name="fit" label="Frame" options={["Fit with borders", "Fill"]} />}
+        <Choice name="fit" label="Frame" options={["Fit with borders", "Fill"]} />
       </>;
     case "video-converter":
       return <Choice name="format" label="Output format" options={["MP4", "WebM"]} />;
     case "green-screen":
-    case "remove-background": {
-      const green = tool === "green-screen";
       return <>
         <label className="flex items-center justify-between">Color to remove
-          <input type="color" name="key" defaultValue={green ? "#00ff00" : size.corner} />
+          <input type="color" name="key" defaultValue="#00ff00" />
         </label>
-        {number("tolerance", "Color tolerance (0–442)", green ? 150 : 45, 0, 442)}
-        {green && <>
-          <label className="flex items-center justify-between">Replacement color<input name="replacement" type="color" defaultValue="#18243d" /></label>
-          <label className="grid gap-2">Or use a background image<Input nativeInput type="file" name="background" accept="image/*" /></label>
-        </>}
+        {number("tolerance", "Color tolerance (0–442)", 150, 0, 442)}
+        <label className="flex items-center justify-between">Replacement color<input name="replacement" type="color" defaultValue="#18243d" /></label>
+        <label className="grid gap-2">Or use a background image<Input nativeInput type="file" name="background" accept="image/*" /></label>
       </>;
-    }
     default: return <p>WAV · Uncompressed audio</p>;
   }
 }
 
+const uploadGoals: Partial<Record<Tool, string>> = {
+  "video-compressor": "compress",
+  "video-trimmer": "trim",
+  "video-cropper": "crop",
+  "video-to-audio": "extract its audio",
+  "video-resizer": "resize",
+  "video-converter": "convert",
+  "green-screen": "replace its green screen",
+};
+
 export function MediaTool({ tool }: { tool: Tool }) {
-  const image = tool === "remove-background";
+  const trimmer = tool === "video-trimmer";
+  const cropper = tool === "video-cropper";
+  const video = useRef<HTMLVideoElement>(null);
   const [source, setFile] = useAsset<File>();
   const file = source?.blob;
   const url = source?.url;
@@ -164,7 +189,11 @@ export function MediaTool({ tool }: { tool: Tool }) {
   const job = useRef<AbortController | null>(null);
   useEffect(() => () => job.current?.abort(), []);
   const busy = progress !== undefined;
-  const invalid = () => setError("Cannot preview this file. Choose a browser-supported " + (image ? "image." : "video."));
+  const invalid = () => setError("Cannot preview this file. Choose a browser-supported video.");
+  function measure(el: HTMLVideoElement) {
+    if (!el.videoWidth || !Number.isFinite(el.duration)) return invalid();
+    setSize({ width: el.videoWidth, height: el.videoHeight, duration: el.duration });
+  }
   function choose(next?: File) {
     if (!next || busy || file === next) return;
     setSize(undefined);
@@ -173,7 +202,7 @@ export function MediaTool({ tool }: { tool: Tool }) {
     setResult(undefined);
   }
   return <>
-    <form className={panel} onSubmit={async event => {
+    <form className={file && cropper ? "min-w-0" : file && !trimmer ? panel : "mx-auto grid w-full max-w-2xl gap-6 text-sm"} onSubmit={async event => {
       event.preventDefault();
       if (!file || busy) return;
       const form = new FormData(event.currentTarget);
@@ -192,40 +221,43 @@ export function MediaTool({ tool }: { tool: Tool }) {
         job.current = null;
       }
     }}>
+      {file && url && cropper ? <CropEditor key={url} file={file} url={url} frame={size} progress={progress} error={error}
+        onFile={choose} onReady={measure} onInvalid={invalid} onCancel={() => job.current?.abort()} /> : <>
+      {!file ? <UploadZone title={"Upload a video to " + uploadGoals[tool]} formats="MP4, MOV, MKV, WebM" accept="video/*" onFile={choose} /> :
       <label onDragOver={event => event.preventDefault()} onDrop={event => {
         event.preventDefault();
         choose(event.dataTransfer.files[0]);
-      }} className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed bg-muted/30 px-4 py-8 text-center hover:bg-muted focus-within:ring-2">
-        <Upload className="size-6 text-muted-foreground" />
-        <span className="max-w-full truncate font-medium">{file ? "Replace " + file.name : "Choose " + (image ? "an image" : "a video") + " or drop it here"}</span>
-        <span className="text-xs text-muted-foreground">Processed on this device</span>
-        <input className="sr-only" disabled={busy} type="file" accept={image ? "image/*" : "video/*"}
+      }} className={cn("flex cursor-pointer items-center border border-dashed border-foreground/15 bg-muted transition-colors hover:border-foreground/30 focus-within:ring-2",
+        trimmer ? "gap-4 rounded-[20px] border-transparent p-5" : "gap-3 rounded-xl px-4 py-3")}>
+        {trimmer ? <>
+          <FileVideo className="size-8 shrink-0 text-muted-foreground" />
+          <span className="min-w-0 flex-1">
+            <span className="line-clamp-2 font-medium break-words">{file.name}</span>
+            <span className="text-xs text-muted-foreground">{megabytes(file.size)}{size && " • " + clock(size.duration)}</span>
+          </span>
+          <span className="shrink-0 rounded-full border border-foreground/10 px-3 py-1.5 font-medium">Change File</span>
+        </> : <>
+          <Upload className="size-4 shrink-0 text-muted-foreground" />
+          <span className="min-w-0 flex-1 truncate font-medium">{file.name}</span>
+          <span className="text-muted-foreground">Replace</span>
+        </>}
+        <input className="sr-only" disabled={busy} type="file" accept="video/*"
           onChange={event => { choose(event.target.files?.[0]); event.target.value = ""; }} />
-      </label>
-      {file && url && <div className="grid min-w-0 gap-6 md:grid-cols-[1fr_18rem]">
+      </label>}
+      {file && url && <div className={cn("grid min-w-0 gap-6", !trimmer && "md:grid-cols-[1fr_18rem]")}>
         <div className="min-w-0 space-y-2">
-          {image ?
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={url} alt="Original" className={preview} onError={invalid}
-              onLoad={({ currentTarget: el }) => {
-                const ctx = document.createElement("canvas").getContext("2d")!;
-                ctx.drawImage(el, 0, 0);
-                const rgb = ctx.getImageData(0, 0, 1, 1).data.slice(0, 3);
-                const corner = "#" + Array.from(rgb, n => n.toString(16).padStart(2, "0")).join("");
-                setSize({ width: el.naturalWidth, height: el.naturalHeight, duration: 0, corner });
-              }} /> :
-            <video controls playsInline src={url} className={preview} onError={invalid}
-              onLoadedMetadata={({ currentTarget: el }) => {
-                if (!el.videoWidth || !Number.isFinite(el.duration)) return invalid();
-                setSize({ width: el.videoWidth, height: el.videoHeight, duration: el.duration, bitrate: file.size * 8 / el.duration / 1e6 });
-              }} />}
-          {size && <p className="text-xs text-muted-foreground">{size.width} × {size.height} · {(file.size / 1e6).toFixed(2)} MB
-            {tool === "video-compressor" && " · " + size.bitrate?.toFixed(2) + " Mbps total"}</p>}
+          <video ref={video} controls playsInline src={url} className={trimmer ? "aspect-video w-full rounded-[20px] bg-black object-contain" : preview} onError={invalid}
+            onLoadedMetadata={event => measure(event.currentTarget)} />
+          {size && !trimmer && <p className="text-xs text-muted-foreground">{size.width} × {size.height} · {(file.size / 1e6).toFixed(2)} MB</p>}
         </div>
         {size && <div className="grid content-start gap-4">
           <fieldset className="grid min-w-0 gap-4" disabled={busy}>
-            <Settings tool={tool} size={size} />
-            <Button type="submit" loading={busy}>{image ? "Remove background" : tool === "video-to-audio" ? "Extract audio" : "Export video"}</Button>
+            <Settings tool={tool} size={size} file={file} video={video} />
+            {trimmer ?
+              <Button type="submit" size="xl" loading={busy} className="mt-2 w-full rounded-full border-blue-600 bg-blue-600 text-sm text-white shadow-none before:rounded-full hover:bg-blue-700 sm:text-sm">
+                <Scissors /> Trim Video
+              </Button> :
+              <Button type="submit" loading={busy}>{tool === "video-to-audio" ? "Extract audio" : "Export video"}</Button>}
           </fieldset>
           {busy && <>
             <Progress value={progress} aria-label="Export progress" />
@@ -234,8 +266,8 @@ export function MediaTool({ tool }: { tool: Tool }) {
         </div>}
       </div>}
       {error && <p role="alert" className="text-destructive">{error}</p>}
+      </>}
     </form>
-    {result && file && tool === "video-compressor" && result.blob.size >= file.size && <p role="status" className="text-sm">This export is larger than the original. Try a lower bitrate.</p>}
-    {result && file && <Result asset={result} name={file.name.replace(/\.[^.]+$/, "") + "-" + tool} />}
+    {result && file && <Result asset={result} name={file.name.replace(/\.[^.]+$/, "") + "-" + tool} className={trimmer ? "mx-auto w-full max-w-2xl" : undefined} />}
   </>;
 }

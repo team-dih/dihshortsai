@@ -16,6 +16,8 @@ export type SidebarItem = {
   icon: LucideIcon;
   showChevron?: boolean;
   href?: string;
+  /** Also prefetch content that depends on the URL. Only for fully static pages, where it costs no server work. */
+  prefetch?: boolean;
 };
 
 export type SidebarSection = {
@@ -55,9 +57,9 @@ function WorkspaceNavigation({ title, sections, activeItem, onSelect, action, da
 
   const menu = (items: readonly SidebarItem[]) => (
     <SidebarMenu>
-      {items.map(({ id, href, icon: Icon, label, showChevron }) => (
+      {items.map(({ id, href, prefetch, icon: Icon, label, showChevron }) => (
         <SidebarMenuItem key={id}>
-          <SidebarMenuButton render={href ? <Link href={href} /> : undefined}
+          <SidebarMenuButton render={href ? <Link href={href} prefetch={prefetch} /> : undefined}
             aria-label={label} tooltip={label} isActive={activeItem === id}
             className="transition-[background-color,box-shadow,color,width,height,padding]! duration-200! ease-out!"
             aria-current={activeItem === id ? (href ? "page" : "true") : undefined}
@@ -82,8 +84,8 @@ function WorkspaceNavigation({ title, sections, activeItem, onSelect, action, da
           <SidebarInput type="search" placeholder="Search" aria-label="Search navigation" value={query} onChange={event => setQuery(event.target.value)} />
         </label>)}
       </SidebarHeader>
+      {action && <SidebarGroup className="studio-action">{action}</SidebarGroup>}
       <SidebarContent className="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {action && <SidebarGroup className="studio-action">{action}</SidebarGroup>}
         <nav aria-label="Workspace">
           {visible.map(section => <SidebarGroup key={section.id} className={section.disclosure ? "-mt-2 py-0" : undefined}>
             {section.disclosure && section.label ? <Disclosure label={section.label} icon={section.disclosure} active={section.items.some(item => item.id === activeItem)}>

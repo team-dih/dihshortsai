@@ -50,7 +50,12 @@ function Summary() {
       <p className={ready ? undefined : "invisible in-data-empty-workspace:visible"}>{emptySummary}</p>
       {!ready && <>
         <Skeleton className="absolute top-0 left-0 h-5 w-72 max-w-full in-data-empty-workspace:hidden" />
-        <script dangerouslySetInnerHTML={{ __html: checkWorkspace }} />
+        {/* Runs from the server HTML only; typed as inert on the client, where React warns about scripts it cannot execute. */}
+        <script
+          type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: checkWorkspace }}
+        />
       </>}
     </div>
   );
